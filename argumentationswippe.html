@@ -227,6 +227,7 @@ dialog::backdrop { background: rgba(20, 22, 40, .45); }
     <button class="knopf" id="bGroesse" title="Schrift größer/kleiner (Präsentation)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-14 5 14M6 14h6M16 9h6M19 6v6"/></svg><span class="lbl">Größe</span></button>
     <button class="knopf" id="bVoll" title="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Vollbild</span></button>
     <button class="knopf" id="bLehrkraft" title="Lehrkraftbereich: Argumente vorbereiten, teilen, auswerten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span class="lbl">Vorbereiten</span></button>
+    <button class="knopf gefahr" id="bNeu" title="Alles löschen und mit einer Blanko-Vorlage neu beginnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg><span class="lbl">Neu (leer)</span></button>
     <button class="knopf" id="bInfo" title="Methode und Bedienung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
   </nav>
 </header>
@@ -382,7 +383,10 @@ dialog::backdrop { background: rgba(20, 22, 40, .45); }
 <dialog id="dlgEditor"><div class="dlg">
   <div class="zeile" style="justify-content:space-between">
     <h2>Lehrkraftbereich</h2>
-    <button class="knopf primär" data-schliessen>Fertig – zur Wippe</button>
+    <div class="zeile">
+      <button class="knopf gefahr" id="edBlanko">Alles löschen – Blanko-Vorlage</button>
+      <button class="knopf primär" data-schliessen>Fertig – zur Wippe</button>
+    </div>
   </div>
 
   <section class="ed-abschnitt">
@@ -444,7 +448,7 @@ dialog::backdrop { background: rgba(20, 22, 40, .45); }
     <div class="zeile">
       <select id="edVorlage" style="width:auto"></select>
       <button class="knopf" id="edVorlageLaden">Vorlage laden</button>
-      <button class="knopf gefahr" id="edLeeren">Neue leere Wippe</button>
+      <button class="knopf gefahr" id="edLeeren">Alles löschen – Blanko-Vorlage</button>
     </div>
     <p class="erl">Die Vorlagen sind Beispiele und vor dem Einsatz fachlich zu prüfen bzw. an die Lerngruppe anzupassen.</p>
   </section>
@@ -480,6 +484,11 @@ async function kopieren(text) {
 
 /* ================= Vorlagen ================= */
 const VORLAGEN = {
+  blanko: {
+    name: 'Blanko-Vorlage (leer: je drei Pro- und Contra-Felder)',
+    frage: '',
+    argumente: [['pro', ''], ['pro', ''], ['pro', ''], ['contra', ''], ['contra', ''], ['contra', '']],
+  },
   hausaufgaben: {
     name: 'Hausaufgaben abschaffen? (allgemein, ab Kl. 5)',
     frage: 'Sollten Hausaufgaben abgeschafft werden?',
@@ -686,6 +695,7 @@ function renderKopf() {
   $('#bEigenes').hidden = !e.eigene;
   $('#bPruefen').hidden = !(e.pruefen && !e.seitenVorgegeben && setup.argumente.some(a => a.seite !== 'offen'));
   $('#bLehrkraft').hidden = schuelerModus;
+  $('#bNeu').hidden = schuelerModus;
   $('#bUndo').disabled = !verlauf.length;
   $('#leer').hidden = alleArgumente().length > 0;
 }
@@ -1059,10 +1069,20 @@ $('#edVorlageLaden').onclick = () => {
   if (setup.argumente.length && !confirm('Die aktuelle Wippe wird ersetzt. Fortfahren? (Tipp: vorher „Als Datei speichern“)')) return;
   neuesSetup(setupAusVorlage(VORLAGEN[$('#edVorlage').value]), false); editorOeffnenNeu();
 };
-$('#edLeeren').onclick = () => {
-  if (setup.argumente.length && !confirm('Eine neue, leere Wippe beginnen? Die aktuelle wird ersetzt.')) return;
-  neuesSetup(setupAusVorlage({ frage: '', argumente: [] }), false); editorOeffnenNeu();
-};
+function blankoStarten() {
+  const etwasDa = setup.frage.trim() || setup.argumente.some(a => a.text.trim()) || arbeit.eigene.length || Object.keys(arbeit.begr).length;
+  if (etwasDa && !confirm('Alles löschen und mit einer Blanko-Vorlage neu beginnen?\n\nLeitfrage, Argumente, Einstellungen, Platzierungen, Begründungen und Urteil werden gelöscht. Tipp: vorher im Lehrkraftbereich „Als Datei speichern“.')) return;
+  try { localStorage.removeItem(SPEICHER); } catch {}
+  $$('dialog').forEach(d => { if (d.open) d.close(); });
+  neuesSetup(setupAusVorlage(VORLAGEN.blanko), false);
+  arbeit.spontanGefragt = true;
+  editorOeffnenNeu();
+  setTimeout(() => $('#edFrage').focus(), 60);
+  toast('Neue Blanko-Wippe angelegt.');
+}
+$('#edLeeren').onclick = blankoStarten;
+$('#edBlanko').onclick = blankoStarten;
+$('#bNeu').onclick = blankoStarten;
 function editorOeffnenNeu() { history.replaceState(null, '', location.pathname + location.search); render(); editorOeffnen(); }
 $('#edSpeichern').onclick = () => herunterladen(`Argumentationswippe_Vorlage_${dateiname(setup.frage)}.json`, JSON.stringify({ typ: 'argwippe-vorlage', version: 1, setup }, null, 1));
 $('#edLaden').onclick = () => $('#dateiSetup').click();
