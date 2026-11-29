@@ -79,6 +79,10 @@ git clone https://github.com/makro5652/animationen.git
 |---|---|
 | Schaltlogik – vom Stromkreis zum Schaltwerk | [`schaltlogik_simulation.html`](schaltlogik_simulation.html) |
 
+## Hinweis zur Entstehung
+
+Die Animationen, Simulationen und Werkzeuge wurden mit Unterstützung von KI-Sprachmodellen erstellt und anschließend fachlich geprüft, überarbeitet und für den Unterricht angepasst. Sie sind keine vollständig eigenständig verfassten Werke. Trotz Prüfung können fachliche Ungenauigkeiten enthalten sein; Hinweise auf Fehler sind willkommen.
+
 ## Lizenz
 
 Dieses Werk steht unter der Lizenz [Creative Commons Namensnennung – Keine Bearbeitungen 4.0 International (CC BY-ND 4.0)](https://creativecommons.org/licenses/by-nd/4.0/deed.de). Den vollständigen Text enthält die Datei [`LICENSE`](LICENSE).

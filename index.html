@@ -259,6 +259,8 @@
   .pill[data-fach="Informatik"] { --c: var(--inf); }
   .pill[data-fach="Allgemein"] { --c: var(--tool); }
 
+  .ki-hinweis { margin: 0 0 14px; max-width: 72ch; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid currentColor; border-radius: 8px; font-size: 14.5px; line-height: 1.5; }
+  .ki-hinweis strong { font-weight: 700; }
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px; }
 
   .kofi-wrap { display: flex; justify-content: center; margin: 28px 0 4px; }
@@ -308,6 +310,12 @@
       Einzel- und Partnerarbeit. Ergänzt wird das Angebot durch fächerübergreifende Werkzeuge für den Unterrichtsalltag,
       etwa eine digitale Tafel mit Timer, Zufallsauswahl und Gruppenbildung.
     </p>
+    <aside class="ki-hinweis" role="note" aria-label="Hinweis zur Entstehung der Inhalte">
+      <strong>Hinweis zur Entstehung:</strong> Die Animationen, Simulationen und Werkzeuge dieser Sammlung wurden
+      mit Unterstützung von KI-Sprachmodellen erstellt und anschließend fachlich geprüft, überarbeitet und für den
+      Unterricht angepasst. Sie sind keine vollständig eigenständig verfassten Werke. Trotz Prüfung können fachliche
+      Ungenauigkeiten enthalten sein &ndash; Hinweise auf Fehler sind willkommen.
+    </aside>
     <details class="hinweis">
       <summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hinweise zur Nutzung</summary>
       <ul>
@@ -722,7 +730,8 @@
   </section>
 
   <footer>
-    <span id="anzahl"></span> Einträge &middot; Jahrgangsangaben sind Orientierungswerte.
+    <span id="anzahl"></span> Einträge &middot; Jahrgangsangaben sind Orientierungswerte.<br>
+    Alle Inhalte wurden KI-gestützt erstellt und anschließend fachlich geprüft und überarbeitet.
   </footer>
 
   <div class="kofi-wrap">
