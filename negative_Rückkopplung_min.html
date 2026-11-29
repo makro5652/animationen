@@ -2,234 +2,561 @@
 <html lang="de">
 <!-- Hinweis: Diese Datei wurde mit Hilfe von KI erstellt und anschließend fachlich geprüft und überarbeitet. -->
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Negative Rückkopplung - Schilddrüsenregelkreis</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background-color: #f8fafc;
-            font-family: sans-serif;
-        }
-        .organ-box {
-            border: 2px solid #64748b;
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            background-color: white;
-            text-align: center;
-            width: 200px;
-            position: relative;
-            z-index: 10;
-        }
-        .hormone {
-            position: absolute;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            z-index: 5;
-            pointer-events: none;
-        }
-        .trh { background-color: #ef4444; }
-        .tsh { background-color: #f59e0b; }
-        .t4 { background-color: #3b82f6; }
-        
-        #animation-container {
-            height: 600px;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .arrow-line {
-            position: absolute;
-            background-color: #cbd5e1;
-            z-index: 1;
-        }
-        
-        .inhibition-line {
-            position: absolute;
-            border: 2px dashed #ef4444;
-            border-radius: 50% 0 0 50%;
-            z-index: 1;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negative Rückkopplung – Schilddrüse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#13232c;--mute:#55666f;--line:#d6e0e4;--card:#f3f7f8;--pri:#0e5e6f;--acc:#c2185b;--onpri:#fff;
+--ok:#1b7f3b;--okbg:#e6f4ea;--bad:#b3261e;--badbg:#fdeceb;--merk:#fff6e0;--merkst:#e0b44c;--text:#f8fbfc;
+--c1:#d9822b;--c2:#2f6fbf;--c3:#1f9d6a;--c4:#8e44ad}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d151b;--ink:#e6eef2;--mute:#9fb2bc;--line:#24363f;--card:#13212a;--pri:#5cc0d2;--acc:#ff5c9a;--onpri:#0d151b;
+--ok:#6fd08c;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1714;--merk:#2a2414;--merkst:#8a6d22;--text:#101b22;--c1:#f0a24f;--c2:#6fa8ef;--c3:#4fd19a;--c4:#c48be0}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body[data-niveau=H] [data-n]:not([data-n*=H]),body[data-niveau=R] [data-n]:not([data-n*=R]),body[data-niveau=O] [data-n]:not([data-n*=O]){display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,30px) max(4vw,14px) 60px}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px}
+h2{font-size:26px;line-height:1.2;margin:0 0 4px}
+h3{font-size:19px;margin:22px 0 8px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:24px;padding:3px;background:var(--card)}
+.seg button{min-height:44px;border:0;background:transparent;color:var(--ink);border-radius:999px;font:inherit;font-weight:700;padding:4px 16px;cursor:pointer}
+.seg button.on{background:var(--pri);color:var(--onpri)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;padding:6px 16px;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.btn.small{min-height:42px;font-size:15px;padding:4px 12px}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.name{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 12px;border:1px solid var(--line);border-radius:12px}
+label.name input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink);width:190px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:16px calc(-1*max(4vw,14px)) 0;padding:8px max(4vw,14px);display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;align-items:center}
+nav.toc a{flex:none;min-height:42px;display:inline-flex;align-items:center;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+nav.toc .prog{flex:none;margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap;padding-left:10px}
+section.st{margin-top:30px;padding-top:6px}
+.kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pri)}
+.hint{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}
+.text{background:var(--text);border:1px solid var(--line);border-left:6px solid var(--pri);border-radius:12px;padding:16px 20px;margin:12px 0}
+.text h4{margin:0 0 8px;font-size:19px}
+.text p{margin:0 0 10px}.text p:last-child{margin-bottom:0}
+.text ul{margin:0 0 10px;padding-left:22px}
+.merk{background:var(--merk);border-left:5px solid var(--merkst);border-radius:8px;padding:10px 14px;margin:12px 0}
+.w{border-bottom:2px dotted var(--pri);cursor:help}
+#tip{position:absolute;z-index:50;max-width:min(320px,86vw);background:var(--ink);color:var(--bg);font-size:15px;line-height:1.4;padding:8px 11px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.task{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--bg)}
+.task>.q{margin:0 0 10px}
+.task>.q b.nr{display:inline-block;min-width:2.6em;color:var(--pri)}
+.op{font-weight:700}
+.afb{float:right;font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:8px}
+textarea{width:100%;min-height:96px;font:inherit;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);resize:vertical}
+select{font:inherit;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px;max-width:100%}
+.mc label,.mcm label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;min-height:48px}
+.mc input,.mcm input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--pri)}
+.rf{width:100%;border-collapse:collapse}
+.mcrow{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.mcrow label{margin:0;min-height:44px;align-items:center;padding:6px 10px}
+.rf td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rf td.c{text-align:right;white-space:nowrap;width:1%}
+table.tb{border-collapse:collapse;width:100%;margin:6px 0;font-variant-numeric:tabular-nums}
+table.tb th,table.tb td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+table.tb th{background:var(--card);font-size:15px}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gap{display:inline-block;margin:2px 0}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}
+.bad{background:var(--badbg)!important;border-color:var(--bad)!important}
+.fb{font-weight:700;font-size:15px;margin-left:6px}
+.fb.ok-t{color:var(--ok)}.fb.bad-t{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+details.lsg{margin-top:10px;border:1px dashed var(--pri);border-radius:10px;padding:4px 14px;background:var(--card)}
+details.lsg summary{cursor:pointer;font-weight:700;color:var(--pri);min-height:40px;display:flex;align-items:center}
+details.lsg>div{padding:0 0 8px}
+details.help{margin-top:8px}
+details.help summary{cursor:pointer;font-weight:700;color:var(--pri);min-height:40px;display:flex;align-items:center}
+details.help ul{margin:4px 0 0;padding-left:22px}
+.msg{color:var(--bad);font-weight:700;font-size:15px;margin-left:6px}
+details.wort{margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--card)}
+details.wort summary{cursor:pointer;font-weight:700;min-height:42px;display:flex;align-items:center}
+dl.ws{margin:4px 0 8px;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 14px}
+dl.ws dt{font-weight:700}dl.ws dd{margin:0;color:var(--mute)}
+.crit{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.crit label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.crit input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--ok)}
+.score{font-size:22px;font-weight:700;padding:14px 18px;border-radius:12px;border:2px solid var(--pri);background:var(--card);margin-top:14px}
+.score small{display:block;font-size:15px;font-weight:400;color:var(--mute)}
+.pts{font-size:13px;color:var(--mute);font-weight:700;margin-left:6px}
+.fig{margin:12px 0}.fig svg{width:100%;height:auto;display:block}
+.cap{font-size:14.5px;color:var(--mute);margin-top:4px}
+/* Simulation */
+.sim{border:2px solid var(--pri);border-radius:16px;padding:14px;margin:14px 0;background:var(--card)}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.simgrid>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.simgrid svg{width:100%;height:auto;display:block}
+.plot{position:relative;height:300px}.plot canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;padding:4px 4px 0}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.ctl{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.ctl label{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.ctl input[type=range]{width:100%;accent-color:var(--pri);height:36px}
+.sw{display:flex!important;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-weight:700;font-size:15px}
+.sw input{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw input:checked{background:var(--pri)}.sw input:checked::after{left:25px}
+.vals{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.vals span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.vals b{font-weight:700}
+footer.f{margin-top:40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+#copyBox{position:fixed;inset:10% 6%;z-index:60;background:var(--bg);border:2px solid var(--pri);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#copyBox textarea{flex:1}
+@media (max-width:700px){.simgrid{grid-template-columns:1fr}.simgrid svg{max-height:420px}}
+@media (max-width:600px){dl.ws{grid-template-columns:1fr}.afb{float:none;display:inline-block;margin:4px 0 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.pans{display:none;white-space:pre-wrap;border:1px solid #999;border-radius:6px;padding:6px 8px;min-height:3em}
+@media print{
+ nav.toc,.top .btn,.seg,.row .btn,.ctrls,#ki-hinweis[data-pos]:not([data-pos=static]){display:none!important}
+ body{font-size:11.5pt;background:#fff;color:#000}
+ .task,.text,.hint,.sim{break-inside:avoid}
+ textarea{display:none}.pans{display:block}
+ details.lsg:not([open]),details.help:not([open]){display:none}
+ .w{border:0}
+}
+</style>
 </head>
-<body class="p-8">
+<body data-niveau="R" data-key="ab-neg-rueckkopplung-v2">
+<div class="wrap">
+<header>
+ <span class="kicker">Digitales Arbeitsblatt · Biologie · Hormonsystem · Sek I und Sek II</span>
+ <h1>Negative Rückkopplung: Wie der Körper seine Schilddrüsenhormone konstant hält</h1>
+ <p class="sub">Du lernst die Hormonachse von Hypothalamus, Hypophyse und Schilddrüse kennen, untersuchst die negative Rückkopplung in einer Simulation und erklärst damit, wie ein Kropf entsteht.</p>
+ <div class="top">
+  <div class="seg" role="radiogroup" aria-label="Niveau wählen">
+   <button data-niv="H" role="radio">Hauptschule</button><button data-niv="R" role="radio">Realschule</button><button data-niv="O" role="radio">Oberstufe</button>
+  </div>
+  <label class="name">Name: <input id="name" autocomplete="off"></label>
+  <a class="btn pri" href="#sim">Zur Simulation</a>
+  <button class="btn" id="printBtn" type="button">Drucken / PDF</button>
+  <button class="btn" id="copyBtn" type="button">Antworten kopieren</button>
+  <button class="btn" id="clearBtn" type="button">Alle Eingaben löschen</button>
+ </div>
+</header>
+<nav class="toc" aria-label="Inhalt"><a href="#einstieg">Einstieg</a><a href="#s1">1 · Schilddrüse</a><a href="#s2">2 · Hormonachse</a><a href="#sim">3 · Simulation</a><a href="#s4">4 · Übertragung</a><a href="#test">Abschlusstest</a><span class="prog" id="prog"></span></nav>
 
-    <div class="max-w-4xl mx-auto">
-        <h1 class="text-2xl mb-4 text-slate-800">Animation: Negative Rückkopplung der Schilddrüse</h1>
-        
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-6">
-            <p class="text-slate-600 mb-4">
-                Dieses Modell zeigt, wie der Körper die Konzentration von Schilddrüsenhormonen stabil hält. 
-                Steigt der Spiegel von T4 (blau) zu stark an, hemmt dies die Produktion der Steuerhormone im Hypothalamus und in der Hypophyse.
-            </p>
-            
-            <div class="flex gap-4 mb-6">
-                <button onclick="toggleInhibition()" id="btn-toggle" class="px-4 py-2 bg-slate-700 text-white rounded hover:bg-slate-800 transition">
-                    Simulation starten
-                </button>
-                <button onclick="resetSim()" class="px-4 py-2 border border-slate-300 rounded hover:bg-slate-50 transition">
-                    Reset
-                </button>
-            </div>
-        </div>
+<div class="hint"><b>So arbeitest du:</b> Wähle oben dein Niveau. Lies die Texte und bearbeite die Aufgaben der Reihe nach. Die Simulation steht in Station 3 direkt im Arbeitsblatt. Unterstrichene Wörter kannst du antippen – dann erscheint eine Erklärung. Lösungsvorschläge öffnen sich erst, wenn du selbst etwas geschrieben hast. Deine Eingaben bleiben auf diesem Gerät gespeichert.</div>
 
-        <div id="animation-container" class="bg-white rounded-xl border border-slate-200 shadow-inner flex flex-col items-center justify-between py-10">
-            
-            <!-- Hypothalamus -->
-            <div id="hypothalamus" class="organ-box">
-                Hypothalamus
-                <div class="text-xs text-slate-500 mt-1">Produziert TRH</div>
-            </div>
+<details class="wort" data-n="HR"><summary>Wortspeicher – wichtige Begriffe</summary>
+<dl class="ws">
+<dt>das Hormon, die Hormone</dt><dd>Botenstoff, der in einer Drüse gebildet und mit dem Blut im Körper verteilt wird</dd>
+<dt>die Drüse, die Drüsen</dt><dd>Organ, das Stoffe bildet und abgibt</dd>
+<dt>die Schilddrüse, die Schilddrüsen</dt><dd>Drüse am Hals unterhalb des Kehlkopfes; bildet das Hormon Thyroxin</dd>
+<dt>das Thyroxin</dt><dd>Hormon der Schilddrüse; es enthält Iod und steigert den Energieumsatz der Körperzellen</dd>
+<dt>das Iod</dt><dd>chemisches Element, das mit der Nahrung aufgenommen wird; nötig für die Bildung von Thyroxin</dd>
+<dt>der Hypothalamus</dt><dd>Teil des Zwischenhirns; Steuerzentrale für viele Hormondrüsen</dd>
+<dt>die Hypophyse, die Hypophysen</dt><dd>Hirnanhangsdrüse; kleine Drüse unter dem Gehirn, die andere Drüsen steuert</dd>
+<dt>das TRH</dt><dd>Hormon des Hypothalamus; es regt die Hypophyse an</dd>
+<dt>das TSH</dt><dd>Hormon der Hypophyse; es regt die Schilddrüse an</dd>
+<dt>die Rückkopplung, die Rückkopplungen</dt><dd>das Ergebnis eines Vorgangs wirkt auf den Anfang des Vorgangs zurück</dd>
+<dt>die Hemmung, die Hemmungen</dt><dd>etwas wird gebremst oder verringert</dd>
+<dt>der Kropf, die Kröpfe</dt><dd>stark vergrößerte Schilddrüse, sichtbar als Schwellung am Hals</dd>
+<dt>der Grundumsatz</dt><dd>Energie, die der Körper in völliger Ruhe pro Tag umsetzt</dd>
+</dl></details>
 
-            <!-- Hypophyse -->
-            <div id="hypophyse" class="organ-box">
-                Hypophyse
-                <div class="text-xs text-slate-500 mt-1">Produziert TSH</div>
-            </div>
+<!-- ===================== EINSTIEG ===================== -->
+<section class="st" id="einstieg">
+<span class="kicker">Einstieg</span>
+<h2>Eine Schwellung am Hals</h2>
+<div class="text">
+<p data-n="HR">In manchen Gegenden der Welt enthalten der Boden und das Trinkwasser sehr wenig Iod. Früher hatten dort viele Menschen eine dicke Schwellung am Hals: einen <span class="w" data-tip="stark vergrößerte Schilddrüse">Kropf</span>. Heute gibt es in vielen Ländern <b>iodiertes Speisesalz</b>. Seitdem ist der Kropf dort viel seltener geworden.</p>
+<p data-n="O">In Regionen mit iodarmen Böden war die <span class="w" data-tip="Struma: Vergrößerung der Schilddrüse, umgangssprachlich Kropf">Struma</span> früher endemisch. Seit der Einführung von iodiertem Speisesalz ist ihre Häufigkeit weltweit stark zurückgegangen. Auffällig ist: Eine Struma bei Iodmangel entsteht, obwohl der Schilddrüse ein Baustein für ihre Hormone fehlt – das Organ wächst also gerade dann, wenn es weniger Hormon bilden kann.</p>
+</div>
+<div class="task"><p class="q"><b class="nr">E</b><span data-n="H"><span class="op">Notiere</span> eine Vermutung: Warum wird die Schilddrüse größer, wenn ein Mensch zu wenig Iod isst?</span><span data-n="R">Stelle eine <span class="op">Vermutung</span> auf, warum Iodmangel zu einem Kropf führt.</span><span data-n="O">Stelle eine <span class="op">Hypothese</span> auf, die das scheinbar widersprüchliche Wachstum der Schilddrüse bei Iodmangel erklärt.</span><span class="afb">Einstieg</span></p>
+<textarea placeholder="Meine Vermutung: …"></textarea>
+<p style="margin:6px 0 0;color:var(--mute);font-size:15px">Du überprüfst deine Vermutung in Station 3.</p></div>
+</section>
 
-            <!-- Schilddrüse -->
-            <div id="schilddruese" class="organ-box">
-                Schilddrüse
-                <div class="text-xs text-slate-500 mt-1">Produziert T4</div>
-            </div>
+<!-- ===================== STATION 1 ===================== -->
+<section class="st" id="s1">
+<span class="kicker">Station 1</span>
+<h2>Die Schilddrüse und ihr Hormon</h2>
+<div class="text" data-n="H">
+<p>Die <b>Schilddrüse</b> liegt vorne am Hals, unterhalb des Kehlkopfes. Sie hat die Form eines Schmetterlings und ist etwa so groß wie eine Pflaume.</p>
+<p>Die Schilddrüse bildet ein <span class="w" data-tip="Botenstoff, der mit dem Blut im Körper verteilt wird">Hormon</span>. Es heißt <b>Thyroxin</b>. Für Thyroxin braucht die Schilddrüse <b>Iod</b>. Iod nehmen wir mit der Nahrung auf, zum Beispiel mit Fisch, Milch und iodiertem Speisesalz.</p>
+<p>Thyroxin gelangt mit dem Blut zu fast allen Zellen des Körpers. Dort sorgt es dafür, dass die Zellen mehr Energie umsetzen. Dabei entsteht auch Wärme. Bei Kindern und Jugendlichen ist Thyroxin außerdem wichtig für Wachstum und Entwicklung.</p>
+<p><b>Zu wenig Thyroxin:</b> Man ist müde, friert schnell und nimmt leicht zu.<br><b>Zu viel Thyroxin:</b> Man ist unruhig, schwitzt, das Herz schlägt schnell und man nimmt ab.</p>
+</div>
+<div class="text" data-n="R">
+<p>Die <b>Schilddrüse</b> liegt vorne am Hals unterhalb des Kehlkopfes. Sie bildet das Hormon <b>Thyroxin</b>. Ein Thyroxin-Molekül enthält vier Iod-Atome; deshalb wird es auch als <b>T4</b> bezeichnet. Iod ist ein <span class="w" data-tip="Stoff, den der Körper nur in sehr kleinen Mengen braucht, aber selbst nicht herstellen kann">Spurenelement</span>, das mit der Nahrung aufgenommen werden muss.</p>
+<p>Thyroxin wird ins Blut abgegeben und erreicht fast alle Körperzellen. Diese besitzen <span class="w" data-tip="Bindungsstelle, an die nur ein bestimmter Stoff passt">Rezeptoren</span> für das Hormon. Thyroxin steigert den <b>Grundumsatz</b>: Die Zellen bauen mehr Nährstoffe ab, setzen mehr Energie um und geben mehr Wärme ab. In Kindheit und Jugend ist Thyroxin zudem für Wachstum und die Entwicklung des Gehirns notwendig.</p>
+<p>Bildet die Schilddrüse zu wenig Thyroxin, spricht man von einer <b>Unterfunktion</b> (Müdigkeit, Frieren, Gewichtszunahme). Bei einer <b>Überfunktion</b> wird zu viel Thyroxin gebildet (Unruhe, Schwitzen, Herzrasen, Gewichtsabnahme).</p>
+</div>
+<div class="text" data-n="O">
+<p>Die Follikelzellen (Thyreozyten) der Schilddrüse synthetisieren die iodhaltigen Hormone <b>Thyroxin (T4, Tetraiodthyronin)</b> und <b>Triiodthyronin (T3)</b>. Überwiegend wird T4 sezerniert; es wirkt als <b>Prohormon</b> und wird in den Zielgeweben durch Deiodasen zum biologisch deutlich wirksameren T3 umgewandelt. Iod ist ein essenzielles Spurenelement; der Bedarf Erwachsener liegt bei rund 150–200 µg pro Tag.</p>
+<p>Die Schilddrüsenhormone sind lipophil und liegen im Blut überwiegend an Transportproteine gebunden vor; nur der freie Anteil (fT4, fT3) ist wirksam. Sie gelangen in die Zielzellen und binden an <b>intrazelluläre Rezeptoren</b>, die als Transkriptionsfaktoren die Expression zahlreicher Gene verändern – unter anderem für die Na⁺/K⁺-ATPase und mitochondriale Enzyme. Folge ist eine Steigerung des <b>Grundumsatzes</b> und der Wärmebildung (Thermogenese). Die Wirkung setzt daher verzögert ein und hält lange an; die Halbwertszeit von T4 im Blut beträgt etwa eine Woche.</p>
+<p>Eine <b>Hypothyreose</b> (Unterfunktion) äußert sich u. a. in Antriebsarmut, Kälteintoleranz, Bradykardie und Gewichtszunahme, eine <b>Hyperthyreose</b> (Überfunktion) in Unruhe, Wärmeintoleranz, Tachykardie und Gewichtsverlust.</p>
+</div>
 
-            <!-- Feedback Label -->
-            <div id="feedback-label" class="absolute left-10 top-1/2 -translate-y-1/2 opacity-0 transition-opacity text-red-600 text-sm font-medium">
-                Negative Rückkopplung:<br>T4 hemmt die Ausschüttung
-            </div>
-        </div>
-    </div>
+<div class="task" data-n="H"><p class="q"><b class="nr">1</b><span class="op">Ergänze</span> den Lückentext.<span class="afb">AFB I</span></p>
+<p>Die Schilddrüse liegt am <select class="gap" data-ans="Hals" data-opts="Hals|Bauch|Kopf"></select>. Sie bildet das Hormon <select class="gap" data-ans="Thyroxin" data-opts="Thyroxin|Insulin|Adrenalin"></select>. Dafür braucht sie <select class="gap" data-ans="Iod" data-opts="Iod|Eisen|Zucker"></select> aus der Nahrung. Das Hormon gelangt mit dem <select class="gap" data-ans="Blut" data-opts="Blut|Speichel|Urin"></select> zu den Körperzellen. Dort setzen die Zellen mehr <select class="gap" data-ans="Energie" data-opts="Energie|Wasser|Sauerstoff"></select> um, und es entsteht mehr Wärme.</p><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-    <script>
-        let isActive = false;
-        let animationFrame;
-        const container = document.getElementById('animation-container');
-        const feedbackLabel = document.getElementById('feedback-label');
-        
-        const positions = {
-            hypothalamus: document.getElementById('hypothalamus'),
-            hypophyse: document.getElementById('hypophyse'),
-            schilddruese: document.getElementById('schilddruese')
-        };
+<div class="task" data-n="H"><p class="q"><b class="nr">2</b><span class="op">Ordne zu:</span> Passt das Merkmal zu zu wenig oder zu viel Thyroxin?<span class="afb">AFB I</span></p>
+<table class="rf"><tr><td>Man friert schnell.</td><td class="c"><select class="gap" data-ans="zu wenig" data-opts="zu wenig|zu viel"></select></td></tr><tr><td>Das Herz schlägt sehr schnell.</td><td class="c"><select class="gap" data-ans="zu viel" data-opts="zu viel|zu wenig"></select></td></tr><tr><td>Man ist oft müde.</td><td class="c"><select class="gap" data-ans="zu wenig" data-opts="zu wenig|zu viel"></select></td></tr><tr><td>Man schwitzt stark und ist unruhig.</td><td class="c"><select class="gap" data-ans="zu viel" data-opts="zu viel|zu wenig"></select></td></tr></table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-        function createHormone(type, startEl, endEl, speed = 2) {
-            const startRect = startEl.getBoundingClientRect();
-            const endRect = endEl.getBoundingClientRect();
-            const containerRect = container.getBoundingClientRect();
+<div class="task" data-n="R"><p class="q"><b class="nr">1</b><span class="op">Ergänze</span> den Lückentext.<span class="afb">AFB I</span></p>
+<p>Thyroxin wird in der <select class="gap" data-ans="Schilddrüse" data-opts="Schilddrüse|Hypophyse|Bauchspeicheldrüse"></select> gebildet. Ein Molekül enthält <select class="gap" data-ans="vier" data-opts="vier|zwei|sechs"></select> Iod-Atome. Die Zielzellen erkennen das Hormon mit Hilfe von <select class="gap" data-ans="Rezeptoren" data-opts="Rezeptoren|Enzymen|Antikörpern"></select>. Thyroxin steigert den <select class="gap" data-ans="Grundumsatz" data-opts="Grundumsatz|Blutzucker|Wasserhaushalt"></select>. Wird zu wenig Thyroxin gebildet, spricht man von einer <select class="gap" data-ans="Unterfunktion" data-opts="Unterfunktion|Überfunktion|Rückkopplung"></select>.</p><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-            const hormone = document.createElement('div');
-            hormone.className = `hormone ${type}`;
-            
-            let startX = (startRect.left + startRect.width / 2) - containerRect.left;
-            let startY = (startRect.bottom) - containerRect.top;
-            let endY = (endRect.top) - containerRect.top;
+<div class="task" data-n="R"><p class="q"><b class="nr">2</b><span class="op">Erkläre</span>, warum Menschen mit einer Unterfunktion der Schilddrüse oft frieren.<span class="afb">AFB II</span></p>
+<textarea placeholder="Menschen mit einer Unterfunktion frieren, weil …"></textarea>
+<details class="help"><summary>Hilfe</summary><ul><li>Was bewirkt Thyroxin in den Körperzellen?</li><li>Was entsteht dabei neben nutzbarer Energie?</li></ul></details>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Bei einer Unterfunktion wird zu wenig Thyroxin gebildet. Die Körperzellen setzen deshalb weniger Energie um (niedriger Grundumsatz). Da beim Energieumsatz Wärme entsteht, wird weniger Wärme gebildet – die Betroffenen frieren schneller.</div></details></div>
 
-            // Für T4 Rückkopplung (Schilddrüse -> Hypothalamus)
-            if (type === 't4') {
-                startX = (startRect.left) - containerRect.left;
-                startY = (startRect.top + startRect.height / 2) - containerRect.top;
-                endY = (positions.hypothalamus.getBoundingClientRect().top + 20) - containerRect.top;
-            }
+<div class="task" data-n="O"><p class="q"><b class="nr">1</b><span class="op">Erläutere</span>, weshalb T4 als Prohormon bezeichnet wird, und <span class="op">begründe</span> mit dem Wirkmechanismus, warum Schilddrüsenhormone erst mit Verzögerung wirken.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>T4 wird überwiegend sezerniert, ist selbst aber nur schwach wirksam; erst in den Zielgeweben entsteht durch Abspaltung eines Iodatoms (Deiodasen) das wirksame T3 – T4 ist damit eine Vorstufe (Prohormon). Die Hormone binden an intrazelluläre Rezeptoren, die als Transkriptionsfaktoren die Genexpression verändern. Bis neue Proteine (z. B. Na⁺/K⁺-ATPase, mitochondriale Enzyme) gebildet sind, vergehen Stunden bis Tage; zusätzlich sorgt die lange Halbwertszeit von T4 (rund eine Woche) für eine träge, lang anhaltende Wirkung.</div></details></div>
 
-            hormone.style.left = `${startX}px`;
-            hormone.style.top = `${startY}px`;
-            container.appendChild(hormone);
+<div class="task" data-n="O"><p class="q"><b class="nr">2</b>Welche Aussage über die Schilddrüsenhormone ist richtig?<span class="afb">AFB I</span></p>
+<div class="mc" data-ans="c"><label><input value="a"> T3 und T4 binden an Rezeptoren in der Zellmembran und wirken über second messenger.</label><label><input value="b"> Der größte Teil von T4 liegt frei gelöst im Blutplasma vor.</label><label><input value="c"> T3 und T4 beeinflussen über intrazelluläre Rezeptoren die Transkription bestimmter Gene.</label><label><input value="d"> T4 ist wirksamer als T3, weil es mehr Iod enthält.</label></div><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
+</section>
 
-            let currentY = startY;
-            
-            function move() {
-                if (!isActive) {
-                    hormone.remove();
-                    return;
-                }
+<!-- ===================== STATION 2 ===================== -->
+<section class="st" id="s2">
+<span class="kicker">Station 2</span>
+<h2>Wer steuert die Schilddrüse?</h2>
+<div class="text" data-n="H">
+<p>Die Schilddrüse arbeitet nicht allein. Sie wird von zwei Stellen im Kopf gesteuert:</p>
+<ul><li>Der <b>Hypothalamus</b> ist ein Teil des Gehirns. Er gibt das Hormon <b>TRH</b> ab.</li>
+<li>TRH regt die <b>Hypophyse</b> an. Die Hypophyse ist eine kleine Drüse unter dem Gehirn. Sie gibt daraufhin das Hormon <b>TSH</b> ins Blut ab.</li>
+<li>TSH regt die <b>Schilddrüse</b> an. Sie bildet daraufhin mehr <b>Thyroxin</b>.</li></ul>
+<p>So entsteht eine Kette: Hypothalamus → TRH → Hypophyse → TSH → Schilddrüse → Thyroxin → Körperzellen.</p>
+</div>
+<div class="text" data-n="R">
+<p>Die Bildung von Thyroxin wird über eine <b>Hormonachse</b> gesteuert. Ganz oben steht der <b>Hypothalamus</b>, ein Teil des Zwischenhirns. Er gibt das Hormon <b>TRH</b> ab. TRH gelangt auf kurzem Weg zur <b>Hypophyse</b> (Hirnanhangsdrüse) und regt sie an, das Hormon <b>TSH</b> ins Blut abzugeben.</p>
+<p>TSH bindet an Rezeptoren der Schilddrüsenzellen. Es fördert die Bildung und Abgabe von Thyroxin. Außerdem regt TSH das <b>Wachstum</b> der Schilddrüse an. Hormone wie TRH und TSH, die andere Hormondrüsen steuern, nennt man <b>Steuerhormone</b>.</p>
+</div>
+<div class="text" data-n="O">
+<p>Die Schilddrüsenfunktion unterliegt der <b>hypothalamisch-hypophysären-thyreoidalen Achse</b>. Neuroendokrine Zellen des Hypothalamus sezernieren <b>TRH</b> (Thyreoliberin), das über das hypophysäre Pfortadersystem die Adenohypophyse erreicht. Dort stimuliert es die Freisetzung von <b>TSH</b> (Thyreotropin).</p>
+<p>TSH bindet an den G-Protein-gekoppelten TSH-Rezeptor der Thyreozyten und fördert die Iodaufnahme, die Hormonsynthese und die Sekretion von T4 und T3. Zugleich wirkt TSH <b>trophisch</b>: Es regt Wachstum und Vermehrung der Schilddrüsenzellen an. Eine dauerhaft erhöhte TSH-Konzentration führt daher zur Vergrößerung der Schilddrüse.</p>
+</div>
 
-                if (type === 't4') {
-                    // T4 bewegt sich nach oben und nach links (Rückkopplungsschleife)
-                    currentY -= speed;
-                    const progress = (startY - currentY) / (startY - endY);
-                    const curve = Math.sin(progress * Math.PI) * 100;
-                    hormone.style.left = `${startX - curve}px`;
-                    hormone.style.top = `${currentY}px`;
+<div class="task"><p class="q"><b class="nr">3</b><span class="op">Ordne</span> die Stationen der Hormonachse in die richtige Reihenfolge.<span class="afb">AFB I</span></p>
+<table class="rf">
+<tr><td>Schritt 1</td><td class="c"><select class="gap" data-ans="Hypothalamus gibt TRH ab" data-opts="Hypothalamus gibt TRH ab|Hypophyse gibt TSH ab|Schilddrüse gibt Thyroxin ab|Körperzellen setzen mehr Energie um"></select></td></tr>
+<tr><td>Schritt 2</td><td class="c"><select class="gap" data-ans="Hypophyse gibt TSH ab" data-opts="Hypophyse gibt TSH ab|Hypothalamus gibt TRH ab|Schilddrüse gibt Thyroxin ab|Körperzellen setzen mehr Energie um"></select></td></tr>
+<tr><td>Schritt 3</td><td class="c"><select class="gap" data-ans="Schilddrüse gibt Thyroxin ab" data-opts="Schilddrüse gibt Thyroxin ab|Hypothalamus gibt TRH ab|Hypophyse gibt TSH ab|Körperzellen setzen mehr Energie um"></select></td></tr>
+<tr><td>Schritt 4</td><td class="c"><select class="gap" data-ans="Körperzellen setzen mehr Energie um" data-opts="Körperzellen setzen mehr Energie um|Hypothalamus gibt TRH ab|Hypophyse gibt TSH ab|Schilddrüse gibt Thyroxin ab"></select></td></tr>
+</table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-                    if (currentY <= endY) {
-                        hormone.remove();
-                        triggerInhibitionVisual();
-                    } else {
-                        requestAnimationFrame(move);
-                    }
-                } else {
-                    currentY += speed;
-                    hormone.style.top = `${currentY}px`;
+<div class="task" data-n="RO"><p class="q"><b class="nr">4</b><span class="op">Nenne</span> die zwei Wirkungen von TSH auf die Schilddrüse.<span class="afb">AFB I</span></p>
+<div class="mcm" data-ans="a,c"><label><input type="checkbox" value="a"> Es fördert die Bildung und Abgabe von Thyroxin.</label><label><input type="checkbox" value="b"> Es hemmt die Aufnahme von Iod.</label><label><input type="checkbox" value="c"> Es regt das Wachstum der Schilddrüse an.</label><label><input type="checkbox" value="d"> Es wird in der Schilddrüse zu Thyroxin umgebaut.</label></div><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
+</section>
 
-                    if (currentY >= endY) {
-                        hormone.remove();
-                        // Trigger nächstes Hormon
-                        if (type === 'trh') spawnHormone('tsh');
-                        if (type === 'tsh') spawnHormone('t4');
-                    } else {
-                        requestAnimationFrame(move);
-                    }
-                }
-            }
-            requestAnimationFrame(move);
-        }
+<!-- ===================== STATION 3: SIMULATION ===================== -->
+<section class="st" id="sim">
+<span class="kicker">Station 3 · Simulation</span>
+<h2>Negative Rückkopplung</h2>
+<div class="text" data-n="H">
+<p>Wie viel Thyroxin im Blut ist, wird ständig angepasst. Das geht so:</p>
+<ul><li><b>Viel Thyroxin im Blut</b> bremst den Hypothalamus und die Hypophyse. Sie geben weniger TRH und TSH ab. Die Schilddrüse bildet dann <b>weniger</b> Thyroxin.</li>
+<li><b>Wenig Thyroxin im Blut</b> bremst kaum. Hypothalamus und Hypophyse geben mehr TRH und TSH ab. Die Schilddrüse bildet dann <b>mehr</b> Thyroxin.</li></ul>
+<p>Das Ergebnis (die Menge Thyroxin) wirkt also auf den Anfang der Kette zurück – und zwar immer in die <b>Gegenrichtung</b>. Das nennt man <b>negative Rückkopplung</b>. So bleibt die Menge an Thyroxin ungefähr gleich.</p>
+<p>Ein Vergleich aus dem Alltag: Der Spülkasten einer Toilette. Steigt das Wasser, hebt sich ein Schwimmer und schließt das Ventil. Sinkt das Wasser, öffnet sich das Ventil wieder.</p>
+</div>
+<div class="text" data-n="R">
+<p>Eine <b>Rückkopplung</b> liegt vor, wenn das Ergebnis eines Vorgangs auf den Vorgang selbst zurückwirkt. Bei der Schilddrüse wirkt Thyroxin auf Hypothalamus und Hypophyse zurück: Eine hohe Thyroxin-Konzentration im Blut <b>hemmt</b> die Abgabe von TRH und TSH. Dadurch sinkt die Thyroxin-Bildung wieder. Bei niedriger Thyroxin-Konzentration lässt die Hemmung nach, es wird mehr TRH und TSH abgegeben und die Thyroxin-Bildung steigt.</p>
+<p>Weil die Rückwirkung der Abweichung immer <b>entgegengesetzt</b> ist, spricht man von <b>negativer Rückkopplung</b>. Sie sorgt dafür, dass die Thyroxin-Konzentration in einem engen Bereich bleibt. Das Konstanthalten solcher Werte im Körper heißt <b>Homöostase</b>.</p>
+</div>
+<div class="text" data-n="O">
+<p>T4 und T3 hemmen die Sekretion von TRH im Hypothalamus und – vor allem – die Sekretion von TSH in der Adenohypophyse (<b>negative Rückkopplung</b>). Jede Abweichung der Hormonkonzentration löst damit eine Gegenreaktion aus, die der Abweichung entgegenwirkt; das System stabilisiert sich selbst (<b>Homöostase</b>). Die Hemmung auf zwei Ebenen macht die Regulation besonders empfindlich: Bereits kleine Änderungen von fT4 verändern die TSH-Konzentration stark. Deshalb ist TSH in der Diagnostik der empfindlichste Laborparameter für die Schilddrüsenfunktion.</p>
+<p>Bei einer <b>positiven Rückkopplung</b> verstärkt das Ergebnis dagegen die Ursache; das System entfernt sich vom Ausgangszustand, bis ein äußeres Ereignis den Prozess beendet (Beispiel: Oxytocin-Ausschüttung während der Geburtswehen). Störungen der Achse werden nach ihrem Ort eingeteilt: <b>primäre</b> Störungen betreffen die Schilddrüse selbst, <b>sekundäre</b> die Hypophyse.</p>
+</div>
 
-        let lastT4Time = 0;
-        let inhibitionActive = false;
+<div class="sim">
+ <div class="simgrid">
+  <div><svg id="axis" viewBox="0 0 360 470" aria-label="Schema der Hormonachse mit Rückkopplung"></svg></div>
+  <div>
+   <div class="plot"><canvas id="plotA"></canvas></div>
+   <div class="legend"><span data-n="RO"><i style="background:var(--c1)"></i>TRH</span><span><i style="background:var(--c2)"></i>TSH</span><span><i style="background:var(--c3)"></i>Thyroxin</span><span><i style="background:var(--mute);height:2px"></i>Normalwert = 100 %</span></div>
+   <div class="vals" id="vals"></div>
+  </div>
+ </div>
+ <div class="ctrls">
+  <div class="ctl"><label class="sw"><input type="checkbox" id="fb" checked> Negative Rückkopplung wirksam</label></div>
+  <div class="ctl"><label for="iod">Iod in der Nahrung <span id="iodV">100 %</span></label><input type="range" id="iod" min="20" max="100" step="5" value="100"></div>
+  <div class="ctl" data-n="RO"><label class="sw"><input type="checkbox" id="cold"> Dauerhafte Kälte</label></div>
+  <div class="ctl" data-n="RO"><label class="sw"><input type="checkbox" id="tab"> Thyroxin-Tabletten</label></div>
+  <div class="ctl" data-n="O"><label class="sw"><input type="checkbox" id="bas"> Morbus Basedow</label></div>
+  <div class="ctl"><label for="spd">Zeitraffer <span id="spdV">2 Tage/s</span></label><input type="range" id="spd" min="1" max="6" step="1" value="2"></div>
+  <div class="ctl"><div class="row" style="margin:0"><button class="btn small" id="pause" type="button">Pause</button><button class="btn small" id="reset" type="button">Zurücksetzen</button></div></div>
+ </div>
+ <p class="cap">Modell: Werte in Prozent des Normalwertes, Zeit im Zeitraffer. Die Kurven zeigen die Tendenz, keine echten Messwerte.<span data-n="O"> Laborwerte modellhaft umgerechnet; Referenzbereiche unterscheiden sich je nach Labor.</span></p>
+</div>
 
-        function spawnHormone(type) {
-            if (!isActive) return;
-            
-            // Wenn Hemmung aktiv, spawnen TRH und TSH seltener
-            if (inhibitionActive && (type === 'trh' || type === 'tsh')) {
-                if (Math.random() > 0.3) return;
-            }
+<div class="task" data-n="H"><p class="q"><b class="nr">5</b>Stelle in der Simulation „Iod in der Nahrung“ auf 40 % und warte etwa 20 Sekunden. Was passiert?<span class="afb">AFB I</span></p>
+<table class="rf"><tr><td>Thyroxin im Blut …</td><td class="c"><select class="gap" data-ans="sinkt" data-opts="sinkt|steigt|bleibt gleich"></select></td></tr><tr><td>TSH im Blut …</td><td class="c"><select class="gap" data-ans="steigt" data-opts="steigt|sinkt|bleibt gleich"></select></td></tr><tr><td>Die Schilddrüse wird …</td><td class="c"><select class="gap" data-ans="größer" data-opts="größer|kleiner|nicht verändert"></select></td></tr></table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-            if (type === 'trh') createHormone('trh', positions.hypothalamus, positions.hypophyse);
-            if (type === 'tsh') createHormone('tsh', positions.hypophyse, positions.schilddruese);
-            if (type === 't4') createHormone('t4', positions.schilddruese, positions.hypothalamus, 1.5);
-        }
+<div class="task" data-n="H"><p class="q"><b class="nr">6</b>Klicke „Zurücksetzen“. Schalte die Rückkopplung aus und stelle wieder Iod auf 40 %. <span class="op">Vergleiche</span>: Wie tief sinkt Thyroxin jetzt?<span class="afb">AFB II</span></p>
+<div class="mc" data-ans="b"><label><input value="a"> Thyroxin sinkt weniger tief als mit Rückkopplung.</label><label><input value="b"> Thyroxin sinkt tiefer als mit Rückkopplung.</label><label><input value="c"> Thyroxin bleibt bei 100 %.</label></div><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-        function triggerInhibitionVisual() {
-            inhibitionActive = true;
-            feedbackLabel.style.opacity = '1';
-            setTimeout(() => {
-                inhibitionActive = false;
-                feedbackLabel.style.opacity = '0';
-            }, 2000);
-        }
+<div class="task" data-n="H"><p class="q"><b class="nr">7</b><span class="op">Ergänze</span> den Merksatz.<span class="afb">AFB I</span></p>
+<p>Ist viel Thyroxin im Blut, geben Hypothalamus und Hypophyse <select class="gap" data-ans="weniger" data-opts="weniger|mehr"></select> TRH und TSH ab. Ist wenig Thyroxin im Blut, geben sie <select class="gap" data-ans="mehr" data-opts="mehr|weniger"></select> ab. Die Wirkung geht immer in die <select class="gap" data-ans="Gegenrichtung" data-opts="Gegenrichtung|gleiche Richtung"></select>. Das nennt man <select class="gap" data-ans="negative Rückkopplung" data-opts="negative Rückkopplung|positive Rückkopplung|Verdauung"></select>.</p><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-        function toggleInhibition() {
-            isActive = !isActive;
-            const btn = document.getElementById('btn-toggle');
-            btn.textContent = isActive ? 'Simulation stoppen' : 'Simulation starten';
-            
-            if (isActive) {
-                mainLoop();
-            }
-        }
+<div class="task" data-n="H"><p class="q"><b class="nr">8</b><span class="op">Erkläre</span> jetzt mit eigenen Worten, warum die Schilddrüse bei Iodmangel größer wird. Überprüfe dabei deine Vermutung vom Anfang.<span class="afb">AFB II</span></p>
+<textarea placeholder="Bei Iodmangel bildet die Schilddrüse …"></textarea>
+<details class="help"><summary>Hilfe</summary><ul><li>Bei Iodmangel bildet die Schilddrüse wenig …</li><li>Dann bremst Thyroxin die Hypophyse nur …</li><li>Die Hypophyse gibt deshalb viel … ab.</li><li>TSH regt die Schilddrüse auch zum … an.</li></ul></details>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Bei Iodmangel kann die Schilddrüse nur wenig Thyroxin bilden. Wenig Thyroxin bremst Hypothalamus und Hypophyse kaum. Die Hypophyse gibt deshalb viel TSH ab. TSH regt die Schilddrüse an, mehr Thyroxin zu bilden, und lässt sie außerdem wachsen. So entsteht ein Kropf.</div></details></div>
 
-        function mainLoop() {
-            if (!isActive) return;
-            spawnHormone('trh');
-            setTimeout(mainLoop, 2000);
-        }
+<div class="task" data-n="R"><p class="q"><b class="nr">5</b>Stelle „Iod in der Nahrung“ auf 40 % und beobachte etwa 30 Sekunden. <span class="op">Beschreibe</span> den Verlauf von TRH, TSH, Thyroxin und der Größe der Schilddrüse.<span class="afb">AFB I</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Thyroxin sinkt zunächst deutlich ab. Danach steigen TRH und TSH an. Thyroxin steigt wieder etwas, erreicht den Normalwert aber nicht ganz. Die Schilddrüse wird langsam größer.</div></details></div>
 
-        function resetSim() {
-            isActive = false;
-            inhibitionActive = false;
-            document.getElementById('btn-toggle').textContent = 'Simulation starten';
-            document.querySelectorAll('.hormone').forEach(h => h.remove());
-            feedbackLabel.style.opacity = '0';
-        }
-    </script>
+<div class="task" data-n="R"><p class="q"><b class="nr">6</b><span class="op">Erkläre</span> die Entstehung eines Kropfes bei Iodmangel mithilfe der negativen Rückkopplung. Überprüfe dabei deine Vermutung vom Einstieg.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="help"><summary>Hilfe</summary><ul><li>Beginne mit: Bei Iodmangel …</li><li>Nutze die Begriffe Hemmung, TSH, Wachstum.</li></ul></details>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Bei Iodmangel bildet die Schilddrüse zu wenig Thyroxin. Die hemmende Wirkung von Thyroxin auf Hypothalamus und Hypophyse lässt nach. Es werden mehr TRH und TSH abgegeben. TSH regt die Schilddrüse zu mehr Hormonbildung an und fördert zugleich ihr Wachstum. Bleibt der Iodmangel bestehen, ist TSH dauerhaft erhöht und die Schilddrüse vergrößert sich zum Kropf. Durch die Vergrößerung kann sie einen Teil des Mangels ausgleichen.</div></details></div>
+
+<div class="task" data-n="R"><p class="q"><b class="nr">7</b>Klicke „Zurücksetzen“, schalte die Rückkopplung aus und wiederhole den Iodmangel. <span class="op">Vergleiche</span> mit Aufgabe 5 und <span class="op">erkläre</span> den Unterschied.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Ohne Rückkopplung bleiben TRH und TSH unverändert. Die Schilddrüse wird nicht stärker angeregt und wächst nicht. Thyroxin sinkt deshalb deutlich tiefer ab als mit Rückkopplung. Die negative Rückkopplung gleicht die Störung also teilweise aus.</div></details></div>
+
+<div class="task" data-n="R"><p class="q"><b class="nr">8</b>Schalte „Thyroxin-Tabletten“ ein (Rückkopplung an, Iod 100 %). Was geschieht mit TSH? <span class="op">Begründe</span>.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>TSH sinkt stark ab. Die Tabletten erhöhen die Thyroxin-Konzentration im Blut. Durch die negative Rückkopplung werden Hypothalamus und Hypophyse stärker gehemmt; sie geben weniger TRH und TSH ab. Die eigene Schilddrüse bildet daraufhin weniger Thyroxin.</div></details></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">3</b>Simuliere einen Iodmangel (40 %) mit und ohne Rückkopplung. <span class="op">Beschreibe</span> die Verläufe und <span class="op">erkläre</span> die Unterschiede. Gehe auch auf die langsame Veränderung der Schilddrüsengröße ein.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Mit Rückkopplung: fT4 sinkt zunächst; durch die nachlassende Hemmung steigen TRH und vor allem TSH deutlich an (Hemmung auf zwei Ebenen). TSH steigert die Hormonsynthese und wirkt trophisch, die Schilddrüse vergrößert sich langsam (Struma). Die vergrößerte Drüse kompensiert den Mangel teilweise, fT4 nähert sich dem Normalwert, ohne ihn ganz zu erreichen – es bleibt eine Regelabweichung bei erhöhtem TSH. Ohne Rückkopplung bleiben TRH und TSH konstant; die Hormonbildung sinkt proportional zum Iodangebot, eine Kompensation unterbleibt.</div></details></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">4</b><span class="op">Interpretiere</span> die (modellhaften) Laborbefunde. Ordne jeder Person die wahrscheinlichste Ursache zu. Überprüfe deine Zuordnung mit der Simulation.<span class="afb">AFB III</span></p>
+<div class="tblwrap"><table class="tb"><tr><th>Person</th><th>TSH</th><th>fT4</th><th>Ursache</th></tr>
+<tr><td>A</td><td>stark erhöht</td><td>erniedrigt</td><td><select class="gap" data-ans="primäre Hypothyreose (z. B. Iodmangel)" data-opts="primäre Hypothyreose (z. B. Iodmangel)|Morbus Basedow|Überdosierung von L-Thyroxin|sekundäre Hypothyreose (Hypophyse)"></select></td></tr>
+<tr><td>B</td><td>stark erniedrigt</td><td>erhöht</td><td><select class="gap" data-ans="Morbus Basedow" data-opts="Morbus Basedow|primäre Hypothyreose (z. B. Iodmangel)|sekundäre Hypothyreose (Hypophyse)|Gesund"></select></td></tr>
+<tr><td>C</td><td>erniedrigt</td><td>erniedrigt</td><td><select class="gap" data-ans="sekundäre Hypothyreose (Hypophyse)" data-opts="sekundäre Hypothyreose (Hypophyse)|primäre Hypothyreose (z. B. Iodmangel)|Morbus Basedow|Überdosierung von L-Thyroxin"></select></td></tr>
+<tr><td>D</td><td>im Normbereich</td><td>im Normbereich</td><td><select class="gap" data-ans="Gesund" data-opts="Gesund|Morbus Basedow|primäre Hypothyreose (z. B. Iodmangel)|sekundäre Hypothyreose (Hypophyse)"></select></td></tr></table></div><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">5</b>Bei Morbus Basedow bildet das Immunsystem Antikörper, die den TSH-Rezeptor aktivieren. Schalte „Morbus Basedow“ ein. <span class="op">Erläutere</span>, warum TSH sehr niedrig ist, obwohl die Schilddrüse überaktiv und vergrößert ist.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Die Antikörper binden an den TSH-Rezeptor und stimulieren die Thyreozyten unabhängig von TSH. Hormonsynthese und Wachstum der Schilddrüse werden dauerhaft angeregt; fT4 steigt. Die hohe fT4-Konzentration hemmt über die negative Rückkopplung TRH- und TSH-Sekretion stark, TSH sinkt. Die Rückkopplung funktioniert also, kann die Überfunktion aber nicht ausgleichen, weil die Stimulation der Schilddrüse außerhalb des Regelkreises erfolgt.</div></details></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">6</b>„Wer Thyroxin-Tabletten einnimmt, sollte sie nicht plötzlich absetzen, weil die eigene Schilddrüse erst wieder anlaufen muss.“ <span class="op">Beurteile</span> diese Aussage auf Grundlage der Simulation.<span class="afb">AFB III</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Die Aussage ist fachlich plausibel. Exogenes Thyroxin hemmt über die negative Rückkopplung die TSH-Sekretion; die körpereigene Produktion sinkt und die Schilddrüse wird nicht mehr trophisch stimuliert. Nach dem Absetzen fällt fT4 zunächst ab, bevor TSH ansteigt und die eigene Produktion wieder erhöht wird; wegen der langen Halbwertszeiten dauert das Tage bis Wochen. Einschränkung: Ob und wie abgesetzt wird, hängt von der Ursache der Behandlung ab (z. B. bleibt nach einer Schilddrüsenentfernung eine lebenslange Einnahme nötig) und ist ärztlich zu entscheiden.</div></details></div>
+</section>
+
+<!-- ===================== STATION 4 ===================== -->
+<section class="st" id="s4">
+<span class="kicker">Station 4</span>
+<h2>Negative Rückkopplung im Alltag und im Körper</h2>
+<div class="task" data-n="H"><p class="q"><b class="nr">9</b>Der Spülkasten einer Toilette funktioniert ähnlich wie die Schilddrüsen-Steuerung. <span class="op">Ordne zu</span>.<span class="afb">AFB II</span></p>
+<table class="rf"><tr><td>Wasserstand im Spülkasten</td><td class="c"><select class="gap" data-ans="Thyroxin im Blut" data-opts="Thyroxin im Blut|TSH|Iod"></select></td></tr><tr><td>Ventil, das Wasser einlässt</td><td class="c"><select class="gap" data-ans="Schilddrüse" data-opts="Schilddrüse|Thyroxin im Blut|Körperzellen"></select></td></tr><tr><td>Schwimmer, der das Ventil schließt</td><td class="c"><select class="gap" data-ans="Bremse durch Thyroxin (Rückkopplung)" data-opts="Bremse durch Thyroxin (Rückkopplung)|Körperzellen|Iod"></select></td></tr></table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
+
+<div class="task" data-n="R"><p class="q"><b class="nr">9</b>Richtig oder falsch? <span class="op">Entscheide</span>.<span class="afb">AFB II</span></p>
+<table class="rf"><tr><td>Bei negativer Rückkopplung wird eine Abweichung verstärkt.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Negative Rückkopplung hält Werte im Körper annähernd konstant.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Eine erhöhte Thyroxin-Konzentration fördert die Abgabe von TSH.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Ein dauerhaft hoher TSH-Wert kann die Schilddrüse vergrößern.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr></table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
+
+<div class="task" data-n="R"><p class="q"><b class="nr">10</b><span class="op">Begründe</span>, warum iodiertes Speisesalz eine sinnvolle Maßnahme gegen den Kropf ist.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Iodiertes Speisesalz wird von fast allen Menschen täglich verwendet. So erhält die Schilddrüse genug Iod, um ausreichend Thyroxin zu bilden. Dann bleibt die TSH-Konzentration normal, die Schilddrüse wird nicht dauerhaft zum Wachstum angeregt und es entsteht kein Kropf.</div></details></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">7</b><span class="op">Vergleiche</span> negative und positive Rückkopplung hinsichtlich ihrer Wirkung auf eine Abweichung und ihrer biologischen Funktion. Nenne je ein Beispiel.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Negative Rückkopplung: Das Ergebnis wirkt der Abweichung entgegen; das System kehrt in Richtung Ausgangszustand zurück. Funktion: Homöostase, z. B. Schilddrüsenhormone, Blutglucose, Körpertemperatur. Positive Rückkopplung: Das Ergebnis verstärkt die Ursache; die Abweichung wächst, bis ein äußeres Ereignis den Prozess beendet. Funktion: rasches Durchlaufen eines Vorgangs, z. B. Oxytocin bei den Geburtswehen, Blutgerinnung, Aktionspotenzial (Na⁺-Einstrom).</div></details></div>
+</section>
+
+<!-- ===================== TEST ===================== -->
+<section class="st" id="test">
+<span class="kicker">Abschlusstest</span>
+<h2>Teste dein Wissen</h2>
+<div class="hint">Bearbeite den Test ohne die Texte. Klicke am Ende auf <i>Test auswerten</i>. Bei offenen Aufgaben erscheinen danach Kriterien zum Abhaken.</div>
+
+<div class="tst" data-n="H">
+<div class="task"><p class="q"><b class="nr">T1</b>Welche Aufgabe hat Thyroxin?<span class="pts">1 P.</span></p>
+<div class="mc" data-ans="b"><label><input value="a"> Es senkt den Blutzucker.</label><label><input value="b"> Es steigert den Energieumsatz der Körperzellen.</label><label><input value="c"> Es verdaut die Nahrung.</label><label><input value="d"> Es transportiert Sauerstoff.</label></div></div>
+<div class="task"><p class="q"><b class="nr">T2</b>Welcher Stoff aus der Nahrung wird für Thyroxin gebraucht?<span class="pts">1 P.</span></p>
+<div class="mc" data-ans="c"><label><input value="a"> Eisen</label><label><input value="b"> Calcium</label><label><input value="c"> Iod</label><label><input value="d"> Zucker</label></div></div>
+<div class="task"><p class="q"><b class="nr">T3</b>Richtig oder falsch?<span class="pts">4 P.</span></p>
+<table class="rf"><tr><td>Die Hypophyse gibt das Hormon TSH ab.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Viel Thyroxin im Blut sorgt dafür, dass mehr TSH abgegeben wird.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Bei Iodmangel kann ein Kropf entstehen.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Negative Rückkopplung bedeutet: Die Wirkung geht in die Gegenrichtung.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr></table></div>
+<div class="task"><p class="q"><b class="nr">T4</b>Ergänze die Kette.<span class="pts">3 P.</span></p>
+<p>Hypothalamus → <select class="gap" data-ans="TRH" data-opts="TRH|TSH|Thyroxin"></select> → Hypophyse → <select class="gap" data-ans="TSH" data-opts="TSH|TRH|Iod"></select> → Schilddrüse → <select class="gap" data-ans="Thyroxin" data-opts="Thyroxin|TRH|TSH"></select> → Körperzellen</p></div>
+<div class="task"><p class="q"><b class="nr">T5</b><span class="op">Erkläre</span> in zwei bis drei Sätzen, was passiert, wenn zu viel Thyroxin im Blut ist.<span class="pts">3 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Hypothalamus und Hypophyse werden gebremst (gehemmt).</label><label><input type="checkbox"> Es wird weniger TRH bzw. TSH abgegeben.</label><label><input type="checkbox"> Die Schilddrüse bildet dann weniger Thyroxin.</label></div></div>
+<div class="row"><button class="btn pri eval" type="button">Test auswerten</button></div><div class="score" hidden></div>
+</div>
+
+<div class="tst" data-n="R">
+<div class="task"><p class="q"><b class="nr">T1</b>Was versteht man unter negativer Rückkopplung?<span class="pts">1 P.</span></p>
+<div class="mc" data-ans="d"><label><input value="a"> Ein Hormon wird ohne Steuerung gebildet.</label><label><input value="b"> Das Ergebnis eines Vorgangs verstärkt den Vorgang.</label><label><input value="c"> Zwei Hormone wirken in dieselbe Richtung.</label><label><input value="d"> Das Ergebnis eines Vorgangs wirkt dem Vorgang entgegen.</label></div></div>
+<div class="task"><p class="q"><b class="nr">T2</b>Richtig oder falsch?<span class="pts">4 P.</span></p>
+<table class="rf"><tr><td>TRH wird in der Hypophyse gebildet.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>TSH fördert das Wachstum der Schilddrüse.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Thyroxin hemmt die Abgabe von TRH und TSH.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Ohne Rückkopplung wird ein Iodmangel besser ausgeglichen.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr></table></div>
+<div class="task"><p class="q"><b class="nr">T3</b>Ergänze.<span class="pts">3 P.</span></p>
+<p>Bei Iodmangel sinkt die Thyroxin-Konzentration. Dadurch werden Hypothalamus und Hypophyse <select class="gap" data-ans="weniger gehemmt" data-opts="weniger gehemmt|stärker gehemmt"></select>. Die TSH-Konzentration <select class="gap" data-ans="steigt" data-opts="steigt|sinkt"></select>. Langfristig <select class="gap" data-ans="vergrößert sich die Schilddrüse" data-opts="vergrößert sich die Schilddrüse|schrumpft die Schilddrüse"></select>.</p></div>
+<div class="task"><p class="q"><b class="nr">T4</b>Eine Person nimmt zu viele Thyroxin-Tabletten ein. <span class="op">Erkläre</span> die Folgen für die TSH-Konzentration und die eigene Schilddrüse.<span class="pts">3 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Die Thyroxin-Konzentration im Blut ist erhöht.</label><label><input type="checkbox"> Durch die negative Rückkopplung sinken TRH bzw. TSH.</label><label><input type="checkbox"> Die eigene Schilddrüse bildet weniger Thyroxin.</label></div></div>
+<div class="task"><p class="q"><b class="nr">T5</b><span class="op">Erläutere</span> die Bedeutung der negativen Rückkopplung für den Körper.<span class="pts">2 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Abweichungen werden ausgeglichen; Werte bleiben annähernd konstant.</label><label><input type="checkbox"> Fachbegriff Homöostase oder ein passendes Beispiel genannt.</label></div></div>
+<div class="row"><button class="btn pri eval" type="button">Test auswerten</button></div><div class="score" hidden></div>
+</div>
+
+<div class="tst" data-n="O">
+<div class="task"><p class="q"><b class="nr">T1</b>Welche Kombination passt zu einer primären Hypothyreose?<span class="pts">1 P.</span></p>
+<div class="mc" data-ans="a"><label><input value="a"> TSH erhöht, fT4 erniedrigt</label><label><input value="b"> TSH erniedrigt, fT4 erhöht</label><label><input value="c"> TSH erniedrigt, fT4 erniedrigt</label><label><input value="d"> TSH normal, fT4 erhöht</label></div></div>
+<div class="task"><p class="q"><b class="nr">T2</b>Richtig oder falsch?<span class="pts">4 P.</span></p>
+<table class="rf"><tr><td>TSH ist ein empfindlicherer Parameter als fT4, weil T4 auf zwei Ebenen hemmend wirkt.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>T3 und T4 wirken über membranständige Rezeptoren und cAMP.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Eine dauerhaft erhöhte TSH-Konzentration wirkt trophisch auf die Schilddrüse.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Bei Morbus Basedow ist die negative Rückkopplung außer Kraft gesetzt.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr></table></div>
+<div class="task"><p class="q"><b class="nr">T3</b>Ergänze.<span class="pts">3 P.</span></p>
+<p>Nach einer vollständigen Entfernung der Schilddrüse fehlen T3 und T4; ohne Behandlung wäre die TSH-Konzentration <select class="gap" data-ans="stark erhöht" data-opts="stark erhöht|stark erniedrigt"></select>. Ziel der Hormonsubstitution ist ein TSH-Wert im <select class="gap" data-ans="Referenzbereich" data-opts="Referenzbereich|nicht messbaren Bereich"></select>. Eine Überdosierung erkennt man an einem <select class="gap" data-ans="erniedrigten TSH" data-opts="erniedrigten TSH|erhöhten TSH"></select>.</p></div>
+<div class="task"><p class="q"><b class="nr">T4</b>Bei einem Tumor der Hypophyse, der unkontrolliert TSH bildet, sind TSH und fT4 erhöht. <span class="op">Erläutere</span> diesen Befund und grenze ihn vom Befund bei Morbus Basedow ab.<span class="pts">4 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Der Tumor bildet TSH unabhängig von der Rückkopplung (keine wirksame Hemmung durch fT4).</label><label><input type="checkbox"> Hohes TSH stimuliert die Schilddrüse, fT4 steigt (sekundäre Hyperthyreose).</label><label><input type="checkbox"> Bei Basedow stimulieren Antikörper den TSH-Rezeptor; TSH ist durch die Rückkopplung erniedrigt.</label><label><input type="checkbox"> Fazit: Die Kombination TSH/fT4 zeigt, ob die Störung in der Schilddrüse oder in der Hypophyse liegt.</label></div></div>
+<div class="task"><p class="q"><b class="nr">T5</b><span class="op">Beurteile</span>, ob man die Schilddrüsenregulation als vollständigen Regelkreis mit festem Sollwert beschreiben kann.<span class="pts">3 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Merkmale der negativen Rückkopplung benannt (Abweichung wird gegengesteuert).</label><label><input type="checkbox"> Einschränkung: Kein getrennter „Sollwertgeber“; der Gleichgewichtszustand ergibt sich aus der Hemmempfindlichkeit von Hypothalamus und Hypophyse.</label><label><input type="checkbox"> Begründetes Urteil formuliert.</label></div></div>
+<div class="row"><button class="btn pri eval" type="button">Test auswerten</button></div><div class="score" hidden></div>
+</div>
+</section>
+
+<footer class="f">Digitales Arbeitsblatt. Eingaben werden nur auf diesem Gerät gespeichert. Alle Darstellungen sind Modelle; Zahlenwerte der Simulation sind vereinfacht und dienen der Veranschaulichung.</footer>
+</div>
+<script>
+{
+const KEY=document.body.dataset.key;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const vis=e=>!!(e.offsetParent||e.getClientRects().length);
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Lückentext-Auswahl: Optionen gemischt, nie in Lösungsreihenfolge */
+$$('select.gap').forEach(s=>{const o=s.dataset.opts.split('|');const sh=shuf(o.slice());if(sh.length>1&&sh[0]===s.dataset.ans)sh.push(sh.shift());s.innerHTML='<option value="">…</option>'+sh.map(x=>`<option>${x}</option>`).join('')});
+$$('.mc').forEach((m,i)=>$$('input',m).forEach(r=>{r.type='radio';r.name='mc'+i}));
+const fields=$$('textarea,select.gap,.mc input,.mcm input,.crit input,#name').filter(e=>!e.closest('.sim'));
+fields.forEach((e,i)=>e.dataset.k='k'+i);
+let store={};
+function save(){store.niv=document.body.dataset.niveau;store.v={};fields.forEach(e=>{if(e.type==='radio'||e.type==='checkbox'){if(e.checked)store.v[e.dataset.k]=1}else if(e.value)store.v[e.dataset.k]=e.value});try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}prog()}
+function load(){try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){store={}}const v=store.v||{};fields.forEach(e=>{const x=v[e.dataset.k];if(x==null)return;if(e.type==='radio'||e.type==='checkbox')e.checked=true;else e.value=x})}
+load();
+function setNiv(n,quiet){document.body.dataset.niveau=n;$$('.seg [data-niv]').forEach(b=>{b.classList.toggle('on',b.dataset.niv===n);b.setAttribute('aria-checked',b.dataset.niv===n)});if(!quiet)save();window.dispatchEvent(new CustomEvent('niveau',{detail:n}))}
+$$('.seg [data-niv]').forEach(b=>b.addEventListener('click',()=>setNiv(b.dataset.niv)));
+setNiv(store.niv||document.body.dataset.niveau||'R',true);
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.k)save()});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k)save()});
+/* Fortschritt */
+function answered(t){return $$('textarea',t).some(x=>x.value.trim().length>3)||$$('select.gap',t).some(x=>x.value)||$$('.mc input,.mcm input',t).some(x=>x.checked)}
+function prog(){const ts=$$('.task').filter(t=>vis(t)&&!t.closest('#test'));const d=ts.filter(answered).length;const p=$('#prog');if(p)p.textContent=`${d} von ${ts.length} Aufgaben bearbeitet`}
+window.addEventListener('niveau',prog);prog();
+/* Prüfen */
+function checkIn(root){let ok=0,n=0;
+ $$('select.gap',root).filter(vis).forEach(s=>{n++;const r=s.value===s.dataset.ans;s.classList.toggle('ok',r);s.classList.toggle('bad',!r);if(r)ok++});
+ $$('.mc',root).filter(vis).forEach(m=>{n++;const c=$$('input',m).find(x=>x.checked);$$('label',m).forEach(l=>l.classList.remove('ok','bad'));if(c){const r=c.value===m.dataset.ans;c.closest('label').classList.add(r?'ok':'bad');if(r)ok++}});
+ $$('.mcm',root).filter(vis).forEach(m=>{n++;const want=m.dataset.ans.split(',');let r=true;$$('input',m).forEach(x=>{const w=want.includes(x.value);const l=x.closest('label');l.classList.remove('ok','bad');if(x.checked&&w)l.classList.add('ok');if(x.checked!==w){r=false;if(x.checked)l.classList.add('bad')}});if(r)ok++});
+ return [ok,n]}
+$$('.task .chk').forEach(b=>b.addEventListener('click',()=>{const t=b.closest('.task');const [ok,n]=checkIn(t);const f=$('.fb',t);f.textContent=ok===n?`Alles richtig (${ok} von ${n}).`:`${ok} von ${n} richtig. Rot markierte Antworten sind falsch.`;f.className='fb '+(ok===n?'ok-t':'bad-t')}));
+/* Lösungsvorschläge erst nach eigener Antwort */
+$$('details.lsg').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const t=d.closest('.task');const ta=t&&$('textarea',t);if(ta&&ta.value.trim().length<15){d.open=false;let m=$('.msg',t);if(!m){m=document.createElement('span');m.className='msg';d.before(m)}m.textContent='Schreibe zuerst deine eigene Antwort.';setTimeout(()=>m.textContent='',3500)}}));
+/* Worterklärungen */
+const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.appendChild(tip);let tipFor=null;
+function showTip(w){const r=w.getBoundingClientRect();tip.textContent=w.dataset.tip;tip.hidden=false;tip.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(r.bottom+scrollY+6)+'px';tipFor=w}
+document.addEventListener('click',e=>{const w=e.target.closest('.w');if(w){if(tipFor===w&&!tip.hidden){tip.hidden=true;tipFor=null}else showTip(w)}else{tip.hidden=true;tipFor=null}});
+$$('.w').forEach(w=>{w.tabIndex=0;w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showTip(w)}})});
+/* Abschlusstest */
+function evalTest(){const blk=$$('#test .tst').find(vis);if(!blk)return;const [ok,n]=checkIn(blk);$$('.crit',blk).forEach(c=>c.hidden=false);let cr=0,cn=0;$$('.crit input',blk).forEach(x=>{cn++;if(x.checked)cr++});
+ const tot=ok+cr,max=n+cn;const s=$('.score',blk);s.hidden=false;const p=Math.round(tot/max*100);
+ s.innerHTML=`${tot} von ${max} Punkten (${p} %)<small>Automatisch bewertet: ${ok} von ${n}. Offene Aufgaben: Vergleiche deine Antworten mit den Kriterien und hake ab, was du erfüllt hast (${cr} von ${cn}).</small>`;s.dataset.done=1}
+$$('#test .eval').forEach(b=>b.addEventListener('click',evalTest));
+document.addEventListener('change',e=>{if(e.target.closest('.crit')){const s=$$('#test .score').find(vis);if(s&&s.dataset.done)evalTest()}});
+/* Antworten kopieren */
+function collect(){const niv={H:'Hauptschule',R:'Realschule',O:'Oberstufe'}[document.body.dataset.niveau];const L=[document.title,'Name: '+($('#name').value||'–'),'Niveau: '+niv,''];
+ $$('.task').filter(vis).forEach(t=>{const nr=($('.nr',t)||{}).textContent||'';const q=$('.q',t).cloneNode(true);$$('.afb,.pts,.nr',q).forEach(x=>x.remove());L.push(nr+' '+q.textContent.replace(/\s+/g,' ').trim());
+  $$('textarea',t).forEach(x=>L.push('  Antwort: '+(x.value.trim()||'–')));
+  const g=$$('select.gap',t).filter(vis).map(x=>x.value||'…');if(g.length)L.push('  Auswahl: '+g.join(' | '));
+  $$('.mc',t).filter(vis).forEach(m=>{const c=$$('input',m).find(x=>x.checked);L.push('  Gewählt: '+(c?c.closest('label').textContent.replace(/\s+/g,' ').trim():'–'))});
+  $$('.mcm',t).filter(vis).forEach(m=>L.push('  Gewählt: '+($$('input',m).filter(x=>x.checked).map(x=>x.closest('label').textContent.trim()).join('; ')||'–')));L.push('')});
+ const s=$$('#test .score').find(vis);if(s&&s.dataset.done)L.push('Abschlusstest: '+s.childNodes[0].textContent);return L.join('\n')}
+$('#copyBtn').addEventListener('click',()=>{const t=collect();const done=()=>{const b=$('#copyBtn');const o=b.textContent;b.textContent='Kopiert';setTimeout(()=>b.textContent=o,2000)};
+ const fallback=()=>{let box=$('#copyBox');if(!box){box=document.createElement('div');box.id='copyBox';box.innerHTML='<b>Text markieren und kopieren:</b><textarea readonly></textarea><button class="btn pri">Schließen</button>';document.body.appendChild(box);$('button',box).onclick=()=>box.remove()}$('textarea',box).value=t;$('textarea',box).select()};
+ try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}});
+/* Drucken */
+$('#printBtn').addEventListener('click',()=>{try{window.print()}catch(e){}});
+window.addEventListener('beforeprint',()=>{$$('textarea').forEach(t=>{let p=t.nextElementSibling;if(!p||!p.classList.contains('pans')){p=document.createElement('div');p.className='pans';t.after(p)}p.textContent=t.value})});
+/* Alles löschen (zweistufig) */
+let clr=0;$('#clearBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!clr){clr=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{clr=0;b.textContent='Alle Eingaben löschen'},4000);return}
+ try{localStorage.removeItem(KEY)}catch(x){}fields.forEach(f=>{if(f.type==='radio'||f.type==='checkbox')f.checked=false;else f.value=''});$$('.ok,.bad').forEach(x=>x.classList.remove('ok','bad'));$$('.fb').forEach(x=>x.textContent='');$$('#test .score').forEach(s=>{s.hidden=true;s.dataset.done=''});$$('#test .crit').forEach(c=>c.hidden=true);clr=0;b.textContent='Alle Eingaben löschen';save()});
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const svg=$('axis');const NS='http://www.w3.org/2000/svg';
+const cs=()=>getComputedStyle(document.documentElement);
+svg.innerHTML=`
+<defs>${['c1','c2','c3','c4','bad','acc'].map(k=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--${k})"/></marker>`).join('')}</defs>
+<g font-family="inherit" font-size="13">
+<g id="coldG" opacity="0"><text x="10" y="22" font-weight="700" fill="var(--c2)">Kälte</text><path d="M48,28 L105,48" stroke="var(--c2)" stroke-width="2.5" marker-end="url(#ah-c2)" style="color:var(--c2)" fill="none"/></g>
+<rect x="105" y="30" width="150" height="52" rx="12" fill="var(--card)" stroke="var(--c1)" stroke-width="2.5"/>
+<text x="180" y="52" text-anchor="middle" font-weight="700" fill="var(--ink)">Hypothalamus</text><text id="tH" x="180" y="72" text-anchor="middle" fill="var(--mute)"></text>
+<path id="pTRH" d="M180,82 L180,132" stroke="var(--c1)" fill="none" stroke-linecap="round"/>
+<text x="192" y="110" font-weight="700" fill="var(--c1)">TRH  +</text>
+<rect x="105" y="135" width="150" height="52" rx="12" fill="var(--card)" stroke="var(--c2)" stroke-width="2.5"/>
+<text x="180" y="157" text-anchor="middle" font-weight="700" fill="var(--ink)">Hypophyse</text><text id="tS" x="180" y="177" text-anchor="middle" fill="var(--mute)"></text>
+<path id="pTSH" d="M180,187 L180,245" stroke="var(--c2)" fill="none" stroke-linecap="round"/>
+<text x="192" y="220" font-weight="700" fill="var(--c2)">TSH  +</text>
+<g id="gland" transform="translate(180,283)"><path d="M-6,-10 C-20,-34 -58,-30 -56,0 C-54,28 -20,34 -6,14 Q0,8 6,14 C20,34 54,28 56,0 C58,-30 20,-34 6,-10 Q0,-16 -6,-10 Z" fill="#c9827e" stroke="#8a4a46" stroke-width="2"/></g>
+<text x="180" y="333" text-anchor="middle" font-weight="700" fill="var(--ink)">Schilddrüse</text>
+<g id="iodG"><text x="62" y="272" font-weight="700" fill="var(--c4)">Iod</text><path id="pIod" d="M14,283 L110,283" stroke="var(--c4)" fill="none" stroke-linecap="round" marker-end="url(#ah-c4)" style="color:var(--c4)"/></g>
+<g id="abG" opacity="0"><text x="262" y="246" fill="var(--acc)" font-weight="700">Antikörper</text><path d="M300,254 L246,276" stroke="var(--acc)" stroke-width="2.5" marker-end="url(#ah-acc)" style="color:var(--acc)"/></g>
+<path id="pT4" d="M180,340 L180,398" stroke="var(--c3)" fill="none" stroke-linecap="round" marker-end="url(#ah-c3)" style="color:var(--c3)"/>
+<text x="192" y="372" font-weight="700" fill="var(--c3)">Thyroxin</text>
+<g id="tabG" opacity="0"><text x="264" y="352" fill="var(--c3)" font-weight="700">Tablette</text><path d="M290,360 L192,372" stroke="var(--c3)" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ah-c3)" style="color:var(--c3)"/></g>
+<rect x="105" y="402" width="150" height="52" rx="12" fill="var(--card)" stroke="var(--c3)" stroke-width="2.5"/>
+<text x="180" y="424" text-anchor="middle" font-weight="700" fill="var(--ink)">Körperzellen</text><text id="tT" x="180" y="444" text-anchor="middle" fill="var(--mute)"></text>
+<g id="fbG"><path id="pFB" d="M168,370 L52,370 L52,56 L102,56" stroke="var(--bad)" fill="none" stroke-dasharray="7 5" stroke-width="2.5" marker-end="url(#ah-bad)" style="color:var(--bad)"/>
+<path d="M52,161 L102,161" stroke="var(--bad)" fill="none" stroke-dasharray="7 5" stroke-width="2.5" marker-end="url(#ah-bad)" style="color:var(--bad)"/>
+<circle cx="70" cy="56" r="9" fill="var(--bad)"/><text x="70" y="61" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">−</text>
+<circle cx="70" cy="161" r="9" fill="var(--bad)"/><text x="70" y="166" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">−</text>
+<text transform="translate(40,252) rotate(-90)" fill="var(--bad)" font-weight="700" font-size="12.5">negative Rückkopplung</text></g>
+<g id="fbX" opacity="0"><path d="M40,200 l24,24 M64,200 l-24,24" stroke="var(--bad)" stroke-width="4"/></g>
+<g id="dots"></g>
+</g>`;
+const paths=['pTRH','pTSH','pT4','pFB','pIod'].map(id=>$(id));
+const cols=['var(--c1)','var(--c2)','var(--c3)','var(--bad)','var(--c4)'];
+const dotG=$('dots');const dots=paths.map((p,i)=>{const arr=[];for(let k=0;k<6;k++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',3.6);c.setAttribute('fill',cols[i]);dotG.appendChild(c);arr.push(c)}return arr});
+const phase=[0,0,0,0,0];
+const S={h:1,s:1,t:1,g:1,time:0,hist:[]};let run=true;
+const P=()=>({fb:$('fb').checked,iod:$('iod').value/100,cold:$('cold').checked,tab:$('tab').checked,bas:$('bas').checked,spd:+$('spd').value});
+function niv(){return document.body.dataset.niveau}
+function stepM(dt,p){
+ const ih=p.fb?2/(1+S.t*S.t):1;const drive=p.cold?1.5:1;const A=p.bas?1.6:0,E=p.tab?1:0;
+ const hT=drive*ih,sT=S.h*ih,tT=p.iod*S.s*(0.6+0.4*S.g)+A+E;
+ S.h+=(hT-S.h)*(1-Math.exp(-dt/0.4));S.s+=(sT-S.s)*(1-Math.exp(-dt/1));S.t+=(tT-S.t)*(1-Math.exp(-dt/5));
+ const tro=S.s+(p.bas?1.2:0);const gT=Math.min(2.6,Math.max(0.75,1+(tro-1)*0.9));S.g+=(gT-S.g)*(1-Math.exp(-dt/25));
+ S.time+=dt}
+function reset(){Object.assign(S,{h:1,s:1,t:1,g:1,time:0,hist:[]});['fb'].forEach(i=>$(i).checked=true);['cold','tab','bas'].forEach(i=>$(i).checked=false);$('iod').value=100;$('spd').value=2;upd();draw()}
+const pct=x=>Math.round(x*100)+' %';
+function upd(){$('iodV').textContent=$('iod').value+' %';$('spdV').textContent=$('spd').value+' Tage/s'}
+['iod','spd'].forEach(i=>$(i).addEventListener('input',upd));
+$('pause').onclick=()=>{run=!run;$('pause').textContent=run?'Pause':'Weiter'};$('reset').onclick=reset;
+const cv=$('plotA');
+function draw(){const r=cv.getBoundingClientRect();if(r.width<10)return;const d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+ const W=r.width,H=r.height,L=46,R=22,T=10,B=30;const st=cs();const col=v=>st.getPropertyValue(v).trim();
+ c.clearRect(0,0,W,H);c.font='13px system-ui,sans-serif';c.fillStyle=col('--mute');c.strokeStyle=col('--line');c.lineWidth=1;
+ const ym=300,X0=Math.max(0,S.time-60);const X=t=>L+(t-X0)/60*(W-L-R),Y=v=>T+(1-Math.min(v,ym)/ym)*(H-T-B);
+ for(let v=0;v<=ym;v+=50){c.beginPath();c.moveTo(L,Y(v));c.lineTo(W-R,Y(v));c.stroke();c.textAlign='right';c.fillText(v+' %',L-5,Y(v)+4)}
+ c.textAlign='center';for(let t=Math.ceil(X0/10)*10;t<=X0+60;t+=10){c.fillText(Math.round(t)+' d',X(t),H-10)}
+ c.strokeStyle=col('--mute');c.setLineDash([4,4]);c.beginPath();c.moveTo(L,Y(100));c.lineTo(W-R,Y(100));c.stroke();c.setLineDash([]);
+ const series=[['h','--c1'],['s','--c2'],['t','--c3']].filter(x=>!(x[0]==='h'&&niv()==='H'));
+ for(const [k,v] of series){c.strokeStyle=col(v);c.lineWidth=2.6;c.beginPath();S.hist.forEach((p,i)=>{const x=X(p.time),y=Y(p[k]*100);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()}
+}
+new ResizeObserver(draw).observe(cv);window.addEventListener('niveau',()=>{draw();vals()});
+function vals(){const n=niv();let h=`<span>Thyroxin: <b>${pct(S.t)}</b></span><span>TSH: <b>${pct(S.s)}</b></span>`;if(n!=='H')h=`<span>TRH: <b>${pct(S.h)}</b></span>`+h;h+=`<span>Größe der Schilddrüse: <b>${pct(S.g)}</b></span>`;
+ if(n==='O')h+=`<span>Labor (modellhaft): TSH <b>${(1.5*S.s**3).toFixed(2).replace('.',',')} mU/l</b> (ca. 0,4–4), fT4 <b>${(16*S.t).toFixed(1).replace('.',',')} pmol/l</b> (ca. 12–22)</span>`;
+ const t=S.t;h+=`<span>${t<0.8?'Thyroxin zu niedrig':t>1.25?'Thyroxin zu hoch':'Thyroxin im Normalbereich'}</span>`;$('vals').innerHTML=h}
+let last=performance.now(),acc=0,hacc=0;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;const p=P();
+ if(run){let sim=dt*p.spd;while(sim>0){const h=Math.min(.05,sim);stepM(h,p);sim-=h;hacc+=h;if(hacc>=.1){hacc=0;S.hist.push({time:S.time,h:S.h,s:S.s,t:S.t});if(S.hist.length>700)S.hist.shift()}}}
+ const lv=[S.h,S.s,S.t,p.fb?Math.min(S.t,2.5):0,p.iod];
+ paths.forEach((pa,i)=>{const L=pa.getTotalLength();pa.setAttribute('stroke-width',i===3?2.5:Math.max(1.5,2+lv[i]*3));phase[i]=(phase[i]+(run?dt*(0.12+0.25*lv[i]):0))%1;
+  dots[i].forEach((c,k)=>{const show=lv[i]>0.04&&k<Math.max(1,Math.round(6*Math.min(1,lv[i]/1.2)));if(!show){c.setAttribute('opacity',0);return}const q=pa.getPointAtLength(((phase[i]+k/6)%1)*L);c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.setAttribute('opacity',.9)})});
+ $('fbG').setAttribute('opacity',p.fb?1:.18);$('fbX').setAttribute('opacity',p.fb?0:1);$('coldG').setAttribute('opacity',p.cold?1:0);$('tabG').setAttribute('opacity',p.tab?1:0);$('abG').setAttribute('opacity',p.bas?1:0);
+ $('gland').setAttribute('transform',`translate(180,283) scale(${0.75+0.25*S.g})`);
+ $('tH').textContent=niv()==='H'?'gibt TRH ab':'TRH '+pct(S.h);$('tS').textContent=niv()==='H'?'gibt TSH ab':'TSH '+pct(S.s);$('tT').textContent='Energieumsatz '+pct(S.t);
+ acc+=dt;if(acc>.25){acc=0;draw();vals()}requestAnimationFrame(loop)}
+upd();requestAnimationFrame(loop);
+}
+</script>
 <!-- KI-HINWEIS:START -->
-<details id="ki-hinweis" data-pos="bl" style="position:fixed;left:8px;bottom:8px;z-index:2147483000;max-width:min(320px,calc(100vw - 16px));margin:0;padding:0;font:12px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:#333;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.18);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)">
-<summary style="list-style:none;cursor:pointer;padding:4px 9px;display:block;user-select:none;-webkit-user-select:none;color:#333;font:inherit;text-transform:none;letter-spacing:0">Mit Hilfe von KI erstellt</summary>
-<div style="padding:2px 9px 8px;color:#333">Diese Seite wurde mit Hilfe von KI erstellt und anschließend fachlich geprüft und überarbeitet. Trotz Prüfung können Ungenauigkeiten enthalten sein.</div>
-</details>
-<style>#ki-hinweis summary::-webkit-details-marker{display:none}#ki-hinweis summary::marker{content:""}</style>
+<footer id="ki-hinweis" data-pos="static" style="display:block;clear:both;box-sizing:border-box;width:100%;max-width:100%;flex:0 0 100%;grid-column:1/-1;margin:28px 0 12px;padding:10px 16px;text-align:center;font:12.5px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.72;border-top:1px solid rgba(127,127,127,.35)"><strong>Hinweis:</strong> Diese Seite wurde mit Hilfe von KI erstellt und anschließend fachlich geprüft und überarbeitet. Trotz Prüfung können Ungenauigkeiten enthalten sein.</footer>
 <!-- KI-HINWEIS:ENDE -->
 </body>
 </html>

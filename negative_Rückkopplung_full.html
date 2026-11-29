@@ -2,272 +2,635 @@
 <html lang="de">
 <!-- Hinweis: Diese Datei wurde mit Hilfe von KI erstellt und anschließend fachlich geprüft und überarbeitet. -->
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Erweiterte Hormon-Simulation - Regelkreis</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background-color: #f1f5f9;
-            font-family: sans-serif;
-        }
-        .organ-card {
-            border: 2px solid #94a3b8;
-            border-radius: 1rem;
-            padding: 1.25rem;
-            background-color: white;
-            text-align: center;
-            width: 220px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-            position: relative;
-            z-index: 10;
-        }
-        .hormone {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            z-index: 5;
-            pointer-events: none;
-            box-shadow: 0 0 5px rgba(0,0,0,0.2);
-        }
-        .trh { background-color: #f87171; } /* Rot */
-        .tsh { background-color: #fbbf24; } /* Gelb */
-        .t4 { background-color: #60a5fa; }  /* Blau */
-        
-        #animation-viewport {
-            height: 700px;
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(to bottom, #ffffff, #f8fafc);
-        }
-
-        .status-bar-container {
-            width: 100%;
-            height: 8px;
-            background-color: #e2e8f0;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-top: 8px;
-        }
-        .status-bar-fill {
-            height: 100%;
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-
-        .stimulation-plus {
-            color: #22c55e;
-            font-weight: bold;
-            font-size: 1.5rem;
-        }
-        .inhibition-minus {
-            color: #ef4444;
-            font-weight: bold;
-            font-size: 1.5rem;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regelkreise – Körpertemperatur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#13232c;--mute:#55666f;--line:#d6e0e4;--card:#f3f7f8;--pri:#0e5e6f;--acc:#c2185b;--onpri:#fff;
+--ok:#1b7f3b;--okbg:#e6f4ea;--bad:#b3261e;--badbg:#fdeceb;--merk:#fff6e0;--merkst:#e0b44c;--text:#f8fbfc;
+--c1:#d9822b;--c2:#2f6fbf;--c3:#1f9d6a;--c4:#8e44ad}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d151b;--ink:#e6eef2;--mute:#9fb2bc;--line:#24363f;--card:#13212a;--pri:#5cc0d2;--acc:#ff5c9a;--onpri:#0d151b;
+--ok:#6fd08c;--okbg:#14301f;--bad:#ff8a80;--badbg:#3a1714;--merk:#2a2414;--merkst:#8a6d22;--text:#101b22;--c1:#f0a24f;--c2:#6fa8ef;--c3:#4fd19a;--c4:#c48be0}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body[data-niveau=H] [data-n]:not([data-n*=H]),body[data-niveau=R] [data-n]:not([data-n*=R]),body[data-niveau=O] [data-n]:not([data-n*=O]){display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,30px) max(4vw,14px) 60px}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px}
+h2{font-size:26px;line-height:1.2;margin:0 0 4px}
+h3{font-size:19px;margin:22px 0 8px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:24px;padding:3px;background:var(--card)}
+.seg button{min-height:44px;border:0;background:transparent;color:var(--ink);border-radius:999px;font:inherit;font-weight:700;padding:4px 16px;cursor:pointer}
+.seg button.on{background:var(--pri);color:var(--onpri)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;padding:6px 16px;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.btn.small{min-height:42px;font-size:15px;padding:4px 12px}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.name{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 12px;border:1px solid var(--line);border-radius:12px}
+label.name input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink);width:190px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:16px calc(-1*max(4vw,14px)) 0;padding:8px max(4vw,14px);display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;align-items:center}
+nav.toc a{flex:none;min-height:42px;display:inline-flex;align-items:center;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+nav.toc .prog{flex:none;margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap;padding-left:10px}
+section.st{margin-top:30px;padding-top:6px}
+.kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pri)}
+.hint{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}
+.text{background:var(--text);border:1px solid var(--line);border-left:6px solid var(--pri);border-radius:12px;padding:16px 20px;margin:12px 0}
+.text h4{margin:0 0 8px;font-size:19px}
+.text p{margin:0 0 10px}.text p:last-child{margin-bottom:0}
+.text ul{margin:0 0 10px;padding-left:22px}
+.merk{background:var(--merk);border-left:5px solid var(--merkst);border-radius:8px;padding:10px 14px;margin:12px 0}
+.w{border-bottom:2px dotted var(--pri);cursor:help}
+#tip{position:absolute;z-index:50;max-width:min(320px,86vw);background:var(--ink);color:var(--bg);font-size:15px;line-height:1.4;padding:8px 11px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.task{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--bg)}
+.task>.q{margin:0 0 10px}
+.task>.q b.nr{display:inline-block;min-width:2.6em;color:var(--pri)}
+.op{font-weight:700}
+.afb{float:right;font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:8px}
+textarea{width:100%;min-height:96px;font:inherit;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);resize:vertical}
+select{font:inherit;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px;max-width:100%}
+.mc label,.mcm label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;min-height:48px}
+.mc input,.mcm input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--pri)}
+.rf{width:100%;border-collapse:collapse}
+.mcrow{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.mcrow label{margin:0;min-height:44px;align-items:center;padding:6px 10px}
+.rf td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rf td.c{text-align:right;white-space:nowrap;width:1%}
+table.tb{border-collapse:collapse;width:100%;margin:6px 0;font-variant-numeric:tabular-nums}
+table.tb th,table.tb td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+table.tb th{background:var(--card);font-size:15px}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gap{display:inline-block;margin:2px 0}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}
+.bad{background:var(--badbg)!important;border-color:var(--bad)!important}
+.fb{font-weight:700;font-size:15px;margin-left:6px}
+.fb.ok-t{color:var(--ok)}.fb.bad-t{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+details.lsg{margin-top:10px;border:1px dashed var(--pri);border-radius:10px;padding:4px 14px;background:var(--card)}
+details.lsg summary{cursor:pointer;font-weight:700;color:var(--pri);min-height:40px;display:flex;align-items:center}
+details.lsg>div{padding:0 0 8px}
+details.help{margin-top:8px}
+details.help summary{cursor:pointer;font-weight:700;color:var(--pri);min-height:40px;display:flex;align-items:center}
+details.help ul{margin:4px 0 0;padding-left:22px}
+.msg{color:var(--bad);font-weight:700;font-size:15px;margin-left:6px}
+details.wort{margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--card)}
+details.wort summary{cursor:pointer;font-weight:700;min-height:42px;display:flex;align-items:center}
+dl.ws{margin:4px 0 8px;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 14px}
+dl.ws dt{font-weight:700}dl.ws dd{margin:0;color:var(--mute)}
+.crit{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.crit label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.crit input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--ok)}
+.score{font-size:22px;font-weight:700;padding:14px 18px;border-radius:12px;border:2px solid var(--pri);background:var(--card);margin-top:14px}
+.score small{display:block;font-size:15px;font-weight:400;color:var(--mute)}
+.pts{font-size:13px;color:var(--mute);font-weight:700;margin-left:6px}
+.fig{margin:12px 0}.fig svg{width:100%;height:auto;display:block}
+.cap{font-size:14.5px;color:var(--mute);margin-top:4px}
+/* Simulation */
+.sim{border:2px solid var(--pri);border-radius:16px;padding:14px;margin:14px 0;background:var(--card)}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.simgrid>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.simgrid svg{width:100%;height:auto;display:block}
+.plot{position:relative;height:300px}.plot canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14.5px;padding:4px 4px 0}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.ctl{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.ctl label{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.ctl input[type=range]{width:100%;accent-color:var(--pri);height:36px}
+.sw{display:flex!important;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-weight:700;font-size:15px}
+.sw input{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw input:checked{background:var(--pri)}.sw input:checked::after{left:25px}
+.vals{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.vals span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.vals b{font-weight:700}
+footer.f{margin-top:40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+#copyBox{position:fixed;inset:10% 6%;z-index:60;background:var(--bg);border:2px solid var(--pri);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#copyBox textarea{flex:1}
+@media (max-width:700px){.simgrid{grid-template-columns:1fr}.simgrid svg{max-height:420px}}
+@media (max-width:600px){dl.ws{grid-template-columns:1fr}.afb{float:none;display:inline-block;margin:4px 0 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.pans{display:none;white-space:pre-wrap;border:1px solid #999;border-radius:6px;padding:6px 8px;min-height:3em}
+@media print{
+ nav.toc,.top .btn,.seg,.row .btn,.ctrls,#ki-hinweis[data-pos]:not([data-pos=static]){display:none!important}
+ body{font-size:11.5pt;background:#fff;color:#000}
+ .task,.text,.hint,.sim{break-inside:avoid}
+ textarea{display:none}.pans{display:block}
+ details.lsg:not([open]),details.help:not([open]){display:none}
+ .w{border:0}
+}
+</style>
 </head>
-<body class="p-6">
+<body data-niveau="R" data-key="ab-regelkreise-v2">
+<div class="wrap">
+<header>
+ <span class="kicker">Digitales Arbeitsblatt · Biologie · Regelung im Organismus · Sek I und Sek II</span>
+ <h1>Regelkreise: Wie der Körper seine Temperatur konstant hält</h1>
+ <p class="sub">Du lernst die Bausteine eines Regelkreises kennen, wendest sie auf die Körpertemperatur an, untersuchst die Regelung in einer Simulation und erklärst damit Fieber und Hitzschlag.</p>
+ <div class="top">
+  <div class="seg" role="radiogroup" aria-label="Niveau wählen">
+   <button data-niv="H" role="radio">Hauptschule</button><button data-niv="R" role="radio">Realschule</button><button data-niv="O" role="radio">Oberstufe</button>
+  </div>
+  <label class="name">Name: <input id="name" autocomplete="off"></label>
+  <a class="btn pri" href="#sim">Zur Simulation</a>
+  <button class="btn" id="printBtn" type="button">Drucken / PDF</button>
+  <button class="btn" id="copyBtn" type="button">Antworten kopieren</button>
+  <button class="btn" id="clearBtn" type="button">Alle Eingaben löschen</button>
+ </div>
+</header>
+<nav class="toc" aria-label="Inhalt"><a href="#einstieg">Einstieg</a><a href="#s1">1 · Regelkreis</a><a href="#s2">2 · Körpertemperatur</a><a href="#sim">3 · Simulation</a><a href="#s4">4 · Fieber</a><a href="#s5">5 · Übertragung</a><a href="#test">Abschlusstest</a><span class="prog" id="prog"></span></nav>
 
-    <div class="max-w-5xl mx-auto">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-2xl text-slate-800">Detaillierter Schilddrüsen-Regelkreis</h1>
-            <div class="flex gap-2">
-                <button onclick="toggleSimulation()" id="btn-main" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-md">
-                    Simulation starten
-                </button>
-                <button onclick="triggerCold()" class="px-4 py-2 bg-cyan-100 text-cyan-700 border border-cyan-200 rounded-lg hover:bg-cyan-200 transition">
-                    Kältereiz simulieren
-                </button>
-            </div>
-        </div>
+<div class="hint"><b>So arbeitest du:</b> Wähle oben dein Niveau. Lies die Texte und bearbeite die Aufgaben der Reihe nach. Die Simulation steht in Station 3. Unterstrichene Wörter kannst du antippen. Lösungsvorschläge öffnen sich erst, wenn du selbst etwas geschrieben hast. Deine Eingaben bleiben auf diesem Gerät gespeichert. Passend dazu: das Arbeitsblatt <a href="negative_Rückkopplung_min.html">Negative Rückkopplung (Schilddrüse)</a>.</div>
 
-        <div class="grid grid-cols-4 gap-4 mb-6">
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <div class="text-sm text-slate-500">TRH Konz.</div>
-                <div class="status-bar-container"><div id="bar-trh" class="status-bar-fill bg-red-400"></div></div>
-            </div>
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <div class="text-sm text-slate-500">TSH Konz.</div>
-                <div class="status-bar-container"><div id="bar-tsh" class="status-bar-fill bg-yellow-400"></div></div>
-            </div>
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <div class="text-sm text-slate-500">T4/T3 Konz. (Blut)</div>
-                <div class="status-bar-container"><div id="bar-t4" class="status-bar-fill bg-blue-400"></div></div>
-            </div>
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <div class="text-sm text-slate-500">Stoffwechselrate</div>
-                <div class="status-bar-container"><div id="bar-metabolism" class="status-bar-fill bg-green-500"></div></div>
-            </div>
-        </div>
+<details class="wort" data-n="HR"><summary>Wortspeicher – wichtige Begriffe</summary>
+<dl class="ws">
+<dt>der Regelkreis, die Regelkreise</dt><dd>System, in dem ein Wert gemessen, verglichen und bei einer Abweichung wieder angepasst wird</dd>
+<dt>die Regelgröße, die Regelgrößen</dt><dd>der Wert, der konstant gehalten werden soll, z. B. die Körpertemperatur</dd>
+<dt>der Sollwert, die Sollwerte</dt><dd>der Wert, den die Regelgröße haben soll</dd>
+<dt>der Istwert, die Istwerte</dt><dd>der Wert, den die Regelgröße gerade tatsächlich hat</dd>
+<dt>der Fühler, die Fühler</dt><dd>misst die Regelgröße; im Körper: Sinneszellen</dd>
+<dt>der Regler, die Regler</dt><dd>vergleicht Istwert und Sollwert und gibt ein Signal an das Stellglied</dd>
+<dt>das Stellglied, die Stellglieder</dt><dd>verändert die Regelgröße, z. B. ein Heizkörper oder ein Muskel</dd>
+<dt>die Störgröße, die Störgrößen</dt><dd>Einfluss von außen, der die Regelgröße verändert</dd>
+<dt>der Hypothalamus</dt><dd>Teil des Zwischenhirns; hier liegt das Zentrum der Temperaturregelung</dd>
+<dt>die Verdunstung</dt><dd>Wasser wird zu Wasserdampf; dabei wird der Haut Wärme entzogen</dd>
+<dt>das Fieber</dt><dd>erhöhte Körpertemperatur, weil der Sollwert verstellt wurde, z. B. bei einer Infektion</dd>
+</dl></details>
 
-        <div id="animation-viewport" class="rounded-2xl border border-slate-200 shadow-inner flex flex-col items-center justify-between py-12">
-            
-            <div id="organ-hypothalamus" class="organ-card">
-                <div>Hypothalamus</div>
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Oberste Schaltstelle</div>
-            </div>
+<!-- ===================== EINSTIEG ===================== -->
+<section class="st" id="einstieg">
+<span class="kicker">Einstieg</span>
+<h2>Schwitzen und Zittern</h2>
+<div class="text"><p>Nach einem Fußballspiel in der Mittagssonne auf dem Schulhof bist du nass geschwitzt. Bei einer Übernachtung im Zelt am Mount Kenya sinkt die Temperatur nachts unter den Gefrierpunkt, und du zitterst im Schlafsack. Trotzdem liegt die Temperatur im Inneren deines Körpers in beiden Fällen bei etwa 37 °C.</p></div>
+<div class="task"><p class="q"><b class="nr">E</b><span data-n="H"><span class="op">Notiere</span> eine Vermutung: Wie schafft es der Körper, seine Temperatur fast immer bei 37 °C zu halten?</span><span data-n="R">Stelle eine <span class="op">Vermutung</span> auf, wie die Körpertemperatur trotz wechselnder Bedingungen konstant bleibt.</span><span data-n="O">Formuliere eine <span class="op">Hypothese</span>, welche Teilsysteme der Körper benötigt, um seine Kerntemperatur konstant zu halten.</span><span class="afb">Einstieg</span></p>
+<textarea placeholder="Meine Vermutung: …"></textarea></div>
+</section>
 
-            <div class="flex items-center gap-4">
-                <div class="stimulation-plus">+</div>
-                <div class="h-16 w-0.5 bg-slate-200"></div>
-            </div>
+<!-- ===================== STATION 1 ===================== -->
+<section class="st" id="s1">
+<span class="kicker">Station 1</span>
+<h2>Was ist ein Regelkreis?</h2>
+<div class="text" data-n="H">
+<h4>Die Heizung im Klassenraum</h4>
+<p>Am Thermostat der Heizung stellt man ein: Im Raum sollen 21 °C sein. Diesen Wert nennt man <b>Sollwert</b>.</p>
+<p>Ein Thermometer im Thermostat misst ständig die Raumtemperatur. Es ist der <b>Fühler</b>. Die gemessene Temperatur nennt man <b>Istwert</b>.</p>
+<p>Der <b>Regler</b> im Thermostat vergleicht Istwert und Sollwert. Ist es zu kalt, öffnet er das Ventil am Heizkörper. Der Heizkörper wird warm und heizt den Raum. Ist es zu warm, schließt er das Ventil. Das Ventil mit dem Heizkörper ist das <b>Stellglied</b>.</p>
+<p>Öffnet jemand im Winter das Fenster, wird der Raum kälter. Das offene Fenster ist eine <b>Störgröße</b>. Der Fühler misst die niedrigere Temperatur, der Regler öffnet das Ventil weiter.</p>
+<p>Die Raumtemperatur ist der Wert, um den sich alles dreht. Man nennt sie <b>Regelgröße</b>. Messen, Vergleichen und Verändern laufen immer wieder im Kreis. Deshalb heißt das Ganze <b>Regelkreis</b>.</p>
+</div>
+<div class="text" data-n="R">
+<h4>Bausteine eines Regelkreises</h4>
+<p>Ein Regelkreis hält eine Größe, die <b>Regelgröße</b>, annähernd konstant – zum Beispiel die Temperatur in einem Raum. Der Wert, den sie haben soll, heißt <b>Sollwert</b> (z. B. 21 °C).</p>
+<p>Ein <b>Fühler</b> (Sensor) misst fortlaufend den aktuellen Wert, den <b>Istwert</b>, und meldet ihn an den <b>Regler</b>. Der Regler vergleicht Istwert und Sollwert. Weichen beide voneinander ab, gibt er ein Signal an das <b>Stellglied</b>, zum Beispiel das Ventil eines Heizkörpers. Das Stellglied verändert die Regelgröße so, dass die Abweichung kleiner wird.</p>
+<p>Einflüsse, die die Regelgröße von außen verändern, heißen <b>Störgrößen</b> (z. B. ein offenes Fenster). Da die Wirkung des Stellglieds über den Fühler wieder beim Regler ankommt, schließt sich ein Kreis. Der Regelkreis arbeitet mit <b>negativer Rückkopplung</b>: Jede Abweichung löst eine Gegenreaktion aus.</p>
+</div>
+<div class="text" data-n="O">
+<h4>Kybernetische Grundbegriffe</h4>
+<p>Ein <b>Regelkreis</b> ist ein geschlossenes Wirkungsgefüge, in dem eine <b>Regelgröße</b> fortlaufend erfasst, mit einer Führungsgröße (<b>Sollwert</b>) verglichen und bei einer <b>Regelabweichung</b> (Differenz zwischen Soll- und Istwert) im Sinne einer Angleichung beeinflusst wird. Der <b>Fühler</b> (Sensor) erfasst den <b>Istwert</b>, der <b>Regler</b> verarbeitet die Abweichung zu einem Stellsignal, das <b>Stellglied</b> verändert über die <b>Stellgröße</b> die Regelgröße. <b>Störgrößen</b> wirken von außen auf die Regelgröße ein.</p>
+<p>Von der Regelung abzugrenzen ist die <b>Steuerung</b>: eine offene Wirkungskette ohne Rückmeldung des Ergebnisses. Eine Heizung, die nach Außentemperatur und Uhrzeit fest geschaltet wird, ist gesteuert; erst mit einem Raumthermostat wird sie geregelt.</p>
+<p>Das Verhalten eines Regelkreises hängt von den Eigenschaften des Reglers ab. Ein <b>Proportionalregler</b> (P-Regler) reagiert umso stärker, je größer die Abweichung ist. Er hält die Regelgröße bei einer anhaltenden Störung nicht exakt auf dem Sollwert: Es bleibt eine <b>bleibende Regelabweichung</b>, weil ein Stellsignal nur bei einer Abweichung entsteht. <b>Totzeiten</b> (Verzögerungen bei Messung, Signalübertragung oder Wirkung) können in Verbindung mit einer hohen Reglerverstärkung zu <b>Schwingungen</b> um den Sollwert führen.</p>
+</div>
+<div class="fig"><svg viewBox="0 0 640 345" role="img" aria-label="Schema eines Regelkreises mit nummerierten Kästen">
+<defs><marker id="ra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>
+<marker id="rb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acc)"/></marker></defs>
+<g font-family="inherit" font-size="15" font-weight="700">
+<rect x="20" y="20" width="150" height="56" rx="12" fill="var(--badbg)" stroke="var(--bad)" stroke-width="2"/>
+<rect x="230" y="20" width="180" height="56" rx="12" fill="var(--card)" stroke="var(--pri)" stroke-width="3"/>
+<rect x="470" y="20" width="150" height="56" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="470" y="185" width="150" height="56" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="20" y="185" width="150" height="56" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="470" y="282" width="150" height="48" rx="12" fill="var(--merk)" stroke="var(--merkst)" stroke-width="2"/>
+<path d="M170,48 L226,48" stroke="var(--bad)" stroke-width="2.5" marker-end="url(#ra)"/>
+<path d="M410,48 L466,48" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ra)"/>
+<path d="M545,76 L545,181" stroke="var(--acc)" stroke-width="2.5" marker-end="url(#rb)"/>
+<path d="M545,282 L545,245" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ra)"/>
+<path d="M470,213 L174,213" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ra)"/>
+<path d="M95,185 L95,126 L320,126 L320,80" stroke="var(--acc)" stroke-width="2.5" fill="none" marker-end="url(#rb)"/>
+<g fill="var(--ink)" text-anchor="middle"><text x="95" y="54">5</text><text x="320" y="54">1</text><text x="545" y="54">2</text><text x="545" y="219">3</text><text x="95" y="219">4</text><text x="545" y="312">6</text></g>
+<circle cx="560" cy="130" r="13" fill="var(--acc)"/><text x="560" y="135" text-anchor="middle" fill="#fff">A</text>
+<circle cx="208" cy="126" r="13" fill="var(--acc)"/><text x="208" y="131" text-anchor="middle" fill="#fff">B</text>
+</g></svg><p class="cap">Schema eines Regelkreises. Kästen 1–6 und Pfeile A, B werden in den Aufgaben benannt.</p></div>
+<div class="task" data-n="H"><p class="q"><b class="nr">1</b><span class="op">Ordne</span> den Kästen im Schema die Teile der Heizung zu.<span class="afb">AFB I</span></p>
+<table class="rf">
+<tr><td>Kasten 1</td><td class="c"><select class="gap" data-ans="Raumtemperatur" data-opts="Raumtemperatur|Thermometer im Thermostat|Regler im Thermostat|Ventil und Heizkörper|offenes Fenster|eingestellte 21 °C"></select></td></tr>
+<tr><td>Kasten 2</td><td class="c"><select class="gap" data-ans="Thermometer im Thermostat" data-opts="Thermometer im Thermostat|Raumtemperatur|Regler im Thermostat|Ventil und Heizkörper|offenes Fenster|eingestellte 21 °C"></select></td></tr>
+<tr><td>Kasten 3</td><td class="c"><select class="gap" data-ans="Regler im Thermostat" data-opts="Regler im Thermostat|Raumtemperatur|Thermometer im Thermostat|Ventil und Heizkörper|offenes Fenster|eingestellte 21 °C"></select></td></tr>
+<tr><td>Kasten 4</td><td class="c"><select class="gap" data-ans="Ventil und Heizkörper" data-opts="Ventil und Heizkörper|Raumtemperatur|Thermometer im Thermostat|Regler im Thermostat|offenes Fenster|eingestellte 21 °C"></select></td></tr>
+<tr><td>Kasten 5</td><td class="c"><select class="gap" data-ans="offenes Fenster" data-opts="offenes Fenster|Raumtemperatur|Thermometer im Thermostat|Regler im Thermostat|Ventil und Heizkörper|eingestellte 21 °C"></select></td></tr>
+<tr><td>Kasten 6</td><td class="c"><select class="gap" data-ans="eingestellte 21 °C" data-opts="eingestellte 21 °C|Raumtemperatur|Thermometer im Thermostat|Regler im Thermostat|Ventil und Heizkörper|offenes Fenster"></select></td></tr>
+</table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-            <div id="organ-hypophyse" class="organ-card">
-                <div>Hypophyse</div>
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Hormondrüse</div>
-            </div>
+<div class="task" data-n="H"><p class="q"><b class="nr">2</b><span class="op">Ergänze</span> die Fachbegriffe.<span class="afb">AFB I</span></p>
+<p>Die Temperatur, die im Raum herrschen soll, heißt <select class="gap" data-ans="Sollwert" data-opts="Sollwert|Istwert|Störgröße"></select>. Die Temperatur, die das Thermometer gerade misst, heißt <select class="gap" data-ans="Istwert" data-opts="Istwert|Sollwert|Stellglied"></select>. Das Thermometer ist der <select class="gap" data-ans="Fühler" data-opts="Fühler|Regler|Heizkörper"></select>. Ein offenes Fenster ist eine <select class="gap" data-ans="Störgröße" data-opts="Störgröße|Regelgröße|Sollwert"></select>.</p><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-            <div class="flex items-center gap-4">
-                <div class="stimulation-plus">+</div>
-                <div class="h-16 w-0.5 bg-slate-200"></div>
-            </div>
+<div class="task" data-n="RO"><p class="q"><b class="nr">1</b><span class="op">Benenne</span> die Kästen 1–6 und die Pfeile A und B im Schema.<span class="afb">AFB I</span></p>
+<table class="rf">
+<tr><td>Kasten 1</td><td class="c"><select class="gap" data-ans="Regelgröße" data-opts="Regelgröße|Fühler|Regler|Stellglied|Störgröße|Sollwert"></select></td></tr>
+<tr><td>Kasten 2</td><td class="c"><select class="gap" data-ans="Fühler" data-opts="Fühler|Regelgröße|Regler|Stellglied|Störgröße|Sollwert"></select></td></tr>
+<tr><td>Kasten 3</td><td class="c"><select class="gap" data-ans="Regler" data-opts="Regler|Regelgröße|Fühler|Stellglied|Störgröße|Sollwert"></select></td></tr>
+<tr><td>Kasten 4</td><td class="c"><select class="gap" data-ans="Stellglied" data-opts="Stellglied|Regelgröße|Fühler|Regler|Störgröße|Sollwert"></select></td></tr>
+<tr><td>Kasten 5</td><td class="c"><select class="gap" data-ans="Störgröße" data-opts="Störgröße|Regelgröße|Fühler|Regler|Stellglied|Sollwert"></select></td></tr>
+<tr><td>Kasten 6</td><td class="c"><select class="gap" data-ans="Sollwert" data-opts="Sollwert|Regelgröße|Fühler|Regler|Stellglied|Störgröße"></select></td></tr>
+<tr><td>Pfeil A</td><td class="c"><select class="gap" data-ans="Istwert" data-opts="Istwert|Stellgröße|Sollwert"></select></td></tr>
+<tr><td>Pfeil B</td><td class="c"><select class="gap" data-ans="Stellgröße" data-opts="Stellgröße|Istwert|Störgröße"></select></td></tr>
+</table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-            <div id="organ-schilddruese" class="organ-card">
-                <div>Schilddrüse</div>
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Effektororgan</div>
-            </div>
+<div class="task" data-n="R"><p class="q"><b class="nr">2</b><span class="op">Erkläre</span> am Beispiel der Raumheizung, warum man von einem Regel<i>kreis</i> spricht.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Der Fühler misst die Raumtemperatur (Istwert) und meldet sie an den Regler. Der Regler vergleicht sie mit dem Sollwert und verstellt das Ventil des Heizkörpers (Stellglied). Dadurch ändert sich die Raumtemperatur, was der Fühler wiederum misst. Die Wirkung kehrt also zum Ausgangspunkt zurück – Messen, Vergleichen und Verändern bilden einen geschlossenen Kreis.</div></details></div>
 
-            <!-- Zielzellen unten -->
-            <div id="organ-zellen" class="w-full max-w-md border-t-4 border-blue-100 mt-8 pt-4 text-center">
-                <div class="text-slate-400 text-xs italic">Körperzellen (Stoffwechselaktivität)</div>
-            </div>
+<div class="task" data-n="O"><p class="q"><b class="nr">2</b><span class="op">Vergleiche</span> Regelung und Steuerung und <span class="op">begründe</span>, warum ein Organismus für die Konstanz seiner Kerntemperatur eine Regelung benötigt.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Bei einer Steuerung wirkt eine Eingangsgröße über eine offene Kette auf eine Ausgangsgröße, ohne dass das Ergebnis zurückgemeldet wird; unvorhergesehene Störungen werden nicht ausgeglichen. Bei einer Regelung wird das Ergebnis (Istwert) fortlaufend erfasst und mit dem Sollwert verglichen; Abweichungen werden unabhängig von ihrer Ursache korrigiert. Da Störgrößen wie Außentemperatur, Wind, Nässe oder Muskelarbeit unvorhersehbar und kombiniert auftreten, kann nur eine Regelung die Kerntemperatur in engen Grenzen halten.</div></details></div>
+</section>
 
-            <!-- Feedback Overlay -->
-            <div id="feedback-path" class="absolute left-10 top-1/2 -translate-y-1/2 border-l-2 border-t-2 border-b-2 border-dashed border-red-300 w-32 h-3/4 rounded-l-3xl pointer-events-none opacity-20 transition-opacity">
-                <div class="absolute top-0 -left-3 inhibition-minus">−</div>
-                <div class="absolute top-1/2 -left-20 -translate-y-1/2 rotate-[-90deg] text-[10px] text-red-400 font-bold tracking-widest">NEGATIVE RÜCKKOPPLUNG</div>
-            </div>
-        </div>
-    </div>
+<!-- ===================== STATION 2 ===================== -->
+<section class="st" id="s2">
+<span class="kicker">Station 2</span>
+<h2>Der Regelkreis der Körpertemperatur</h2>
+<div class="text" data-n="H">
+<p>Im Inneren des Körpers liegt die Temperatur bei etwa <b>37 °C</b>. Die Haut, Hände und Füße können viel kälter sein.</p>
+<p><b>Fühler:</b> Sinneszellen für Temperatur in der Haut und im Gehirn messen die Temperatur.<br><b>Regler:</b> Der <b>Hypothalamus</b>, ein Teil des Gehirns, vergleicht die gemessene Temperatur mit dem Sollwert von etwa 37 °C. Er gibt über Nerven Signale an die Stellglieder.</p>
+<p><b>Wenn es zu kalt ist:</b></p><ul><li>Die Blutgefäße in der Haut werden <b>enger</b>. Weniger warmes Blut fließt durch die Haut. Die Haut wird blass und kalt, der Körper gibt weniger Wärme ab.</li><li>Die Muskeln <b>zittern</b>. Dabei entsteht Wärme.</li><li>Man bekommt eine Gänsehaut.</li></ul>
+<p><b>Wenn es zu warm ist:</b></p><ul><li>Die Blutgefäße in der Haut werden <b>weiter</b>. Mehr warmes Blut fließt durch die Haut. Die Haut wird rot, der Körper gibt mehr Wärme ab.</li><li>Man <b>schwitzt</b>. Der Schweiß verdunstet auf der Haut und kühlt dabei den Körper.</li></ul>
+</div>
+<div class="text" data-n="R">
+<p>Der Mensch ist <b>gleichwarm</b>: Seine Kerntemperatur – die Temperatur von Gehirn und inneren Organen – liegt bei etwa 37 °C und schwankt im Tagesverlauf nur um etwa 0,5 bis 1 °C. Die Temperatur der Körperschale (Haut, Arme, Beine) kann dagegen deutlich niedriger sein.</p>
+<p>Kälte- und Wärmerezeptoren in der Haut sowie temperaturempfindliche Nervenzellen im Gehirn und im Rückenmark erfassen die Temperatur (<b>Fühler</b>). Das <b>Wärmeregulationszentrum im Hypothalamus</b> vergleicht diese Meldungen mit dem Sollwert (<b>Regler</b>) und sendet über Nerven Signale an die <b>Stellglieder</b>:</p>
+<ul><li><b>Blutgefäße der Haut:</b> Bei Kälte verengen sie sich, die Haut wird weniger durchblutet und gibt weniger Wärme ab. Bei Wärme erweitern sie sich, mehr Wärme wird über die Haut abgegeben.</li>
+<li><b>Schweißdrüsen:</b> Bei Wärme bilden sie Schweiß. Beim Verdunsten entzieht er der Haut Wärme (Verdunstungskälte).</li>
+<li><b>Skelettmuskulatur:</b> Bei Kälte ziehen sich die Muskeln unwillkürlich rasch zusammen (Kältezittern). Dabei entsteht Wärme.</li></ul>
+<p>Auch das Verhalten trägt bei: Kleidung anziehen, Schatten aufsuchen, sich bewegen.</p>
+</div>
+<div class="text" data-n="O">
+<p>Die Kerntemperatur des Menschen wird auf etwa 37 °C geregelt (zirkadiane Schwankung rund 0,5–1 °C). Periphere <b>Thermorezeptoren</b> der Haut (Kalt- und Warmrezeptoren) und zentrale Thermosensoren im Hypothalamus, Rückenmark und in den Eingeweiden liefern die Istwert-Information. Integrierendes Zentrum (<b>Regler</b>) ist die präoptische Region des <b>Hypothalamus</b>.</p>
+<p>Efferente Wege und <b>Stellglieder</b>:</p>
+<ul><li><b>Hautdurchblutung</b> über den Sympathikus: Vasokonstriktion vermindert, Vasodilatation erhöht den Wärmetransport vom Kern zur Schale und damit die Wärmeabgabe durch Strahlung, Konvektion und Leitung.</li>
+<li><b>Schweißsekretion</b> (sympathisch, cholinerg vermittelt): Verdunstung ist der einzige Weg der Wärmeabgabe, wenn die Umgebungstemperatur über der Hauttemperatur liegt.</li>
+<li><b>Kältezittern</b> der Skelettmuskulatur (somatomotorisch); daneben <b>zitterfreie Thermogenese</b> im braunen Fettgewebe (Entkopplungsprotein UCP1), bedeutend vor allem bei Neugeborenen.</li>
+<li>Langfristig steigern <b>Schilddrüsenhormone</b> den Grundumsatz (Kälteakklimatisation); hinzu kommt das <b>Verhalten</b>.</li></ul>
+<p>Die Wärmebilanz lautet: Wärmebildung (Grundumsatz + Muskelarbeit + Zittern) = Wärmeabgabe (Strahlung + Konvektion + Leitung + Verdunstung). Steigt die Kerntemperatur, überwiegt die Bildung, sinkt sie, überwiegt die Abgabe.</p>
+</div>
 
-    <script>
-        let running = false;
-        let levels = { trh: 0, tsh: 0, t4: 20, metabolism: 10 };
-        const viewport = document.getElementById('animation-viewport');
-        const organs = {
-            hypothalamus: document.getElementById('organ-hypothalamus'),
-            hypophyse: document.getElementById('organ-hypophyse'),
-            schilddruese: document.getElementById('organ-schilddruese'),
-            zellen: document.getElementById('organ-zellen')
-        };
+<div class="task" data-n="H"><p class="q"><b class="nr">3</b><span class="op">Ordne zu:</span> Passiert das bei Kälte oder bei Hitze?<span class="afb">AFB I</span></p>
+<table class="rf"><tr><td>Die Muskeln zittern.</td><td class="c"><select class="gap" data-ans="bei Kälte" data-opts="bei Kälte|bei Hitze"></select></td></tr><tr><td>Man schwitzt.</td><td class="c"><select class="gap" data-ans="bei Hitze" data-opts="bei Hitze|bei Kälte"></select></td></tr><tr><td>Die Blutgefäße der Haut werden enger.</td><td class="c"><select class="gap" data-ans="bei Kälte" data-opts="bei Kälte|bei Hitze"></select></td></tr><tr><td>Die Haut wird rot.</td><td class="c"><select class="gap" data-ans="bei Hitze" data-opts="bei Hitze|bei Kälte"></select></td></tr></table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-        function updateUI() {
-            document.getElementById('bar-trh').style.width = `${levels.trh}%`;
-            document.getElementById('bar-tsh').style.width = `${levels.tsh}%`;
-            document.getElementById('bar-t4').style.width = `${levels.t4}%`;
-            document.getElementById('bar-metabolism').style.width = `${levels.metabolism}%`;
-            
-            const feedbackPath = document.getElementById('feedback-path');
-            feedbackPath.style.opacity = levels.t4 > 60 ? '1' : '0.2';
-        }
+<div class="task" data-n="H"><p class="q"><b class="nr">4</b>Ordne die Teile der Körpertemperatur-Regelung den Fachbegriffen zu.<span class="afb">AFB I</span></p>
+<table class="rf"><tr><td>Fühler</td><td class="c"><select class="gap" data-ans="Sinneszellen in Haut und Gehirn" data-opts="Sinneszellen in Haut und Gehirn|Hypothalamus|Schweißdrüsen und Muskeln|etwa 37 °C"></select></td></tr><tr><td>Regler</td><td class="c"><select class="gap" data-ans="Hypothalamus" data-opts="Hypothalamus|Sinneszellen in Haut und Gehirn|Schweißdrüsen und Muskeln|etwa 37 °C"></select></td></tr><tr><td>Stellglieder</td><td class="c"><select class="gap" data-ans="Schweißdrüsen und Muskeln" data-opts="Schweißdrüsen und Muskeln|Hypothalamus|Sinneszellen in Haut und Gehirn|etwa 37 °C"></select></td></tr><tr><td>Sollwert</td><td class="c"><select class="gap" data-ans="etwa 37 °C" data-opts="etwa 37 °C|Hypothalamus|Schweißdrüsen und Muskeln|Sinneszellen in Haut und Gehirn"></select></td></tr></table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-        function spawnHormone(type, fromEl, toEl, onReach) {
-            const fRect = fromEl.getBoundingClientRect();
-            const tRect = toEl.getBoundingClientRect();
-            const vRect = viewport.getBoundingClientRect();
+<div class="task" data-n="RO"><p class="q"><b class="nr">3</b><span class="op">Ordne</span> den Fachbegriffen die Strukturen bzw. Größen der Temperaturregelung zu.<span class="afb">AFB I</span></p>
+<table class="rf">
+<tr><td>Regelgröße</td><td class="c"><select class="gap" data-ans="Kerntemperatur" data-opts="Kerntemperatur|Außentemperatur|Thermorezeptoren|Wärmeregulationszentrum im Hypothalamus|Hautgefäße, Schweißdrüsen, Skelettmuskeln|ca. 37 °C"></select></td></tr>
+<tr><td>Fühler</td><td class="c"><select class="gap" data-ans="Thermorezeptoren" data-opts="Thermorezeptoren|Kerntemperatur|Außentemperatur|Wärmeregulationszentrum im Hypothalamus|Hautgefäße, Schweißdrüsen, Skelettmuskeln|ca. 37 °C"></select></td></tr>
+<tr><td>Regler</td><td class="c"><select class="gap" data-ans="Wärmeregulationszentrum im Hypothalamus" data-opts="Wärmeregulationszentrum im Hypothalamus|Kerntemperatur|Außentemperatur|Thermorezeptoren|Hautgefäße, Schweißdrüsen, Skelettmuskeln|ca. 37 °C"></select></td></tr>
+<tr><td>Stellglieder</td><td class="c"><select class="gap" data-ans="Hautgefäße, Schweißdrüsen, Skelettmuskeln" data-opts="Hautgefäße, Schweißdrüsen, Skelettmuskeln|Kerntemperatur|Außentemperatur|Thermorezeptoren|Wärmeregulationszentrum im Hypothalamus|ca. 37 °C"></select></td></tr>
+<tr><td>Störgröße</td><td class="c"><select class="gap" data-ans="Außentemperatur" data-opts="Außentemperatur|Kerntemperatur|Thermorezeptoren|Wärmeregulationszentrum im Hypothalamus|Hautgefäße, Schweißdrüsen, Skelettmuskeln|ca. 37 °C"></select></td></tr>
+<tr><td>Sollwert</td><td class="c"><select class="gap" data-ans="ca. 37 °C" data-opts="ca. 37 °C|Kerntemperatur|Außentemperatur|Thermorezeptoren|Wärmeregulationszentrum im Hypothalamus|Hautgefäße, Schweißdrüsen, Skelettmuskeln"></select></td></tr>
+</table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-            const h = document.createElement('div');
-            h.className = `hormone ${type}`;
-            
-            let startX = (fRect.left + fRect.width/2) - vRect.left;
-            let startY = (fRect.bottom) - vRect.top;
-            let endY = (tRect.top) - vRect.top;
-            
-            // Sonderfall T4 Rückkopplung
-            if (type === 't4_feedback') {
-                h.className = 'hormone t4';
-                startX = (fRect.left) - vRect.left;
-                startY = (fRect.top + fRect.height/2) - vRect.top;
-                endY = (organs.hypothalamus.getBoundingClientRect().top + 20) - vRect.top;
-            }
+<div class="task" data-n="R"><p class="q"><b class="nr">4</b><span class="op">Erkläre</span>, warum die Haut bei Kälte blass und kühl wird und warum das sinnvoll ist.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Bei Kälte verengen sich die Blutgefäße der Haut. Es fließt weniger warmes Blut aus dem Körperinneren durch die Haut; sie wird blass und kühl. Weil die Haut kühler ist, gibt sie weniger Wärme an die kalte Umgebung ab. So geht weniger Wärme verloren und die Kerntemperatur bleibt erhalten.</div></details></div>
 
-            h.style.left = `${startX}px`;
-            h.style.top = `${startY}px`;
-            viewport.appendChild(h);
+<div class="task" data-n="O"><p class="q"><b class="nr">4</b><span class="op">Erläutere</span>, warum bei einer Umgebungstemperatur von 40 °C nur noch die Schweißsekretion zur Wärmeabgabe beiträgt, und <span class="op">leite</span> daraus eine Gefahr bei hoher Luftfeuchtigkeit <span class="op">ab</span>.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Wärme fließt durch Strahlung, Konvektion und Leitung nur vom wärmeren zum kälteren Körper. Liegt die Umgebung (40 °C) über der Hauttemperatur (ca. 35–36 °C), nimmt der Körper auf diesen Wegen sogar Wärme auf; eine Vasodilatation kann dann keine Wärme mehr abgeben. Wärme kann nur noch über die Verdunstung von Schweiß abgegeben werden. Bei hoher Luftfeuchtigkeit verdunstet Schweiß kaum; er tropft ab, ohne zu kühlen. Die Wärmeabgabe reicht dann nicht aus, die Kerntemperatur steigt – es droht ein Hitzschlag.</div></details></div>
+</section>
 
-            let currY = startY;
-            const speed = 2 + Math.random();
+<!-- ===================== STATION 3: SIMULATION ===================== -->
+<section class="st" id="sim">
+<span class="kicker">Station 3 · Simulation</span>
+<h2>Temperaturregelung im Modell</h2>
+<div class="hint">Verändere die Bedingungen und beobachte die Körperkerntemperatur, die Haut, das Schwitzen und das Muskelzittern. Mit „Zurücksetzen“ beginnst du wieder bei 22 °C Außentemperatur.</div>
+<div class="sim">
+ <div class="simgrid">
+  <div><svg id="body" viewBox="0 0 360 400" aria-label="Modell eines Menschen mit Thermometer"></svg></div>
+  <div>
+   <div class="plot"><canvas id="plotB"></canvas></div>
+   <div class="legend"><span><i style="background:var(--c3)"></i>Körperkerntemperatur</span><span><i style="background:var(--bad);height:2px"></i>Sollwert</span><span data-n="O"><i style="background:var(--c2);height:2px"></i>gemessener Istwert (verzögert)</span></div>
+   <div class="vals" id="valsB"></div>
+  </div>
+ </div>
+ <div class="ctrls">
+  <div class="ctl"><label for="env">Außentemperatur <span id="envV">22 °C</span></label><input type="range" id="env" min="-10" max="45" step="1" value="22"></div>
+  <div class="ctl"><label class="sw"><input type="checkbox" id="sport"> Sport (Muskelarbeit)</label></div>
+  <div class="ctl"><label class="sw"><input type="checkbox" id="fever"> Infektion: Fieber (Sollwert 39 °C)</label></div>
+  <div class="ctl"><label class="sw"><input type="checkbox" id="reg" checked> Regelung durch den Hypothalamus</label></div>
+  <div class="ctl" data-n="O"><label for="delay">Verzögerung (Totzeit) <span id="delayV">1 min</span></label><input type="range" id="delay" min="0" max="15" step="1" value="1"></div>
+  <div class="ctl" data-n="O"><label for="gain">Reglerverstärkung <span id="gainV">1,0</span></label><input type="range" id="gain" min="0.5" max="4" step="0.5" value="1"></div>
+  <div class="ctl"><label for="spdB">Zeitraffer <span id="spdBV">4 min/s</span></label><input type="range" id="spdB" min="1" max="10" step="1" value="4"></div>
+  <div class="ctl"><div class="row" style="margin:0"><button class="btn small" id="pauseB" type="button">Pause</button><button class="btn small" id="resetB" type="button">Zurücksetzen</button></div></div>
+ </div>
+ <p class="cap">Modell mit vereinfachter Wärmebilanz; Zeit im Zeitraffer. Die Werte zeigen Tendenzen, keine exakten physiologischen Messwerte.</p>
+</div>
 
-            function animate() {
-                if (!running) { h.remove(); return; }
-                
-                if (type === 't4_feedback') {
-                    currY -= speed;
-                    const progress = (startY - currY) / (startY - endY);
-                    const curve = Math.sin(progress * Math.PI) * 120;
-                    h.style.left = `${startX - curve}px`;
-                    h.style.top = `${currY}px`;
-                    if (currY <= endY) { h.remove(); if(onReach) onReach(); }
-                    else requestAnimationFrame(animate);
-                } else {
-                    currY += speed;
-                    h.style.top = `${currY}px`;
-                    if (currY >= endY) { h.remove(); if(onReach) onReach(); }
-                    else requestAnimationFrame(animate);
-                }
-            }
-            requestAnimationFrame(animate);
-        }
+<div class="task" data-n="H"><p class="q"><b class="nr">5</b>Stelle die Außentemperatur auf 0 °C. Welche Reaktionen zeigt der Körper? Kreuze alle richtigen an.<span class="afb">AFB I</span></p>
+<div class="mcm" data-ans="a,c"><label><input type="checkbox" value="a"> Die Blutgefäße der Haut werden enger.</label><label><input type="checkbox" value="b"> Der Körper schwitzt.</label><label><input type="checkbox" value="c"> Die Muskeln zittern.</label><label><input type="checkbox" value="d"> Die Haut wird rot.</label></div><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-        function logicCycle() {
-            if (!running) return;
+<div class="task" data-n="H"><p class="q"><b class="nr">6</b>Stelle die Außentemperatur auf 40 °C. Welche Reaktionen zeigt der Körper jetzt?<span class="afb">AFB I</span></p>
+<div class="mcm" data-ans="b,d"><label><input type="checkbox" value="a"> Die Muskeln zittern.</label><label><input type="checkbox" value="b"> Der Körper schwitzt.</label><label><input type="checkbox" value="c"> Die Blutgefäße der Haut werden enger.</label><label><input type="checkbox" value="d"> Die Blutgefäße der Haut werden weiter.</label></div><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
 
-            // 1. Hypothalamus entscheidet basierend auf T4-Spiegel
-            const inhibition = levels.t4 / 100; // 0 bis 1
-            if (Math.random() > (0.2 + inhibition)) {
-                levels.trh = Math.min(100, levels.trh + 5);
-                spawnHormone('trh', organs.hypothalamus, organs.hypophyse, () => {
-                    // 2. TSH Produktion
-                    levels.tsh = Math.min(100, levels.tsh + 8);
-                    spawnHormone('tsh', organs.hypophyse, organs.schilddruese, () => {
-                        // 3. T4 Produktion
-                        levels.t4 = Math.min(100, levels.t4 + 12);
-                        // T4 geht zu Zellen
-                        spawnHormone('t4', organs.schilddruese, organs.zellen, () => {
-                            levels.metabolism = Math.min(100, levels.t4 * 0.9);
-                        });
-                        // T4 geht zurück zur Kontrolle
-                        spawnHormone('t4_feedback', organs.schilddruese, organs.hypothalamus);
-                    });
-                });
-            }
+<div class="task" data-n="H"><p class="q"><b class="nr">7</b>Klicke „Zurücksetzen“, schalte die Regelung aus und stelle 0 °C ein. Beobachte etwa 20 Sekunden. <span class="op">Beschreibe</span>, was passiert, und <span class="op">erkläre</span>, warum der Regelkreis wichtig ist.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Ohne Regelung sinkt die Körpertemperatur immer weiter. Die Haut bleibt durchblutet und gibt viel Wärme ab, die Muskeln zittern nicht. Es kommt zu einer gefährlichen Unterkühlung. Der Regelkreis ist wichtig, weil er bei Kälte dafür sorgt, dass weniger Wärme abgegeben und mehr Wärme gebildet wird.</div></details></div>
 
-            // Natürlicher Abbau
-            levels.trh = Math.max(0, levels.trh - 2);
-            levels.tsh = Math.max(0, levels.tsh - 2);
-            levels.t4 = Math.max(5, levels.t4 - 3);
-            levels.metabolism = Math.max(5, levels.metabolism - 2);
+<div class="task" data-n="R"><p class="q"><b class="nr">5</b>Stelle 40 °C Außentemperatur ein. <span class="op">Beschreibe</span> die Reaktionen des Körpers und <span class="op">erkläre</span> sie mithilfe der Begriffe des Regelkreises.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Die Kerntemperatur steigt zunächst leicht an. Die Thermorezeptoren (Fühler) melden den erhöhten Istwert an den Hypothalamus (Regler). Er vergleicht ihn mit dem Sollwert von 37 °C und aktiviert die Stellglieder: Die Hautgefäße erweitern sich, die Schweißdrüsen bilden Schweiß. Durch die Verdunstung wird Wärme abgegeben, die Temperatur bleibt nahe am Sollwert, liegt aber etwas darüber.</div></details></div>
 
-            updateUI();
-            setTimeout(logicCycle, 1000);
-        }
+<div class="task" data-n="R"><p class="q"><b class="nr">6</b>Setze zurück und schalte „Sport“ ein. <span class="op">Beschreibe</span> den Temperaturverlauf und <span class="op">erkläre</span>, warum die Temperatur trotz Regelung etwas über 37 °C bleibt.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="help"><summary>Hilfe</summary><ul><li>Was bewirkt die Muskelarbeit?</li><li>Wann werden die Stellglieder aktiv – auch dann, wenn der Istwert genau dem Sollwert entspricht?</li></ul></details>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Bei Muskelarbeit entsteht viel Wärme, die Kerntemperatur steigt. Der Hypothalamus aktiviert Schwitzen und erweitert die Hautgefäße; der Anstieg wird gebremst und die Temperatur pendelt sich bei etwa 37,5–38 °C ein. Sie bleibt über dem Sollwert, weil die Stellglieder nur dann stark arbeiten, wenn eine Abweichung besteht. Solange die Muskeln zusätzliche Wärme bilden, bleibt deshalb eine kleine Abweichung bestehen.</div></details></div>
 
-        function toggleSimulation() {
-            running = !running;
-            const btn = document.getElementById('btn-main');
-            btn.textContent = running ? 'Simulation stoppen' : 'Simulation starten';
-            btn.className = running ? 'px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition shadow-md' : 'px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-md';
-            if (running) logicCycle();
-        }
+<div class="task" data-n="R"><p class="q"><b class="nr">7</b>Schalte die Regelung aus und <span class="op">vergleiche</span> das Verhalten bei 0 °C und bei 40 °C mit dem Verhalten bei eingeschalteter Regelung.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Ohne Regelung sinkt die Kerntemperatur bei 0 °C immer weiter (Unterkühlung), bei 40 °C steigt sie immer weiter (Überhitzung). Die Stellglieder reagieren nicht: keine Gefäßverengung, kein Zittern, kein Schwitzen. Mit Regelung bleibt die Temperatur in beiden Fällen nahe 37 °C, weil jede Abweichung eine Gegenreaktion auslöst (negative Rückkopplung).</div></details></div>
 
-        function triggerCold() {
-            // Kälte erhöht den TRH Ausstoß im Hypothalamus
-            if (!running) toggleSimulation();
-            levels.trh = Math.min(100, levels.trh + 40);
-            updateUI();
-        }
+<div class="task" data-n="O"><p class="q"><b class="nr">5</b>Untersuche bei 40 °C und bei „Sport“ die Lage des Endwertes der Kerntemperatur. Erhöhe dann die Reglerverstärkung. <span class="op">Beschreibe</span> deine Beobachtung und <span class="op">erkläre</span> sie mit dem Verhalten eines Proportionalreglers.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Die Kerntemperatur stellt sich bei anhaltender Störung oberhalb des Sollwertes ein (bleibende Regelabweichung). Mit höherer Verstärkung wird die Abweichung kleiner, verschwindet aber nicht. Beim P-Regler ist das Stellsignal proportional zur Regelabweichung; um die zusätzliche Wärmelast dauerhaft abzuführen, ist ein dauerhaftes Stellsignal und damit eine dauerhafte Abweichung nötig. Je größer die Verstärkung, desto kleiner die dafür erforderliche Abweichung.</div></details></div>
 
-        // Initialisierung
-        updateUI();
-    </script>
+<div class="task" data-n="O"><p class="q"><b class="nr">6</b>Setze zurück. Stelle die Verzögerung auf 10 min und die Reglerverstärkung auf 3,5. Ändere dann die Außentemperatur auf 0 °C. <span class="op">Beschreibe</span> den Verlauf und <span class="op">erkläre</span> ihn. Vergleiche mit einer Verzögerung von 1 min.<span class="afb">AFB II–III</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Mit großer Totzeit und hoher Verstärkung schwingt die Kerntemperatur um den Sollwert; die Ausschläge nehmen nur langsam ab oder bleiben bestehen. Der Regler reagiert auf einen veralteten Istwert: Er heizt weiter, obwohl der Sollwert schon überschritten ist, und kühlt weiter, obwohl er bereits unterschritten ist (Überschwingen). Mit kurzer Verzögerung nähert sich die Temperatur ohne Schwingung dem Endwert. Biologisch sind Totzeiten u. a. durch die Wärmekapazität des Körpers, die Leitungszeiten und die Trägheit der Durchblutungsänderung bedingt.</div></details></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">7</b>„Ein Regler sollte möglichst stark reagieren – dann ist die Regelung am besten.“ <span class="op">Beurteile</span> diese Aussage auf Grundlage deiner Versuche.<span class="afb">AFB III</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Eine höhere Verstärkung verringert die bleibende Regelabweichung und beschleunigt die Korrektur – insofern trifft die Aussage teilweise zu. Bei vorhandenen Verzögerungen führt eine zu starke Reaktion jedoch zum Überschwingen und zu Schwingungen um den Sollwert; zudem steigen Energie- und Wasserverbrauch (Zittern, Schwitzen). Eine gute Regelung erfordert daher eine an die Trägheit des Systems angepasste Verstärkung. Die Aussage ist in ihrer Absolutheit falsch.</div></details></div>
+</section>
+
+<!-- ===================== STATION 4: FIEBER ===================== -->
+<section class="st" id="s4">
+<span class="kicker">Station 4</span>
+<h2>Fieber: ein verstellter Sollwert</h2>
+<div class="text" data-n="H">
+<p>Bei einer Infektion, zum Beispiel mit Grippe-Viren, gelangen bestimmte Stoffe ins Blut. Sie verstellen den Sollwert im Hypothalamus, zum Beispiel auf 39 °C.</p>
+<p>Der Regler vergleicht jetzt die Körpertemperatur von 37 °C mit dem neuen Sollwert von 39 °C. Der Istwert ist zu niedrig. Deshalb werden die Stellglieder wie bei Kälte aktiviert: Die Muskeln zittern stark (<b>Schüttelfrost</b>), die Haut wird blass und kalt. Man friert, obwohl die Körpertemperatur steigt.</p>
+<p>Wenn die Infektion abklingt, sinkt der Sollwert wieder auf 37 °C. Jetzt ist der Istwert zu hoch: Man schwitzt stark, bis die Temperatur wieder normal ist.</p>
+</div>
+<div class="text" data-n="R">
+<p>Bei einer Infektion setzen Abwehrzellen Botenstoffe frei, die als <b>Pyrogene</b> (fiebererzeugende Stoffe) wirken. Sie verstellen den <b>Sollwert</b> im Hypothalamus nach oben, z. B. auf 39 °C.</p>
+<p>Zu Beginn liegt der Istwert (37 °C) unter dem neuen Sollwert. Der Regler aktiviert deshalb die Wärmebildung und senkt die Wärmeabgabe: Kältezittern (Schüttelfrost), Gefäßverengung in der Haut, Kältegefühl. Die Kerntemperatur steigt, bis sie den neuen Sollwert erreicht. Klingt die Infektion ab, sinkt der Sollwert; nun ist der Istwert zu hoch, es kommt zu Schwitzen und Hautrötung (Fieberabfall).</p>
+<p>Die erhöhte Temperatur kann die Vermehrung mancher Krankheitserreger hemmen und die Abwehr unterstützen.</p>
+</div>
+<div class="text" data-n="O">
+<p>Exogene Pyrogene (z. B. Lipopolysaccharide aus der Zellwand gramnegativer Bakterien) regen Immunzellen zur Freisetzung von Zytokinen an (endogene Pyrogene, u. a. IL-1, IL-6, TNF-α). Diese induzieren im Bereich des Hypothalamus die Bildung von <b>Prostaglandin E<sub>2</sub></b>, das den Sollwert der Temperaturregelung anhebt. Fiebersenkende Mittel wie Paracetamol oder Acetylsalicylsäure hemmen die Cyclooxygenase und damit die Prostaglandinsynthese.</p>
+<p>Fieber ist damit eine <b>geregelte</b> Temperaturerhöhung bei verstelltem Sollwert. Davon abzugrenzen ist die <b>Hyperthermie</b> (z. B. Hitzschlag): Der Sollwert ist normal, aber die Wärmeabgabe kann die Wärmezufuhr bzw. -bildung nicht mehr ausgleichen; die Stellglieder für die Wärmeabgabe arbeiten bereits maximal.</p>
+</div>
+
+<div class="task" data-n="H"><p class="q"><b class="nr">8</b>Setze die Simulation zurück und schalte „Fieber“ ein. <span class="op">Ergänze</span>.<span class="afb">AFB I</span></p>
+<p>Der Sollwert steigt auf <select class="gap" data-ans="39 °C" data-opts="39 °C|37 °C|35 °C"></select>. Die Muskeln <select class="gap" data-ans="zittern" data-opts="zittern|entspannen sich"></select>, die Haut wird <select class="gap" data-ans="blass" data-opts="blass|rot"></select>. Die Körpertemperatur <select class="gap" data-ans="steigt" data-opts="steigt|sinkt"></select>. Schaltet man das Fieber wieder aus, beginnt der Körper zu <select class="gap" data-ans="schwitzen" data-opts="schwitzen|zittern"></select>.</p><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
+
+<div class="task" data-n="H"><p class="q"><b class="nr">9</b><span class="op">Erkläre</span>, warum man am Anfang einer Grippe friert, obwohl die Körpertemperatur steigt.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Der Sollwert wurde auf 39 °C erhöht. Die Körpertemperatur von 37 °C liegt darunter. Deshalb werden die gleichen Stellglieder aktiv wie bei Kälte: Die Muskeln zittern, die Haut wird blass und kalt. Darum fühlt man sich kalt, während die Temperatur steigt.</div></details></div>
+
+<div class="task" data-n="R"><p class="q"><b class="nr">8</b>Schalte in der Simulation „Fieber“ ein und nach einiger Zeit wieder aus. <span class="op">Beschreibe</span> die beiden Phasen und <span class="op">erkläre</span> sie mit Soll- und Istwert.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Fieberanstieg: Der Sollwert springt auf 39 °C, der Istwert (37 °C) liegt darunter. Der Regler aktiviert Kältezittern und Gefäßverengung; die Temperatur steigt, bis sie etwa 39 °C erreicht. Fieberabfall: Der Sollwert sinkt auf 37 °C, der Istwert (39 °C) liegt darüber. Nun erweitern sich die Hautgefäße und die Schweißdrüsen sind aktiv; die Temperatur sinkt wieder auf etwa 37 °C.</div></details></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">8</b><span class="op">Vergleiche</span> Fieber und Hitzschlag (Hyperthermie) im Hinblick auf Sollwert, Istwert und Aktivität der Stellglieder. Stelle beide Situationen in der Simulation nach (Hitzschlag: z. B. 45 °C Außentemperatur und Sport).<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Fieber: Sollwert erhöht; im Anstieg liegt der Istwert unter dem Sollwert, daher Wärmebildung (Zittern) und verminderte Wärmeabgabe (Vasokonstriktion); im Plateau Ist- und Sollwert etwa gleich. Hyperthermie: Sollwert normal (37 °C), Istwert deutlich darüber; die Stellglieder der Wärmeabgabe (Vasodilatation, maximale Schweißsekretion) arbeiten an ihrer Leistungsgrenze, können die Wärmelast aber nicht ausgleichen. Folgerung: Fiebersenkende Mittel wirken beim Fieber (Sollwert), nicht beim Hitzschlag; dort ist äußere Kühlung nötig.</div></details></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">9</b><span class="op">Erläutere</span> die Wirkung fiebersenkender Arzneimittel auf der Ebene des Regelkreises.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Paracetamol oder Acetylsalicylsäure hemmen die Cyclooxygenase und vermindern so die Bildung von Prostaglandin E2 im Hypothalamus. Dadurch wird die Sollwertverstellung rückgängig gemacht. Der Istwert liegt nun über dem Sollwert; der Regler aktiviert Vasodilatation und Schwitzen, die Temperatur sinkt. Die Arzneimittel wirken also am Sollwert, nicht an den Stellgliedern.</div></details></div>
+</section>
+
+<!-- ===================== STATION 5: ÜBERTRAGUNG ===================== -->
+<section class="st" id="s5">
+<span class="kicker">Station 5</span>
+<h2>Regelkreise überall</h2>
+<div class="task" data-n="H"><p class="q"><b class="nr">10</b>Ein Kühlschrank hält seine Innentemperatur bei 5 °C. <span class="op">Ordne zu</span>.<span class="afb">AFB II</span></p>
+<table class="rf"><tr><td>Regelgröße</td><td class="c"><select class="gap" data-ans="Temperatur im Kühlschrank" data-opts="Temperatur im Kühlschrank|Temperaturfühler im Kühlschrank|Kühlaggregat (Kompressor)|Tür wird geöffnet"></select></td></tr><tr><td>Fühler</td><td class="c"><select class="gap" data-ans="Temperaturfühler im Kühlschrank" data-opts="Temperaturfühler im Kühlschrank|Temperatur im Kühlschrank|Kühlaggregat (Kompressor)|Tür wird geöffnet"></select></td></tr><tr><td>Stellglied</td><td class="c"><select class="gap" data-ans="Kühlaggregat (Kompressor)" data-opts="Kühlaggregat (Kompressor)|Temperatur im Kühlschrank|Temperaturfühler im Kühlschrank|Tür wird geöffnet"></select></td></tr><tr><td>Störgröße</td><td class="c"><select class="gap" data-ans="Tür wird geöffnet" data-opts="Tür wird geöffnet|Temperatur im Kühlschrank|Temperaturfühler im Kühlschrank|Kühlaggregat (Kompressor)"></select></td></tr></table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
+
+<div class="task" data-n="R"><p class="q"><b class="nr">9</b>Auch die Blutzuckerkonzentration wird geregelt. <span class="op">Ordne</span> die Begriffe zu. Nutze bei Bedarf die Animation <a href="Animation_Blutzuckerregulation.html">Blutzuckerregulation</a>.<span class="afb">AFB II</span></p>
+<table class="rf">
+<tr><td>Regelgröße</td><td class="c"><select class="gap" data-ans="Glucosekonzentration im Blut" data-opts="Glucosekonzentration im Blut|Inselzellen der Bauchspeicheldrüse|Leber- und Muskelzellen|Mahlzeit oder Sport|Insulin und Glucagon"></select></td></tr>
+<tr><td>Fühler und Regler</td><td class="c"><select class="gap" data-ans="Inselzellen der Bauchspeicheldrüse" data-opts="Inselzellen der Bauchspeicheldrüse|Glucosekonzentration im Blut|Leber- und Muskelzellen|Mahlzeit oder Sport|Insulin und Glucagon"></select></td></tr>
+<tr><td>Signale an die Stellglieder</td><td class="c"><select class="gap" data-ans="Insulin und Glucagon" data-opts="Insulin und Glucagon|Glucosekonzentration im Blut|Inselzellen der Bauchspeicheldrüse|Leber- und Muskelzellen|Mahlzeit oder Sport"></select></td></tr>
+<tr><td>Stellglieder</td><td class="c"><select class="gap" data-ans="Leber- und Muskelzellen" data-opts="Leber- und Muskelzellen|Glucosekonzentration im Blut|Inselzellen der Bauchspeicheldrüse|Mahlzeit oder Sport|Insulin und Glucagon"></select></td></tr>
+<tr><td>Störgrößen</td><td class="c"><select class="gap" data-ans="Mahlzeit oder Sport" data-opts="Mahlzeit oder Sport|Glucosekonzentration im Blut|Inselzellen der Bauchspeicheldrüse|Leber- und Muskelzellen|Insulin und Glucagon"></select></td></tr>
+</table><div class="row"><button class="btn small chk" type="button">Prüfen</button><span class="fb" aria-live="polite"></span></div></div>
+
+<div class="task" data-n="O"><p class="q"><b class="nr">10</b><span class="op">Vergleiche</span> die Regelung der Körpertemperatur mit der Regulation der Schilddrüsenhormone (Arbeitsblatt <a href="negative_Rückkopplung_min.html">Negative Rückkopplung</a>) hinsichtlich Fühler, Regler, Signalübertragung, Geschwindigkeit und Sollwert.<span class="afb">AFB II</span></p>
+<textarea></textarea>
+<details class="lsg"><summary>Lösungsvorschlag (erst nach deiner Antwort)</summary><div>Gemeinsam: negative Rückkopplung, Hypothalamus als zentrale Instanz. Temperatur: getrennte Fühler (Thermorezeptoren), Regler im Hypothalamus mit Sollwert, Signalübertragung überwiegend nerval (schnell, Sekunden bis Minuten), mehrere Stellglieder. Schilddrüsenhormone: Fühler und Regler fallen zusammen (Hypothalamus und Hypophyse registrieren die Hormonkonzentration selbst), Signalübertragung hormonell (langsam, Tage bis Wochen), Stellglied Schilddrüse; der „Sollwert“ ist kein eigener Eingang, sondern ergibt sich aus der Hemmempfindlichkeit der Zellen. Verknüpfung: Schilddrüsenhormone wirken langfristig auch auf die Wärmebildung.</div></details></div>
+</section>
+
+<!-- ===================== TEST ===================== -->
+<section class="st" id="test">
+<span class="kicker">Abschlusstest</span>
+<h2>Teste dein Wissen</h2>
+<div class="hint">Bearbeite den Test ohne die Texte. Klicke am Ende auf <i>Test auswerten</i>. Bei offenen Aufgaben erscheinen danach Kriterien zum Abhaken.</div>
+
+<div class="tst" data-n="H">
+<div class="task"><p class="q"><b class="nr">T1</b>Was ist der Sollwert?<span class="pts">1 P.</span></p>
+<div class="mc" data-ans="b"><label><input value="a"> der Wert, den man gerade misst</label><label><input value="b"> der Wert, den die Regelgröße haben soll</label><label><input value="c"> ein Einfluss von außen</label><label><input value="d"> das Teil, das die Temperatur verändert</label></div></div>
+<div class="task"><p class="q"><b class="nr">T2</b>Richtig oder falsch?<span class="pts">4 P.</span></p>
+<table class="rf"><tr><td>Der Hypothalamus ist der Regler der Körpertemperatur.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Bei Hitze werden die Blutgefäße der Haut enger.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Verdunstender Schweiß kühlt die Haut.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Beim Fieber ist der Sollwert erhöht.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr></table></div>
+<div class="task"><p class="q"><b class="nr">T3</b>Ergänze.<span class="pts">3 P.</span></p>
+<p>Der <select class="gap" data-ans="Fühler" data-opts="Fühler|Regler|Sollwert"></select> misst die Temperatur. Der <select class="gap" data-ans="Regler" data-opts="Regler|Fühler|Störgröße"></select> vergleicht Istwert und Sollwert. Das <select class="gap" data-ans="Stellglied" data-opts="Stellglied|Istwert|Fühler"></select> verändert die Temperatur.</p></div>
+<div class="task"><p class="q"><b class="nr">T4</b><span class="op">Beschreibe</span>, wie der Körper auf große Kälte reagiert.<span class="pts">3 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Die Blutgefäße der Haut werden enger (weniger Wärmeabgabe).</label><label><input type="checkbox"> Die Muskeln zittern (Wärme entsteht).</label><label><input type="checkbox"> Die Körpertemperatur bleibt dadurch bei etwa 37 °C.</label></div></div>
+<div class="row"><button class="btn pri eval" type="button">Test auswerten</button></div><div class="score" hidden></div>
+</div>
+
+<div class="tst" data-n="R">
+<div class="task"><p class="q"><b class="nr">T1</b>Welche Aussage beschreibt einen Regelkreis richtig?<span class="pts">1 P.</span></p>
+<div class="mc" data-ans="c"><label><input value="a"> Ein Signal läuft nur in eine Richtung, ohne dass das Ergebnis gemessen wird.</label><label><input value="b"> Die Regelgröße wird so verändert, dass die Abweichung wächst.</label><label><input value="c"> Der Istwert wird gemessen, mit dem Sollwert verglichen und Abweichungen werden ausgeglichen.</label><label><input value="d"> Der Sollwert wird ständig an den Istwert angepasst.</label></div></div>
+<div class="task"><p class="q"><b class="nr">T2</b>Richtig oder falsch?<span class="pts">4 P.</span></p>
+<table class="rf"><tr><td>Thermorezeptoren der Haut sind Fühler im Regelkreis der Körpertemperatur.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Die Außentemperatur ist die Regelgröße.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Kältezittern erhöht die Wärmebildung.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Beim Fieberanstieg ist der Istwert höher als der Sollwert.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr></table></div>
+<div class="task"><p class="q"><b class="nr">T3</b>Ergänze.<span class="pts">3 P.</span></p>
+<p>Bei Hitze <select class="gap" data-ans="erweitern" data-opts="erweitern|verengen"></select> sich die Hautgefäße. Die Schweißdrüsen <select class="gap" data-ans="bilden mehr Schweiß" data-opts="bilden mehr Schweiß|stellen die Arbeit ein"></select>. Beim Verdunsten des Schweißes wird dem Körper <select class="gap" data-ans="Wärme entzogen" data-opts="Wärme entzogen|Wärme zugeführt"></select>.</p></div>
+<div class="task"><p class="q"><b class="nr">T4</b><span class="op">Erkläre</span> den Schüttelfrost zu Beginn einer fiebrigen Erkrankung mithilfe des Regelkreises.<span class="pts">3 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Pyrogene verstellen den Sollwert im Hypothalamus nach oben.</label><label><input type="checkbox"> Der Istwert liegt unter dem neuen Sollwert.</label><label><input type="checkbox"> Der Regler aktiviert Stellglieder zur Wärmebildung (Zittern) und senkt die Wärmeabgabe.</label></div></div>
+<div class="task"><p class="q"><b class="nr">T5</b><span class="op">Begründe</span>, warum ein Marathonläufer an einem feuchtwarmen Tag besonders gefährdet ist.<span class="pts">2 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Muskelarbeit erzeugt viel Wärme.</label><label><input type="checkbox"> Bei hoher Luftfeuchtigkeit verdunstet Schweiß schlecht; die Wärmeabgabe ist eingeschränkt.</label></div></div>
+<div class="row"><button class="btn pri eval" type="button">Test auswerten</button></div><div class="score" hidden></div>
+</div>
+
+<div class="tst" data-n="O">
+<div class="task"><p class="q"><b class="nr">T1</b>Was kennzeichnet eine bleibende Regelabweichung beim P-Regler?<span class="pts">1 P.</span></p>
+<div class="mc" data-ans="d"><label><input value="a"> Sie tritt nur bei Totzeiten auf.</label><label><input value="b"> Sie verschwindet bei jeder Störung nach kurzer Zeit.</label><label><input value="c"> Sie entsteht, weil der Sollwert verstellt wird.</label><label><input value="d"> Bei anhaltender Störung bleibt eine Differenz zwischen Ist- und Sollwert, weil das Stellsignal proportional zur Abweichung ist.</label></div></div>
+<div class="task"><p class="q"><b class="nr">T2</b>Richtig oder falsch?<span class="pts">4 P.</span></p>
+<table class="rf"><tr><td>Liegt die Umgebungstemperatur über der Hauttemperatur, ist Verdunstung der einzige Weg der Wärmeabgabe.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Prostaglandin E2 senkt den Sollwert der Temperaturregelung.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Bei einer Hyperthermie ist der Sollwert normal.</td><td class="c"><div class="mc mcrow" data-ans="r"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr><tr><td>Eine Steuerung gleicht unvorhergesehene Störungen aus.</td><td class="c"><div class="mc mcrow" data-ans="f"><label><input value="r">richtig</label><label><input value="f">falsch</label></div></td></tr></table></div>
+<div class="task"><p class="q"><b class="nr">T3</b>Ergänze.<span class="pts">3 P.</span></p>
+<p>Die Hautdurchblutung wird über den <select class="gap" data-ans="Sympathikus" data-opts="Sympathikus|Parasympathikus"></select> reguliert. Neugeborene bilden Wärme zusätzlich im <select class="gap" data-ans="braunen Fettgewebe" data-opts="braunen Fettgewebe|weißen Fettgewebe"></select>. Totzeiten können bei hoher Reglerverstärkung <select class="gap" data-ans="Schwingungen" data-opts="Schwingungen|eine bleibende Regelabweichung von null"></select> hervorrufen.</p></div>
+<div class="task"><p class="q"><b class="nr">T4</b><span class="op">Erläutere</span>, warum man beim Hitzschlag kühlen muss, während beim Fieber fiebersenkende Mittel wirksam sind.<span class="pts">4 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Fieber: Sollwert durch Pyrogene/PGE2 erhöht; Antipyretika hemmen die PGE2-Bildung und normalisieren den Sollwert.</label><label><input type="checkbox"> Hitzschlag: Sollwert normal, Istwert erhöht; Stellglieder der Wärmeabgabe bereits maximal aktiv.</label><label><input type="checkbox"> Antipyretika greifen beim Hitzschlag nicht an, da kein verstellter Sollwert vorliegt.</label><label><input type="checkbox"> Äußere Kühlung erhöht die Wärmeabgabe direkt.</label></div></div>
+<div class="task"><p class="q"><b class="nr">T5</b><span class="op">Beurteile</span> die Aussage: „Die Thermoregulation ist ein Beispiel für negative Rückkopplung.“<span class="pts">2 P.</span></p>
+<textarea></textarea><div class="crit" hidden><b>Kriterien – hake ab, was deine Antwort enthält:</b><label><input type="checkbox"> Begründung: Jede Abweichung der Kerntemperatur löst eine entgegengesetzte Reaktion der Stellglieder aus.</label><label><input type="checkbox"> Urteil formuliert, ggf. mit Einschränkung (z. B. Sollwertverstellung beim Fieber, Grenzen bei Hyperthermie).</label></div></div>
+<div class="row"><button class="btn pri eval" type="button">Test auswerten</button></div><div class="score" hidden></div>
+</div>
+</section>
+
+<footer class="f">Digitales Arbeitsblatt. Eingaben werden nur auf diesem Gerät gespeichert. Alle Darstellungen sind Modelle; Zahlenwerte der Simulation sind vereinfacht und dienen der Veranschaulichung.</footer>
+</div>
+<script>
+{
+const KEY=document.body.dataset.key;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const vis=e=>!!(e.offsetParent||e.getClientRects().length);
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Lückentext-Auswahl: Optionen gemischt, nie in Lösungsreihenfolge */
+$$('select.gap').forEach(s=>{const o=s.dataset.opts.split('|');const sh=shuf(o.slice());if(sh.length>1&&sh[0]===s.dataset.ans)sh.push(sh.shift());s.innerHTML='<option value="">…</option>'+sh.map(x=>`<option>${x}</option>`).join('')});
+$$('.mc').forEach((m,i)=>$$('input',m).forEach(r=>{r.type='radio';r.name='mc'+i}));
+const fields=$$('textarea,select.gap,.mc input,.mcm input,.crit input,#name').filter(e=>!e.closest('.sim'));
+fields.forEach((e,i)=>e.dataset.k='k'+i);
+let store={};
+function save(){store.niv=document.body.dataset.niveau;store.v={};fields.forEach(e=>{if(e.type==='radio'||e.type==='checkbox'){if(e.checked)store.v[e.dataset.k]=1}else if(e.value)store.v[e.dataset.k]=e.value});try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}prog()}
+function load(){try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){store={}}const v=store.v||{};fields.forEach(e=>{const x=v[e.dataset.k];if(x==null)return;if(e.type==='radio'||e.type==='checkbox')e.checked=true;else e.value=x})}
+load();
+function setNiv(n,quiet){document.body.dataset.niveau=n;$$('.seg [data-niv]').forEach(b=>{b.classList.toggle('on',b.dataset.niv===n);b.setAttribute('aria-checked',b.dataset.niv===n)});if(!quiet)save();window.dispatchEvent(new CustomEvent('niveau',{detail:n}))}
+$$('.seg [data-niv]').forEach(b=>b.addEventListener('click',()=>setNiv(b.dataset.niv)));
+setNiv(store.niv||document.body.dataset.niveau||'R',true);
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.k)save()});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k)save()});
+/* Fortschritt */
+function answered(t){return $$('textarea',t).some(x=>x.value.trim().length>3)||$$('select.gap',t).some(x=>x.value)||$$('.mc input,.mcm input',t).some(x=>x.checked)}
+function prog(){const ts=$$('.task').filter(t=>vis(t)&&!t.closest('#test'));const d=ts.filter(answered).length;const p=$('#prog');if(p)p.textContent=`${d} von ${ts.length} Aufgaben bearbeitet`}
+window.addEventListener('niveau',prog);prog();
+/* Prüfen */
+function checkIn(root){let ok=0,n=0;
+ $$('select.gap',root).filter(vis).forEach(s=>{n++;const r=s.value===s.dataset.ans;s.classList.toggle('ok',r);s.classList.toggle('bad',!r);if(r)ok++});
+ $$('.mc',root).filter(vis).forEach(m=>{n++;const c=$$('input',m).find(x=>x.checked);$$('label',m).forEach(l=>l.classList.remove('ok','bad'));if(c){const r=c.value===m.dataset.ans;c.closest('label').classList.add(r?'ok':'bad');if(r)ok++}});
+ $$('.mcm',root).filter(vis).forEach(m=>{n++;const want=m.dataset.ans.split(',');let r=true;$$('input',m).forEach(x=>{const w=want.includes(x.value);const l=x.closest('label');l.classList.remove('ok','bad');if(x.checked&&w)l.classList.add('ok');if(x.checked!==w){r=false;if(x.checked)l.classList.add('bad')}});if(r)ok++});
+ return [ok,n]}
+$$('.task .chk').forEach(b=>b.addEventListener('click',()=>{const t=b.closest('.task');const [ok,n]=checkIn(t);const f=$('.fb',t);f.textContent=ok===n?`Alles richtig (${ok} von ${n}).`:`${ok} von ${n} richtig. Rot markierte Antworten sind falsch.`;f.className='fb '+(ok===n?'ok-t':'bad-t')}));
+/* Lösungsvorschläge erst nach eigener Antwort */
+$$('details.lsg').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const t=d.closest('.task');const ta=t&&$('textarea',t);if(ta&&ta.value.trim().length<15){d.open=false;let m=$('.msg',t);if(!m){m=document.createElement('span');m.className='msg';d.before(m)}m.textContent='Schreibe zuerst deine eigene Antwort.';setTimeout(()=>m.textContent='',3500)}}));
+/* Worterklärungen */
+const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.appendChild(tip);let tipFor=null;
+function showTip(w){const r=w.getBoundingClientRect();tip.textContent=w.dataset.tip;tip.hidden=false;tip.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(r.bottom+scrollY+6)+'px';tipFor=w}
+document.addEventListener('click',e=>{const w=e.target.closest('.w');if(w){if(tipFor===w&&!tip.hidden){tip.hidden=true;tipFor=null}else showTip(w)}else{tip.hidden=true;tipFor=null}});
+$$('.w').forEach(w=>{w.tabIndex=0;w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showTip(w)}})});
+/* Abschlusstest */
+function evalTest(){const blk=$$('#test .tst').find(vis);if(!blk)return;const [ok,n]=checkIn(blk);$$('.crit',blk).forEach(c=>c.hidden=false);let cr=0,cn=0;$$('.crit input',blk).forEach(x=>{cn++;if(x.checked)cr++});
+ const tot=ok+cr,max=n+cn;const s=$('.score',blk);s.hidden=false;const p=Math.round(tot/max*100);
+ s.innerHTML=`${tot} von ${max} Punkten (${p} %)<small>Automatisch bewertet: ${ok} von ${n}. Offene Aufgaben: Vergleiche deine Antworten mit den Kriterien und hake ab, was du erfüllt hast (${cr} von ${cn}).</small>`;s.dataset.done=1}
+$$('#test .eval').forEach(b=>b.addEventListener('click',evalTest));
+document.addEventListener('change',e=>{if(e.target.closest('.crit')){const s=$$('#test .score').find(vis);if(s&&s.dataset.done)evalTest()}});
+/* Antworten kopieren */
+function collect(){const niv={H:'Hauptschule',R:'Realschule',O:'Oberstufe'}[document.body.dataset.niveau];const L=[document.title,'Name: '+($('#name').value||'–'),'Niveau: '+niv,''];
+ $$('.task').filter(vis).forEach(t=>{const nr=($('.nr',t)||{}).textContent||'';const q=$('.q',t).cloneNode(true);$$('.afb,.pts,.nr',q).forEach(x=>x.remove());L.push(nr+' '+q.textContent.replace(/\s+/g,' ').trim());
+  $$('textarea',t).forEach(x=>L.push('  Antwort: '+(x.value.trim()||'–')));
+  const g=$$('select.gap',t).filter(vis).map(x=>x.value||'…');if(g.length)L.push('  Auswahl: '+g.join(' | '));
+  $$('.mc',t).filter(vis).forEach(m=>{const c=$$('input',m).find(x=>x.checked);L.push('  Gewählt: '+(c?c.closest('label').textContent.replace(/\s+/g,' ').trim():'–'))});
+  $$('.mcm',t).filter(vis).forEach(m=>L.push('  Gewählt: '+($$('input',m).filter(x=>x.checked).map(x=>x.closest('label').textContent.trim()).join('; ')||'–')));L.push('')});
+ const s=$$('#test .score').find(vis);if(s&&s.dataset.done)L.push('Abschlusstest: '+s.childNodes[0].textContent);return L.join('\n')}
+$('#copyBtn').addEventListener('click',()=>{const t=collect();const done=()=>{const b=$('#copyBtn');const o=b.textContent;b.textContent='Kopiert';setTimeout(()=>b.textContent=o,2000)};
+ const fallback=()=>{let box=$('#copyBox');if(!box){box=document.createElement('div');box.id='copyBox';box.innerHTML='<b>Text markieren und kopieren:</b><textarea readonly></textarea><button class="btn pri">Schließen</button>';document.body.appendChild(box);$('button',box).onclick=()=>box.remove()}$('textarea',box).value=t;$('textarea',box).select()};
+ try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}});
+/* Drucken */
+$('#printBtn').addEventListener('click',()=>{try{window.print()}catch(e){}});
+window.addEventListener('beforeprint',()=>{$$('textarea').forEach(t=>{let p=t.nextElementSibling;if(!p||!p.classList.contains('pans')){p=document.createElement('div');p.className='pans';t.after(p)}p.textContent=t.value})});
+/* Alles löschen (zweistufig) */
+let clr=0;$('#clearBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!clr){clr=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{clr=0;b.textContent='Alle Eingaben löschen'},4000);return}
+ try{localStorage.removeItem(KEY)}catch(x){}fields.forEach(f=>{if(f.type==='radio'||f.type==='checkbox')f.checked=false;else f.value=''});$$('.ok,.bad').forEach(x=>x.classList.remove('ok','bad'));$$('.fb').forEach(x=>x.textContent='');$$('#test .score').forEach(s=>{s.hidden=true;s.dataset.done=''});$$('#test .crit').forEach(c=>c.hidden=true);clr=0;b.textContent='Alle Eingaben löschen';save()});
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);const NS='http://www.w3.org/2000/svg';
+const svg=$('body');
+svg.innerHTML=`
+<defs><linearGradient id="envG" x1="0" y1="0" x2="0" y2="1"><stop id="envS1" offset="0"/><stop id="envS2" offset="1"/></linearGradient></defs>
+<rect x="0" y="0" width="360" height="400" rx="10" fill="url(#envG)"/>
+<g id="sun" opacity="0"><circle cx="46" cy="46" r="20" fill="#ffc93c"/><g stroke="#ffc93c" stroke-width="4" stroke-linecap="round"><path d="M46,12v-8M46,88v-8M12,46h-8M88,46h-8M22,22l-6,-6M76,76l-6,-6M22,70l-6,6M76,16l-6,6"/></g></g>
+<g id="snow" opacity="0" fill="#fff">${Array.from({length:16},(_,i)=>`<circle cx="${(i*53)%330+14}" cy="${(i*37)%360+20}" r="${2+i%3}"/>`).join('')}</g>
+<g id="person">
+ <g id="fig" transform="translate(0,0)">
+  <circle cx="150" cy="78" r="30" id="sk1"/>
+  <path id="sk2" d="M118,118 Q150,104 182,118 L196,224 Q150,236 104,224 Z"/>
+  <path id="sk3" d="M118,122 L88,206" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <path id="sk4" d="M182,122 L212,206" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <path id="leg1" d="M132,226 L124,340" stroke-width="22" stroke-linecap="round" fill="none" stroke="#3b4a5a"/>
+  <path id="leg2" d="M168,226 L176,340" stroke-width="22" stroke-linecap="round" fill="none" stroke="#3b4a5a"/>
+  <path d="M112,128 Q150,116 188,128 L196,224 Q150,236 104,224 Z" fill="#5b8bb5" opacity=".85"/>
+  <g id="sweat" fill="#7fd3ff" stroke="#2f8fc0" stroke-width="1"></g>
+  <g id="goose" opacity="0" fill="none" stroke="#5a3a2a" stroke-width="1.4">${[0,1,2,3,4].map(i=>`<path d="M${86+i*3},${150+i*10} l3,-3 l3,3"/><path d="M${206-i*3},${150+i*10} l3,-3 l3,3"/>`).join('')}</g>
+ </g>
+</g>
+<g id="therm" transform="translate(292,40)">
+ <rect x="-9" y="0" width="18" height="290" rx="9" fill="#fff" stroke="#6b7c86" stroke-width="2"/>
+ <circle cx="0" cy="300" r="17" fill="#d43c3c" stroke="#6b7c86" stroke-width="2"/>
+ <rect id="mercury" x="-4.5" y="150" width="9" height="150" fill="#d43c3c"/>
+ <g font-size="11" fill="#22303a" text-anchor="end" id="tks"></g>
+ <path id="sollMark" d="M10,0 l14,-7 v14 z" fill="var(--bad)"/>
+</g>
+<text id="envT" x="14" y="388" font-size="15" font-weight="700" fill="#fff" stroke="#0006" stroke-width="3" paint-order="stroke"></text>
+<text id="state" x="14" y="366" font-size="14" font-weight="700" fill="#fff" stroke="#0006" stroke-width="3" paint-order="stroke"></text>
+`;
+const tY=T=>290-(Math.max(33,Math.min(43,T))-33)/10*280;
+$('tks').innerHTML=[34,35,36,37,38,39,40,41,42].map(t=>`<text x="-13" y="${tY(t)+4}">${t}</text><line x1="-9" x2="-4" y1="${tY(t)}" y2="${tY(t)}" stroke="#6b7c86"/>`).join('');
+const sweatG=$('sweat');const dropsP=[[138,64],[164,70],[126,92],[176,96],[96,170],[204,172],[112,150],[190,150],[150,150],[130,190],[170,190],[92,196]];
+dropsP.forEach(([x,y])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x},${y} q-4,7 0,10 q4,-3 0,-10z`);p.setAttribute('opacity',0);sweatG.appendChild(p)});
+const S={T:37,time:0,hist:[],c:{vaso:1,shiv:0,sweat:0},Tm:37};let run=true;
+const P=()=>({env:+$('env').value,sport:$('sport').checked,soll:$('fever').checked?39:37,reg:$('reg').checked,delay:+$('delay').value,gain:+$('gain').value,spd:+$('spdB').value});
+function ctrl(p,Tm){if(!p.reg)return{vaso:1,shiv:0,sweat:0};const G=p.gain,e=p.soll-Tm;
+ if(e>=0)return{vaso:Math.max(.35,1-.9*G*e),shiv:e>.15?Math.min(3.5,2.2*G*(e-.15)):0,sweat:0};
+ return{vaso:Math.min(2.2,1+1.6*G*(-e)),shiv:0,sweat:-e>.1?Math.min(3.5,2.5*G*(-e-.1)):0}}
+function measured(d){if(d<=0||!S.hist.length)return S.T;const t=S.time-d;for(let i=S.hist.length-1;i>=0;i--){if(S.hist[i].time<=t)return S.hist[i].T}return S.hist[0].T}
+function stepM(dt,p){const Tm=measured(p.delay);S.Tm=Tm;const c=ctrl(p,Tm);
+ for(const k in c)S.c[k]+=(c[k]-S.c[k])*(1-Math.exp(-dt/1.5));
+ const prod=1+(p.sport?3:0)+S.c.shiv;const loss=(S.T-p.env)*0.0667*S.c.vaso+S.c.sweat;
+ S.T=Math.max(25,Math.min(44,S.T+(prod-loss)/40*dt));S.time+=dt}
+function reset(){Object.assign(S,{T:37,time:0,hist:[],c:{vaso:1,shiv:0,sweat:0},Tm:37});$('env').value=22;$('sport').checked=false;$('fever').checked=false;$('reg').checked=true;$('delay').value=1;$('gain').value=1;$('spdB').value=4;upd();draw()}
+const f1=x=>x.toFixed(1).replace('.',',');
+function upd(){$('envV').textContent=$('env').value+' °C';$('delayV').textContent=$('delay').value+' min';$('gainV').textContent=f1(+$('gain').value);$('spdBV').textContent=$('spdB').value+' min/s'}
+['env','delay','gain','spdB'].forEach(i=>$(i).addEventListener('input',upd));
+$('pauseB').onclick=()=>{run=!run;$('pauseB').textContent=run?'Pause':'Weiter'};$('resetB').onclick=reset;
+const cv=$('plotB');const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function draw(){const r=cv.getBoundingClientRect();if(r.width<10)return;const d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+ const W=r.width,H=r.height,L=50,R=22,T=10,B=30,win=120;const X0=Math.max(0,S.time-win);
+ let lo=34,hi=42;S.hist.forEach(p=>{lo=Math.min(lo,Math.floor(p.T));hi=Math.max(hi,Math.ceil(p.T))});
+ const X=t=>L+(t-X0)/win*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+ c.clearRect(0,0,W,H);c.font='13px system-ui,sans-serif';c.fillStyle=css('--okbg');c.fillRect(L,Y(37.5),W-L-R,Y(36.5)-Y(37.5));
+ c.strokeStyle=css('--line');c.fillStyle=css('--mute');c.lineWidth=1;
+ for(let v=lo;v<=hi;v++){c.beginPath();c.moveTo(L,Y(v));c.lineTo(W-R,Y(v));c.stroke();c.textAlign='right';c.fillText(v+' °C',L-5,Y(v)+4)}
+ c.textAlign='center';const stp=W<520?40:20;for(let t=Math.ceil(X0/stp)*stp;t<=X0+win;t+=stp)c.fillText(Math.round(t)+' min',X(t),H-10);
+ const line=(k,col,w,dash)=>{c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();S.hist.forEach((p,i)=>{const x=X(p.time),y=Y(p[k]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.setLineDash([])};
+ line('soll',css('--bad'),2,[6,4]);if(document.body.dataset.niveau==='O')line('Tm',css('--c2'),1.6,[2,3]);line('T',css('--c3'),2.8)}
+new ResizeObserver(draw).observe(cv);window.addEventListener('niveau',draw);
+function mix(a,b,t){return a.map((x,i)=>Math.round(x+(b[i]-x)*t))}
+function render(p){
+ const e=p.env;const cold=[120,170,230],mild=[150,200,170],hot=[240,150,70];
+ const top=e<20?mix(cold,mild,(e+10)/30):mix(mild,hot,Math.min(1,(e-20)/25));
+ $('envS1').setAttribute('stop-color',`rgb(${top})`);$('envS2').setAttribute('stop-color',`rgb(${mix(top,[255,255,255],.35)})`);
+ $('sun').setAttribute('opacity',e>=30?Math.min(1,(e-28)/8):0);$('snow').setAttribute('opacity',e<=5?Math.min(1,(8-e)/10):0);
+ const v=S.c.vaso;const base=[198,145,110];const sk=v>=1?mix(base,[214,104,92],Math.min(1,(v-1)/1.6)):mix(base,[200,184,176],Math.min(1,(1-v)/.6));
+ const skc=`rgb(${sk})`;['sk1','sk2'].forEach(i=>$(i).setAttribute('fill',skc));['sk3','sk4'].forEach(i=>$(i).setAttribute('stroke',skc));
+ const n=Math.round(Math.min(1,S.c.sweat/3.5)*dropsP.length);[...sweatG.children].forEach((d,i)=>d.setAttribute('opacity',i<n?.95:0));
+ $('goose').setAttribute('opacity',S.c.vaso<.7?Math.min(1,(.7-S.c.vaso)/.3):0);
+ const sh=S.c.shiv;const jx=run&&sh>.05?(Math.random()-.5)*sh*2.2:0,jy=run&&sh>.05?(Math.random()-.5)*sh*1.2:0;
+ const ph=S.time*1.6;const run2=p.sport?Math.sin(ph*6)*14:0;
+ $('fig').setAttribute('transform',`translate(${jx},${jy})`);
+ $('leg1').setAttribute('d',`M132,226 L${124+run2},340`);$('leg2').setAttribute('d',`M168,226 L${176-run2},340`);
+ $('mercury').setAttribute('y',tY(S.T));$('mercury').setAttribute('height',300-tY(S.T));$('sollMark').setAttribute('transform',`translate(0,${tY(p.soll)})`);
+ $('envT').textContent=`Außentemperatur ${e} °C`+(p.sport?' · Sport':'')+(p.fever?'':'');
+ $('state').textContent=S.T<35?'Unterkühlung!':S.T>40?'Überhitzung!':(p.soll===39&&S.T<38.5&&S.c.shiv>.3)?'Fieberanstieg: Schüttelfrost':'';
+}
+function vals(p){const v=S.c.vaso;const n=document.body.dataset.niveau;
+ const gef=v<.8?'verengt':v>1.25?'erweitert':'normal';
+ let h=`<span>Kerntemperatur: <b>${f1(S.T)} °C</b></span><span>Sollwert: <b>${p.soll} °C</b></span><span>Hautgefäße: <b>${gef}</b></span><span>Schwitzen: <b>${S.c.sweat>.2?'ja':'nein'}</b></span><span>Muskelzittern: <b>${S.c.shiv>.2?'ja':'nein'}</b></span>`;
+ if(n!=='H'){const prod=1+(p.sport?3:0)+S.c.shiv,loss=(S.T-p.env)*0.0667*S.c.vaso+S.c.sweat;h+=`<span>Wärmebildung: <b>${f1(prod)}</b></span><span>Wärmeabgabe: <b>${f1(loss)}</b></span>`}
+ if(n==='O')h+=`<span>Regelabweichung (Soll − Ist): <b>${(p.soll-S.T>=0?'+':'')+f1(p.soll-S.T).replace('-','−')} K</b></span>`;
+ if(!p.reg)h+=`<span><b>Regelung ausgeschaltet</b></span>`;$('valsB').innerHTML=h}
+let last=performance.now(),acc=0,hacc=0;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;const p=P();p.fever=$('fever').checked;
+ if(run){let sim=dt*p.spd;while(sim>0){const h=Math.min(.1,sim);stepM(h,p);sim-=h;hacc+=h;if(hacc>=.25){hacc=0;S.hist.push({time:S.time,T:S.T,soll:p.soll,Tm:S.Tm});if(S.hist.length>1200)S.hist.shift()}}}
+ render(p);acc+=dt;if(acc>.25){acc=0;draw();vals(p)}requestAnimationFrame(loop)}
+upd();requestAnimationFrame(loop);
+}
+</script>
 <!-- KI-HINWEIS:START -->
-<details id="ki-hinweis" data-pos="bl" style="position:fixed;left:8px;bottom:8px;z-index:2147483000;max-width:min(320px,calc(100vw - 16px));margin:0;padding:0;font:12px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:#333;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.18);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)">
-<summary style="list-style:none;cursor:pointer;padding:4px 9px;display:block;user-select:none;-webkit-user-select:none;color:#333;font:inherit;text-transform:none;letter-spacing:0">Mit Hilfe von KI erstellt</summary>
-<div style="padding:2px 9px 8px;color:#333">Diese Seite wurde mit Hilfe von KI erstellt und anschließend fachlich geprüft und überarbeitet. Trotz Prüfung können Ungenauigkeiten enthalten sein.</div>
-</details>
-<style>#ki-hinweis summary::-webkit-details-marker{display:none}#ki-hinweis summary::marker{content:""}</style>
+<footer id="ki-hinweis" data-pos="static" style="display:block;clear:both;box-sizing:border-box;width:100%;max-width:100%;flex:0 0 100%;grid-column:1/-1;margin:28px 0 12px;padding:10px 16px;text-align:center;font:12.5px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:inherit;opacity:.72;border-top:1px solid rgba(127,127,127,.35)"><strong>Hinweis:</strong> Diese Seite wurde mit Hilfe von KI erstellt und anschließend fachlich geprüft und überarbeitet. Trotz Prüfung können Ungenauigkeiten enthalten sein.</footer>
 <!-- KI-HINWEIS:ENDE -->
 </body>
 </html>
