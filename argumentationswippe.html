@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="de">
+<!-- Hinweis: Diese Datei wurde mit Hilfe von KI erstellt und ist zur fachlichen Prüfung und Überarbeitung vorgesehen. -->
+<!-- Enthält qrcode-generator 1.4.4 (c) Kazuhiko Arase, MIT-Lizenz, eingebettet für die QR-Code-Anzeige. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Argumentationswippe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+@property --winkel { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+
+:root {
+  --pro: #1d7f8c;      --pro-soft: #e3f2f3;   --pro-line: #9fcfd4;
+  --con: #c2532f;      --con-soft: #fbebe5;   --con-line: #ecb5a2;
+  --neutral: #5d6277;  --neutral-soft: #f1f1f5;
+  --ink: #1d2030;      --muted: #5d6277;      --line: #dcdce6;
+  --bg: #fbfaf7;       --ui: #ffffff;         --ui-2: #f3f3f7;
+  --accent: #2d4bb3;   --warn: #c43c3c;       --ok: #2f8a55;
+  --font: "Lexend", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --radius: 12px;
+  --shadow: 0 4px 18px rgba(20, 22, 40, .14);
+  --skala: 1;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg);
+  -webkit-tap-highlight-color: transparent; overflow: hidden;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Kopfzeile ---------- */
+.kopf { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--ui); flex-wrap: wrap; }
+.kopf .titel { flex: 1 1 320px; min-width: 0; }
+.kopf .titel small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.kopf h1 { margin: 2px 0 0; font-family: var(--serif); font-weight: 600; font-size: calc(clamp(17px, 2.1vw, 26px) * var(--skala)); line-height: 1.2; }
+.werkzeuge { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.knopf { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--ui); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.knopf:hover { background: var(--ui-2); }
+.knopf svg { width: 18px; height: 18px; flex: none; }
+.knopf.primär { background: var(--accent); border-color: var(--accent); color: #fff; }
+.knopf.primär:hover { background: #233d95; }
+.knopf.gefahr { color: var(--warn); }
+.knopf:disabled { opacity: .45; cursor: default; }
+@media (max-width: 1100px) { .werkzeuge .knopf .lbl { display: none; } .werkzeuge .knopf { padding: 0 10px; } }
+@media (max-width: 1100px) { .werkzeuge .knopf.primär .lbl { display: inline; } }
+
+.bilanz { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; background: var(--neutral-soft); color: var(--neutral); white-space: nowrap; transition: background .4s, color .4s; }
+.bilanz.pro { background: var(--pro); color: #fff; }
+.bilanz.con { background: var(--con); color: #fff; }
+
+/* ---------- Szene mit Wippe ---------- */
+.szene {
+  position: relative; overflow: hidden; container-type: size;
+  --by: 62%; --n: 3; --winkel: 0deg;
+  transition: --winkel 1.2s cubic-bezier(.28, 1.45, .5, 1);
+  background-image: radial-gradient(circle, #d9d9e2 1px, transparent 1.2px); background-size: 22px 22px;
+}
+.balken {
+  position: absolute; left: 50%; top: var(--by); width: 94cqw; height: 12px; border-radius: 6px;
+  transform: translate(-50%, -50%) rotate(var(--winkel));
+  background: linear-gradient(90deg, var(--pro-line) 0 50%, var(--con-line) 50% 100%);
+  box-shadow: inset 0 0 0 2px var(--ink); z-index: 3;
+}
+.balken::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); transform: translate(-50%, -50%); }
+.slot { position: absolute; top: 50%; height: 0; width: calc(94cqw * .46 / var(--n) * .9); transform: translateX(-50%) rotate(calc(var(--winkel) * -1)); transform-origin: 50% 0; }
+.stapel { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; flex-direction: column-reverse; gap: 6px; border-radius: 10px; padding: 3px; transition: background .15s, box-shadow .15s; }
+.stapel.ziel { background: rgba(45, 75, 179, .10); box-shadow: 0 0 0 2px var(--accent); }
+.platzhalter { min-height: calc(46px * var(--skala)); border: 2px dashed; border-radius: 9px; display: grid; place-items: center; font-size: 20px; opacity: .65; }
+.stapel[data-seite="pro"] .platzhalter { border-color: var(--pro-line); color: var(--pro-line); background: rgba(227, 242, 243, .55); }
+.stapel[data-seite="contra"] .platzhalter { border-color: var(--con-line); color: var(--con-line); background: rgba(251, 235, 229, .55); }
+.gewicht { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 32px; height: 34px; opacity: .35; transition: opacity .3s; }
+.gewicht.voll { opacity: 1; }
+.gewicht svg { width: 100%; height: 100%; display: block; }
+.drehpunkt { position: absolute; left: 50%; top: var(--by); transform: translateX(-50%); width: 84px; height: min(90px, 22cqh); z-index: 2; }
+.drehpunkt svg { width: 100%; height: 100%; display: block; }
+.boden { position: absolute; left: 3cqw; right: 3cqw; top: calc(var(--by) + min(90px, 22cqh)); height: 2px; background: var(--ink); opacity: .7; }
+.seitenlabel { position: absolute; top: calc(var(--by) + min(90px, 22cqh) + 8px); font-weight: 700; letter-spacing: .14em; font-size: 13px; }
+.seitenlabel.pro { left: 25%; transform: translateX(-50%); color: var(--pro); }
+.seitenlabel.con { left: 75%; transform: translateX(-50%); color: var(--con); }
+.leer-hinweis { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); z-index: 5; pointer-events: none; }
+.leer-hinweis > div { max-width: 460px; background: rgba(255,255,255,.92); padding: 20px 24px; border-radius: var(--radius); box-shadow: var(--shadow); pointer-events: auto; }
+
+/* ---------- Karten ---------- */
+.karte {
+  position: relative; background: var(--ui); border: 1.5px solid var(--line); border-left: 6px solid var(--neutral);
+  border-radius: 9px; padding: 6px 8px 7px; box-shadow: 0 2px 6px rgba(20, 22, 40, .10);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab;
+  font-size: calc(clamp(11px, 1.05cqw + 2px, 16px) * var(--skala)); line-height: 1.28;
+}
+.ablage .karte { font-size: calc(14px * var(--skala)); width: calc(210px * var(--skala)); padding: 8px 10px 9px; }
+.karte p { margin: 0; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+.karte .persp { display: block; font-size: .72em; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; font-weight: 500; }
+.karte.pro { border-left-color: var(--pro); background: var(--pro-soft); }
+.karte.contra { border-left-color: var(--con); background: var(--con-soft); }
+.karte.eigen::after { content: "eigenes"; position: absolute; top: -8px; right: 8px; background: var(--ink); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 6px; }
+.karte.falsch { outline: 3px solid var(--warn); outline-offset: 1px; animation: wackeln .5s; }
+.karte .fehlt { position: absolute; bottom: -6px; right: -6px; width: 16px; height: 16px; border-radius: 50%; background: #f2b632; border: 2px solid #fff; }
+.karte .hat-begr { position: absolute; bottom: -6px; right: -6px; width: 16px; height: 16px; border-radius: 50%; background: var(--ok); border: 2px solid #fff; }
+.karte.gezogen { opacity: .25; }
+.geist { position: fixed; z-index: 9999; pointer-events: none; transform: rotate(-2deg) scale(1.04); box-shadow: 0 14px 34px rgba(20, 22, 40, .28); cursor: grabbing; }
+@keyframes wackeln { 0%,100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.stapel .karte.neu { animation: landen .45s ease-out; }
+@keyframes landen { from { transform: translateY(-14px) scale(1.05); } to { transform: none; } }
+
+/* ---------- Ablage ---------- */
+.ablage { border-top: 1px solid var(--line); background: var(--ui); padding: 10px 16px 14px; max-height: 36vh; overflow-y: auto; transition: background .15s; }
+.ablage.ziel { background: #eef1fb; }
+.ablage-kopf { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.ablage-kopf strong { font-size: 15px; }
+.ablage-kopf span { color: var(--muted); font-size: 13px; }
+.ablage-karten { display: flex; flex-wrap: wrap; gap: 10px; min-height: 52px; }
+.ablage-leer { color: var(--muted); font-size: 14px; padding: 12px 0; }
+@media (orientation: portrait) { .ablage { max-height: 40vh; } .szene { --by: 66%; } }
+
+/* ---------- Dialoge ---------- */
+dialog { border: 0; padding: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(10, 12, 30, .35); max-width: min(720px, calc(100vw - 24px)); width: 100%; max-height: calc(100dvh - 24px); color: var(--ink); }
+dialog::backdrop { background: rgba(20, 22, 40, .45); }
+.dlg { padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+.dlg h2 { margin: 0; font-family: var(--serif); font-size: 22px; }
+.dlg h3 { margin: 8px 0 0; font-size: 15px; }
+.dlg p { margin: 0; line-height: 1.45; }
+.dlg .fuss { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: -18px; background: #fff; padding: 10px 0 0; }
+.dlg textarea, .dlg input[type=text], .dlg select { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #fff; font-size: 15px; }
+.dlg textarea { min-height: 96px; resize: vertical; line-height: 1.4; }
+.dlg label.feld { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.kartentext { font-size: 18px; line-height: 1.45; padding: 12px 14px; border-radius: 10px; background: var(--neutral-soft); border-left: 6px solid var(--neutral); }
+.kartentext.pro { background: var(--pro-soft); border-left-color: var(--pro); }
+.kartentext.contra { background: var(--con-soft); border-left-color: var(--con); }
+.erl { font-size: 14px; color: var(--muted); }
+.bausteine { display: flex; flex-wrap: wrap; gap: 6px; }
+.bausteine button { border: 1px solid var(--line); background: var(--ui-2); border-radius: 999px; padding: 5px 11px; font-size: 13px; }
+.bausteine button:hover { background: #e7e9f6; }
+.pruefragen { font-size: 13px; color: var(--muted); margin: 0; padding-left: 18px; line-height: 1.5; }
+.posgitter { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.posgitter .seite { border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.posgitter .seite.pro { background: var(--pro-soft); }
+.posgitter .seite.contra { background: var(--con-soft); }
+.posgitter .seite b { font-size: 12px; letter-spacing: .1em; }
+.posgitter .reihe { display: flex; gap: 6px; flex-wrap: wrap; }
+.posgitter .reihe button { min-width: 44px; min-height: 40px; border-radius: 9px; border: 1px solid var(--line); background: #fff; font-weight: 600; }
+.posgitter .reihe button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.posgitter .reihe button:disabled { opacity: .35; }
+.skala { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.skala button { min-height: 48px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; font-size: 15px; }
+.skala button[data-w="2"], .skala button[data-w="1"] { color: var(--pro); }
+.skala button[data-w="-1"], .skala button[data-w="-2"] { color: var(--con); }
+.skala button[aria-pressed=true][data-w="2"], .skala button[aria-pressed=true][data-w="1"] { background: var(--pro); border-color: var(--pro); color: #fff; }
+.skala button[aria-pressed=true][data-w="-1"], .skala button[aria-pressed=true][data-w="-2"] { background: var(--con); border-color: var(--con); color: #fff; }
+.hinweis { padding: 10px 12px; border-radius: 10px; background: #fff6dd; border: 1px solid #f1d98c; font-size: 14px; line-height: 1.45; }
+.hinweis.info { background: #eef1fb; border-color: #cdd5f3; }
+.zeile { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Editor (Lehrkraftbereich) */
+#dlgEditor { max-width: min(1060px, calc(100vw - 16px)); }
+.ed-abschnitt { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ed-abschnitt > h3 { margin: 0; }
+.ed-liste { display: flex; flex-direction: column; gap: 8px; }
+.ed-arg { display: grid; grid-template-columns: 118px 1fr auto; gap: 8px; align-items: start; padding: 8px; border-radius: 10px; background: var(--ui-2); border-left: 5px solid var(--neutral); }
+.ed-arg.pro { border-left-color: var(--pro); }
+.ed-arg.contra { border-left-color: var(--con); }
+.ed-arg textarea { min-height: 44px; }
+.ed-arg .unter { grid-column: 2 / 3; display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.ed-arg .unter input { font-size: 13px; padding: 6px 9px; }
+.ed-arg .aktionen { display: flex; flex-direction: column; gap: 4px; }
+.ed-arg .aktionen button { width: 36px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; }
+.ed-arg .aktionen svg { width: 16px; height: 16px; }
+@media (max-width: 640px) { .ed-arg { grid-template-columns: 1fr auto; } .ed-arg .unter { grid-column: 1 / 2; grid-template-columns: 1fr; } }
+.einst { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px 18px; }
+.einst label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.35; }
+.einst input[type=checkbox] { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--accent); }
+.einst select { width: auto; padding: 5px 8px; }
+.qr { display: grid; place-items: center; padding: 8px; background: #fff; }
+.qr svg { width: min(68vh, 78vw, 520px); height: auto; }
+.linkfeld { font-family: ui-monospace, Menlo, monospace; font-size: 12px !important; }
+
+/* Auswertung */
+.tab { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tab th, .tab td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.tab th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.tab td.zahl { text-align: center; white-space: nowrap; }
+.divbar { position: relative; width: 160px; height: 14px; background: var(--ui-2); border-radius: 7px; }
+.divbar::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.divbar i { position: absolute; top: 0; bottom: 0; border-radius: 7px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 10000; max-width: calc(100vw - 32px); text-align: center; }
+.toast.an { opacity: 1; transform: translateX(-50%); }
+
+/* Druck */
+#druck { display: none; }
+@media print {
+  body { display: block; overflow: visible; background: #fff; }
+  body > *:not(#druck) { display: none !important; }
+  #druck { display: block; font-family: var(--font); color: #000; font-size: 11pt; }
+  #druck h1 { font-family: var(--serif); font-size: 18pt; margin: 0 0 4pt; }
+  #druck table { width: 100%; border-collapse: collapse; margin: 8pt 0; }
+  #druck th, #druck td { border: 1px solid #999; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  #druck .meta { color: #444; margin-bottom: 8pt; }
+}
+</style>
+</head>
+<body>
+
+<header class="kopf">
+  <div class="titel">
+    <small>Argumentationswippe · Leitfrage</small>
+    <h1 id="frage">–</h1>
+  </div>
+  <span class="bilanz" id="bilanz" aria-live="polite">Pro 0 : 0 Contra</span>
+  <nav class="werkzeuge" aria-label="Werkzeuge">
+    <button class="knopf primär" id="bUrteil" title="Abschließendes Urteil formulieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M4 8h16M7 8l-3 7a3 3 0 0 0 6 0zM17 8l-3 7a3 3 0 0 0 6 0z"/></svg><span class="lbl">Mein Urteil</span></button>
+    <button class="knopf" id="bEigenes" title="Eigenes Argument hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Eigenes Argument</span></button>
+    <button class="knopf" id="bPruefen" title="Pro/Contra-Zuordnung mit der Vorgabe vergleichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span class="lbl">Zuordnung prüfen</span></button>
+    <button class="knopf" id="bUndo" title="Letzten Schritt rückgängig machen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="lbl">Rückgängig</span></button>
+    <button class="knopf" id="bZurueck" title="Alle Karten zurück in den Stapel legen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Zurücklegen</span></button>
+    <button class="knopf" id="bErgebnis" title="Ergebnis drucken, kopieren oder speichern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">Ergebnis</span></button>
+    <button class="knopf" id="bGroesse" title="Schrift größer/kleiner (Präsentation)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-14 5 14M6 14h6M16 9h6M19 6v6"/></svg><span class="lbl">Größe</span></button>
+    <button class="knopf" id="bVoll" title="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Vollbild</span></button>
+    <button class="knopf" id="bLehrkraft" title="Lehrkraftbereich: Argumente vorbereiten, teilen, auswerten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span class="lbl">Vorbereiten</span></button>
+    <button class="knopf" id="bInfo" title="Methode und Bedienung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+  </nav>
+</header>
+
+<main class="szene" id="szene" aria-label="Wippe">
+  <div class="drehpunkt" aria-hidden="true"><svg viewBox="0 0 84 90" preserveAspectRatio="none"><path d="M42 4 L70 82 L14 82 Z" fill="#2a3244" stroke="#1d2030" stroke-width="3" stroke-linejoin="round"/><path d="M42 4 L56 82 L42 82 Z" fill="#3d475d"/><rect x="2" y="80" width="80" height="9" rx="4.5" fill="#1d2030"/></svg></div>
+  <div class="boden" aria-hidden="true"></div>
+  <span class="seitenlabel pro">PRO</span>
+  <span class="seitenlabel con">CONTRA</span>
+  <div class="balken" id="balken"></div>
+  <div class="leer-hinweis" id="leer" hidden><div>
+    <p><strong>Noch keine Argumente vorhanden.</strong></p>
+    <p style="margin:8px 0 14px">Im Lehrkraftbereich lassen sich Leitfrage und Argumente vorbereiten oder eine Vorlage laden.</p>
+    <button class="knopf primär" id="bLeerEditor"><span class="lbl">Argumente vorbereiten</span></button>
+  </div></div>
+</main>
+
+<section class="ablage" id="ablage" aria-label="Stapel mit Argumenten">
+  <div class="ablage-kopf">
+    <strong>Argumentstapel <span id="ablageZahl"></span></strong>
+    <span>Ziehe die Karten auf die Wippe. Je weiter außen ein Argument liegt, desto stärker wirkt es. Antippen öffnet Details und Begründung.</span>
+  </div>
+  <div class="ablage-karten" id="ablageKarten"></div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="druck"></div>
+<input type="file" id="dateiSetup" accept=".json,application/json" hidden>
+<input type="file" id="dateiErgebnisse" accept=".json,application/json" multiple hidden>
+
+<!-- Kartendialog -->
+<dialog id="dlgKarte"><div class="dlg">
+  <h2>Argument</h2>
+  <div class="kartentext" id="kText"></div>
+  <p class="erl" id="kErl"></p>
+  <div>
+    <h3>Wohin gehört das Argument – und wie schwer wiegt es?</h3>
+    <p class="erl" style="margin-top:4px">Position 1 liegt nah am Drehpunkt (wenig Gewicht), die äußerste Position wiegt am meisten.</p>
+  </div>
+  <div class="posgitter" id="kPos"></div>
+  <div id="kBegrBox">
+    <label class="feld" for="kBegr">Begründung der Gewichtung</label>
+    <ul class="pruefragen" style="margin:6px 0 8px">
+      <li>Wie viele Menschen (oder Lebewesen) betrifft das Argument?</li>
+      <li>Wie stark und wie lange wirkt es sich aus? Lässt sich die Folge rückgängig machen?</li>
+      <li>Ist das Argument durch Fakten belegt oder eher eine Vermutung?</li>
+    </ul>
+    <textarea id="kBegr" placeholder="Ich gewichte dieses Argument so, weil …"></textarea>
+    <div class="bausteine" id="kBausteine" style="margin-top:8px"></div>
+  </div>
+  <div class="fuss">
+    <button class="knopf gefahr" id="kLoeschen" hidden>Eigenes Argument löschen</button>
+    <button class="knopf primär" data-schliessen>Fertig</button>
+  </div>
+</div></dialog>
+
+<!-- Eigenes Argument -->
+<dialog id="dlgEigenes"><div class="dlg">
+  <h2>Eigenes Argument</h2>
+  <label class="feld">Argument<textarea id="eText" placeholder="Formuliere dein Argument als vollständigen Satz."></textarea></label>
+  <label class="feld">Perspektive oder Kriterium (optional)<input type="text" id="ePersp" list="perspListe" placeholder="z. B. ökologisch, gesundheitlich, sozial"></label>
+  <div class="bausteine" id="eBausteine"></div>
+  <div class="fuss">
+    <button class="knopf" data-schliessen>Abbrechen</button>
+    <button class="knopf primär" id="eOk">In den Stapel legen</button>
+  </div>
+</div></dialog>
+
+<!-- Spontanurteil -->
+<dialog id="dlgSpontan"><div class="dlg">
+  <h2>Deine erste Einschätzung</h2>
+  <p>Bevor du die Argumente gewichtest: Wie würdest du die Leitfrage spontan beantworten?</p>
+  <p class="kartentext" id="sFrage"></p>
+  <div class="skala" id="sSkala"></div>
+  <p class="erl">Am Ende vergleichst du deine erste Einschätzung mit deinem begründeten Urteil.</p>
+  <div class="fuss"><button class="knopf" data-schliessen>Überspringen</button></div>
+</div></dialog>
+
+<!-- Urteil -->
+<dialog id="dlgUrteil"><div class="dlg">
+  <h2>Mein Urteil</h2>
+  <p class="kartentext" id="uFrage"></p>
+  <div class="hinweis info" id="uBilanz"></div>
+  <div id="uFehlend" class="hinweis" hidden></div>
+  <div>
+    <h3>Meine Antwort auf die Leitfrage</h3>
+    <div class="skala" id="uSkala" style="margin-top:8px"></div>
+  </div>
+  <div class="hinweis" id="uAbweichung" hidden></div>
+  <label class="feld" for="uText">Begründetes Urteil</label>
+  <textarea id="uText" style="min-height:140px" placeholder="Nach Abwägung der Argumente komme ich zu dem Ergebnis, dass …"></textarea>
+  <div class="bausteine" id="uBausteine"></div>
+  <div class="fuss"><button class="knopf primär" data-schliessen>Speichern</button></div>
+</div></dialog>
+
+<!-- Ergebnis -->
+<dialog id="dlgErgebnis"><div class="dlg">
+  <h2>Ergebnis sichern</h2>
+  <label class="feld">Name (erscheint auf Ausdruck und Datei)<input type="text" id="rName" placeholder="Vorname N."></label>
+  <div class="zeile">
+    <button class="knopf" id="rDruck">Drucken / als PDF sichern</button>
+    <button class="knopf" id="rKopie">Als Text kopieren</button>
+    <button class="knopf primär" id="rDatei">Ergebnisdatei speichern</button>
+  </div>
+  <p class="erl">Die Ergebnisdatei (.json) kann die Lehrkraft im Lehrkraftbereich unter „Klassenauswertung“ einlesen. Der Arbeitsstand wird außerdem automatisch in diesem Browser gespeichert.</p>
+  <div class="fuss"><button class="knopf" data-schliessen>Schließen</button></div>
+</div></dialog>
+
+<!-- Info -->
+<dialog id="dlgInfo"><div class="dlg">
+  <h2>Die Argumentationswippe</h2>
+  <p>Pro- und Contra-Argumente werden nicht nur gesammelt, sondern <strong>gewichtet</strong>: Je weiter außen ein Argument auf der Wippe liegt, desto größer ist sein Einfluss. So wird sichtbar, dass es bei einer Entscheidung weniger auf die <em>Anzahl</em> der Argumente ankommt als auf ihre <em>Relevanz</em>. Die Methode ist in der Fachdidaktik u.&nbsp;a. bei Tumbrink (2018) beschrieben und wird in Politik, Geschichte, Geographie und den Naturwissenschaften zur Urteilsbildung eingesetzt.</p>
+  <p><strong>Modell hinter der Neigung:</strong> Wie beim Hebelgesetz zählt der Abstand zum Drehpunkt. Jedes Argument wirkt mit dem Wert seiner Position (1, 2, 3 …); die Wippe neigt sich zur Seite mit der größeren Summe. Die Neigung ist eine Veranschaulichung, kein Rechenergebnis – ein Urteil entsteht erst durch die begründete Abwägung.</p>
+  <h3>Ablauf</h3>
+  <ol class="pruefragen" style="color:var(--ink);font-size:14px">
+    <li>Leitfrage lesen und spontan einschätzen.</li>
+    <li>Argumente lesen, der Pro- oder Contra-Seite zuordnen und gewichten (ziehen oder antippen).</li>
+    <li>Gewichtung begründen (Karte antippen).</li>
+    <li>Wippe in der Gruppe oder im Plenum vergleichen und diskutieren.</li>
+    <li>Begründetes Urteil formulieren und mit der ersten Einschätzung vergleichen.</li>
+  </ol>
+  <p class="erl">Pro bedeutet Zustimmung zur Leitfrage, Contra bedeutet Ablehnung. Der Arbeitsstand wird nur lokal in diesem Browser gespeichert; es werden keine Daten übertragen.</p>
+  <div class="fuss">
+    <button class="knopf" id="iLehrkraft">Lehrkraftbereich öffnen</button>
+    <button class="knopf primär" data-schliessen>Schließen</button>
+  </div>
+</div></dialog>
+
+<!-- Teilen / QR -->
+<dialog id="dlgQR"><div class="dlg">
+  <h2>Wippe an die Klasse geben</h2>
+  <p class="erl">Die Schülerinnen und Schüler scannen den Code mit der Kamera ihres iPads. Die Argumente stecken im Link selbst; es wird nichts hochgeladen.</p>
+  <div class="qr" id="qrBox"></div>
+  <input type="text" class="linkfeld" id="qrLink" readonly>
+  <div class="fuss">
+    <button class="knopf" id="qrKopie">Link kopieren</button>
+    <button class="knopf primär" data-schliessen>Schließen</button>
+  </div>
+</div></dialog>
+
+<!-- Klassenauswertung -->
+<dialog id="dlgAuswertung" style="max-width:min(1000px, calc(100vw - 16px))"><div class="dlg">
+  <h2>Klassenauswertung</h2>
+  <p class="erl" id="awInfo"></p>
+  <div id="awInhalt"></div>
+  <div class="fuss">
+    <button class="knopf" id="awMehr">Weitere Dateien laden</button>
+    <button class="knopf primär" data-schliessen>Schließen</button>
+  </div>
+</div></dialog>
+
+<!-- Lehrkraftbereich -->
+<dialog id="dlgEditor"><div class="dlg">
+  <div class="zeile" style="justify-content:space-between">
+    <h2>Lehrkraftbereich</h2>
+    <button class="knopf primär" data-schliessen>Fertig – zur Wippe</button>
+  </div>
+
+  <section class="ed-abschnitt">
+    <h3>Leitfrage</h3>
+    <input type="text" id="edFrage" placeholder="z. B. Sollten Hausaufgaben abgeschafft werden?">
+    <p class="erl">Pro-Argumente stützen die Zustimmung zur Leitfrage, Contra-Argumente die Ablehnung. Die Frage daher als Entscheidungsfrage formulieren.</p>
+  </section>
+
+  <section class="ed-abschnitt">
+    <div class="zeile" style="justify-content:space-between">
+      <h3>Argumente (<span id="edAnzahl">0</span>)</h3>
+      <div class="zeile">
+        <button class="knopf" id="edNeu">+ Argument</button>
+        <button class="knopf" id="edMehrereAuf">Mehrere einfügen</button>
+      </div>
+    </div>
+    <div id="edMehrere" hidden class="ed-abschnitt" style="background:var(--ui-2)">
+      <p class="erl">Ein Argument pro Zeile. Zeilen mit <b>+</b> werden Pro, mit <b>-</b> Contra, alle anderen „offen“ (Seite bestimmen die Schülerinnen und Schüler). Optional nach einem senkrechten Strich die Perspektive: <code>+ Mehr Zeit für Hobbys | sozial</code></p>
+      <textarea id="edMehrereText" placeholder="+ Pro-Argument | Perspektive&#10;- Contra-Argument&#10;Argument mit offener Seite"></textarea>
+      <div class="zeile"><button class="knopf primär" id="edMehrereOk">Übernehmen</button><button class="knopf" id="edMehrereZu">Abbrechen</button></div>
+    </div>
+    <div class="ed-liste" id="edListe"></div>
+  </section>
+
+  <section class="ed-abschnitt">
+    <h3>Einstellungen</h3>
+    <div class="einst">
+      <label>Positionen je Seite <select id="esPositionen"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label>Karten je Position <select id="esJe"><option>1</option><option>2</option><option>3</option></select></label>
+      <label><input type="checkbox" id="esSeiten"> Seiten vorgeben: Pro- und Contra-Karten sind farbig markiert und nur auf ihrer Seite ablegbar (Fokus auf das Gewichten).</label>
+      <label><input type="checkbox" id="esPruefen"> Bei offenen Seiten: Schaltfläche „Zuordnung prüfen“ anzeigen (vergleicht mit der hinterlegten Seite).</label>
+      <label><input type="checkbox" id="esEigene"> Schülerinnen und Schüler dürfen eigene Argumente ergänzen.</label>
+      <label><input type="checkbox" id="esBegr"> Begründung für jedes gelegte Argument verlangen (Hinweis beim Urteil, Markierung an der Karte).</label>
+      <label><input type="checkbox" id="esHilfen"> Satzbausteine und Prüffragen anzeigen (Sprachförderung, DaF/DaZ).</label>
+      <label><input type="checkbox" id="esSpontan"> Zu Beginn eine Spontaneinschätzung abfragen (Vorher-Nachher-Vergleich).</label>
+      <label><input type="checkbox" id="esMischen"> Kartenstapel mischen.</label>
+    </div>
+  </section>
+
+  <section class="ed-abschnitt">
+    <h3>Teilen und Sichern</h3>
+    <div class="zeile">
+      <button class="knopf primär" id="edQR">QR-Code für die Klasse</button>
+      <button class="knopf" id="edLink">Schülerlink kopieren</button>
+      <button class="knopf" id="edSpeichern">Als Datei speichern</button>
+      <button class="knopf" id="edLaden">Datei laden</button>
+    </div>
+    <p class="erl">Über den Schülerlink wird der Lehrkraftbereich ausgeblendet (über „?“ weiterhin erreichbar – kein Zugriffsschutz). Jedes Gerät speichert seinen Arbeitsstand lokal.</p>
+  </section>
+
+  <section class="ed-abschnitt">
+    <h3>Klassenauswertung</h3>
+    <div class="zeile"><button class="knopf" id="edAuswertung">Ergebnisdateien einlesen</button></div>
+    <p class="erl">Liest mehrere Ergebnisdateien der Schülerinnen und Schüler ein und zeigt, wie die Klasse die einzelnen Argumente gewichtet hat und wie sich die Urteile verteilen.</p>
+  </section>
+
+  <section class="ed-abschnitt">
+    <h3>Vorlagen und Neubeginn</h3>
+    <div class="zeile">
+      <select id="edVorlage" style="width:auto"></select>
+      <button class="knopf" id="edVorlageLaden">Vorlage laden</button>
+      <button class="knopf gefahr" id="edLeeren">Neue leere Wippe</button>
+    </div>
+    <p class="erl">Die Vorlagen sind Beispiele und vor dem Einsatz fachlich zu prüfen bzw. an die Lerngruppe anzupassen.</p>
+  </section>
+</div></dialog>
+
+<datalist id="perspListe">
+  <option value="ökologisch"><option value="ökonomisch"><option value="sozial"><option value="gesundheitlich"><option value="ethisch"><option value="rechtlich"><option value="politisch"><option value="pädagogisch"><option value="wissenschaftlich"><option value="individuell"><option value="gesellschaftlich">
+</datalist>
+
+<script>
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+'use strict';
+/* ================= Hilfsfunktionen ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const SPEICHER = 'argwippe.v1';
+let toastTimer;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('an'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('an'), 2600); }
+function mischen(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function herunterladen(name, text, typ = 'application/json') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: typ })); a.download = name;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function dateiname(s) { return String(s || '').normalize('NFC').replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'ohne_Name'; }
+async function kopieren(text) {
+  try { await navigator.clipboard.writeText(text); toast('In die Zwischenablage kopiert.'); }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); try { document.execCommand('copy'); toast('In die Zwischenablage kopiert.'); } catch { toast('Kopieren nicht möglich.'); } t.remove(); }
+}
+
+/* ================= Vorlagen ================= */
+const VORLAGEN = {
+  hausaufgaben: {
+    name: 'Hausaufgaben abschaffen? (allgemein, ab Kl. 5)',
+    frage: 'Sollten Hausaufgaben abgeschafft werden?',
+    argumente: [
+      ['pro', 'Ohne Hausaufgaben bleibt mehr Zeit für Erholung, Sport, Hobbys und Familie.', 'individuell'],
+      ['pro', 'Nicht alle Kinder bekommen zu Hause Hilfe. Hausaufgaben können Ungleichheit verstärken.', 'sozial'],
+      ['pro', 'In der Schule kann unter Anleitung geübt werden; Fehler fallen dort sofort auf.', 'pädagogisch'],
+      ['pro', 'Streit über Hausaufgaben belastet viele Familien.', 'sozial'],
+      ['contra', 'Regelmäßiges Üben festigt das Gelernte.', 'pädagogisch'],
+      ['contra', 'Bei Hausaufgaben lernt man, selbstständig und eigenverantwortlich zu arbeiten.', 'individuell'],
+      ['contra', 'Hausaufgaben zeigen Lehrkräften, was noch nicht verstanden wurde.', 'pädagogisch'],
+      ['contra', 'Hausaufgaben bereiten auf Klassenarbeiten und Tests vor.', 'pädagogisch'],
+      ['offen', 'Viele Hausaufgaben werden morgens im Bus abgeschrieben.', 'pädagogisch'],
+    ],
+  },
+  plastik: {
+    name: 'Einweg-Plastikverpackungen verbieten? (Chemie/Biologie, Kl. 7–10)',
+    frage: 'Sollten Einweg-Plastikverpackungen für Lebensmittel verboten werden?',
+    argumente: [
+      ['pro', 'Kunststoffe werden in der Umwelt kaum abgebaut und zerfallen zu Mikroplastik, das sich in Gewässern und Organismen anreichert.', 'ökologisch'],
+      ['pro', 'Die meisten Kunststoffe werden aus Erdöl hergestellt, einem begrenzten fossilen Rohstoff.', 'ökologisch'],
+      ['pro', 'Mehrwegsysteme für viele Lebensmittel gibt es bereits.', 'ökonomisch'],
+      ['pro', 'Bei der Verbrennung von Verpackungsabfall entsteht Kohlenstoffdioxid.', 'ökologisch'],
+      ['contra', 'Kunststoffverpackungen schützen Lebensmittel vor Keimen und Austrocknung und verlängern die Haltbarkeit; so wird weniger weggeworfen.', 'gesundheitlich'],
+      ['contra', 'Ersatzstoffe wie Glas sind deutlich schwerer; der Transport benötigt mehr Energie.', 'ökologisch'],
+      ['contra', 'Ein Verbot verteuert viele Produkte, was vor allem Menschen mit wenig Geld trifft.', 'sozial'],
+      ['contra', 'Statt eines Verbots ließe sich das Recycling verbessern.', 'ökonomisch'],
+      ['offen', 'Papierverpackungen sind oft mit Kunststoff beschichtet.', 'wissenschaftlich'],
+    ],
+  },
+  tierversuche: {
+    name: 'Tierversuche in der Medizin? (Biologie, Kl. 9–12)',
+    frage: 'Sollten Tierversuche in der medizinischen Forschung weiterhin erlaubt sein?',
+    argumente: [
+      ['pro', 'Neue Wirkstoffe müssen vor der ersten Anwendung am Menschen auf Sicherheit geprüft werden.', 'gesundheitlich'],
+      ['pro', 'Wechselwirkungen im Gesamtorganismus (z. B. Stoffwechsel, Immunsystem) lassen sich in Zellkulturen bisher nur teilweise nachbilden.', 'wissenschaftlich'],
+      ['pro', 'Viele heutige Therapien und Impfstoffe wurden mithilfe von Tierversuchen entwickelt.', 'wissenschaftlich'],
+      ['contra', 'Versuchstiere können Schmerzen, Stress und Leid erfahren.', 'ethisch'],
+      ['contra', 'Ergebnisse aus Tierversuchen lassen sich nur eingeschränkt auf den Menschen übertragen.', 'wissenschaftlich'],
+      ['contra', 'Alternativmethoden wie Organoide, Organ-on-a-Chip-Systeme und Computermodelle werden ständig verbessert.', 'wissenschaftlich'],
+      ['offen', 'Nach dem 3R-Prinzip sollen Tierversuche ersetzt, reduziert und verfeinert werden (Replace, Reduce, Refine).', 'rechtlich'],
+    ],
+  },
+};
+
+const STANDARD = { positionen: 3, jePosition: 2, seitenVorgegeben: true, pruefen: true, eigene: true, begruendungPflicht: false, hilfen: true, spontan: true, mischen: true };
+const BAUSTEINE_BEGR = ['Dieses Argument wiegt schwer, weil …', 'Ich gewichte es weniger stark, da …', 'Es betrifft viele / nur wenige Menschen, deshalb …', 'Das Argument ist gut belegt, denn …', 'Das ist eher eine Vermutung, weil …', 'Langfristig führt das dazu, dass …'];
+const BAUSTEINE_URTEIL = ['Nach Abwägung der Argumente komme ich zu dem Ergebnis, dass …', 'Das wichtigste Argument ist für mich …, weil …', 'Zwar spricht …, aber …', 'Ausschlaggebend ist für mich das Kriterium …', 'Meine erste Einschätzung hat sich (nicht) geändert, weil …', 'Ein Kompromiss könnte sein, dass …'];
+const BAUSTEINE_EIGEN = ['Dafür spricht, dass …', 'Dagegen spricht, dass …', 'Wenn …, dann …', 'Ein Beispiel dafür ist …'];
+const URTEILE = [[2, 'Ja'], [1, 'Eher ja'], [-1, 'Eher nein'], [-2, 'Nein']];
+const urteilText = w => (URTEILE.find(u => u[0] === w) || [0, '–'])[1];
+
+/* ================= Zustand ================= */
+let setup, arbeit, schuelerModus = false, verlauf = [], falsche = new Set(), zuletzt = null;
+
+function setupAusVorlage(v) {
+  return { id: uid(), frage: v.frage || '', einst: { ...STANDARD, ...(v.einst || {}) },
+    argumente: (v.argumente || []).map(a => ({ id: uid(), seite: a[0], text: a[1], persp: a[2] || '', erl: a[3] || '' })) };
+}
+function leereArbeit() { return { setupId: setup.id, name: '', slots: { pro: [], contra: [] }, begr: {}, eigene: [], spontan: null, spontanGefragt: false, urteil: { wert: null, text: '' }, reihe: [] }; }
+function alleArgumente() { return [...setup.argumente, ...arbeit.eigene]; }
+function argument(id) { return alleArgumente().find(a => a.id === id); }
+function platz(id) {
+  for (const s of ['pro', 'contra']) for (let p = 0; p < arbeit.slots[s].length; p++) if (arbeit.slots[s][p].includes(id)) return { seite: s, pos: p };
+  return null;
+}
+function normalisieren() {
+  const n = setup.einst.positionen, je = setup.einst.jePosition, ids = new Set(alleArgumente().map(a => a.id));
+  for (const s of ['pro', 'contra']) {
+    const alt = arbeit.slots[s] || [];
+    arbeit.slots[s] = Array.from({ length: n }, (_, i) => (alt[i] || []).filter(id => ids.has(id)).slice(0, je));
+  }
+  // Seitenvorgabe durchsetzen
+  if (setup.einst.seitenVorgegeben) for (const s of ['pro', 'contra']) arbeit.slots[s] = arbeit.slots[s].map(st => st.filter(id => { const a = argument(id); return a.eigen || a.seite === 'offen' || a.seite === s; }));
+  // Reihenfolge des Stapels
+  arbeit.reihe = arbeit.reihe.filter(id => ids.has(id));
+  const fehlend = [...ids].filter(id => !arbeit.reihe.includes(id));
+  arbeit.reihe.push(...(setup.einst.mischen ? mischen(fehlend) : fehlend));
+  if (!setup.einst.mischen) { const ord = alleArgumente().map(a => a.id); arbeit.reihe.sort((a, b) => ord.indexOf(a) - ord.indexOf(b)); }
+}
+let speicherTimer;
+function speichern() {
+  clearTimeout(speicherTimer);
+  speicherTimer = setTimeout(() => { try { localStorage.setItem(SPEICHER, JSON.stringify({ setup, arbeit, schuelerModus })); } catch {} }, 150);
+}
+function laden() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
+    if (d && d.setup && d.arbeit) { setup = d.setup; setup.einst = { ...STANDARD, ...setup.einst }; arbeit = d.arbeit; schuelerModus = !!d.schuelerModus; return true; }
+  } catch {}
+  return false;
+}
+function neuesSetup(s, behalteModus = true) {
+  setup = s; arbeit = leereArbeit(); verlauf = []; falsche.clear();
+  if (!behalteModus) schuelerModus = false;
+  normalisieren(); speichern();
+}
+
+/* ================= Teilen (Link mit komprimierten Daten) ================= */
+function b64u(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function kompakt(s) {
+  const e = {}; for (const k in STANDARD) if (s.einst[k] !== STANDARD[k]) e[k] = s.einst[k];
+  return { i: s.id, f: s.frage, e, a: s.argumente.map(a => { const r = [a.seite[0], a.text]; if (a.persp || a.erl) r.push(a.persp || ''); if (a.erl) r.push(a.erl); return r; }) };
+}
+function auspacken(k) {
+  const seiten = { p: 'pro', c: 'contra', o: 'offen' };
+  return { id: k.i || uid(), frage: k.f || '', einst: { ...STANDARD, ...(k.e || {}) }, argumente: (k.a || []).map((r, i) => ({ id: 'a' + i, seite: seiten[r[0]] || 'offen', text: r[1] || '', persp: r[2] || '', erl: r[3] || '' })) };
+}
+async function packen(obj) {
+  const json = JSON.stringify(obj);
+  if ('CompressionStream' in window) {
+    try { const buf = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'z' + b64u(new Uint8Array(buf)); } catch {}
+  }
+  return 'j' + b64u(new TextEncoder().encode(json));
+}
+async function entpacken(s) {
+  const bytes = unb64u(s.slice(1));
+  if (s[0] === 'z') return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function schuelerlink() {
+  // stabile IDs für den Link: Argumente werden beim Auspacken als a0, a1 … nummeriert
+  const code = await packen(kompakt(setup));
+  return location.origin + location.pathname + '#w=' + code + '&s=1';
+}
+async function hashAuswerten() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const w = h.get('w'); if (!w) return false;
+  try {
+    const k = await entpacken(w);
+    schuelerModus = h.get('s') === '1';
+    if (setup && arbeit && JSON.stringify(kompakt(setup)) === JSON.stringify(k)) { speichern(); return true; }
+    const s = auspacken(k);
+    const hatteArbeit = setup && setup.id === s.id && arbeit && arbeit.setupId === s.id;
+    setup = s;
+    if (!hatteArbeit) { arbeit = leereArbeit(); verlauf = []; }
+    normalisieren(); speichern();
+    return true;
+  } catch (e) { console.warn(e); toast('Der Link konnte nicht gelesen werden.'); return false; }
+}
+
+/* ================= Bilanz ================= */
+function bilanz() {
+  let pro = 0, contra = 0;
+  arbeit.slots.pro.forEach((st, p) => pro += st.length * (p + 1));
+  arbeit.slots.contra.forEach((st, p) => contra += st.length * (p + 1));
+  return { pro, contra, diff: contra - pro };
+}
+function bilanzText(b) {
+  if (b.pro === 0 && b.contra === 0) return 'Noch leer';
+  if (b.diff === 0) return 'Ausgeglichen';
+  return b.diff < 0 ? 'Pro überwiegt' : 'Contra überwiegt';
+}
+
+/* ================= Darstellung ================= */
+const GEWICHT = (n, farbe) => `<svg viewBox="0 0 32 34"><path d="M11 9 a5 5 0 0 1 10 0" fill="none" stroke="#1d2030" stroke-width="2.4"/><path d="M8 11 h16 l4 19 a2 2 0 0 1 -2 2 H6 a2 2 0 0 1 -2 -2 z" fill="${farbe}" stroke="#1d2030" stroke-width="2"/><text x="16" y="26" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="700" font-size="12" fill="#fff">${n}</text></svg>`;
+
+function karteHTML(a, ort) {
+  const p = platz(a.id);
+  let farbe = 'neutral';
+  if (p) farbe = p.seite;
+  else if (setup.einst.seitenVorgegeben && (a.seite === 'pro' || a.seite === 'contra') && !a.eigen) farbe = a.seite;
+  const begr = (arbeit.begr[a.id] || '').trim();
+  let marker = '';
+  if (p && setup.einst.begruendungPflicht) marker = begr ? '<span class="hat-begr" title="Begründung vorhanden"></span>' : '<span class="fehlt" title="Begründung fehlt"></span>';
+  else if (p && begr) marker = '<span class="hat-begr" title="Begründung vorhanden"></span>';
+  const kl = ['karte', farbe, a.eigen ? 'eigen' : '', falsche.has(a.id) ? 'falsch' : '', zuletzt === a.id && ort === 'wippe' ? 'neu' : ''].join(' ');
+  return `<div class="${kl}" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(a.text)}">${a.persp ? `<span class="persp">${esc(a.persp)}</span>` : ''}<p>${esc(a.text)}</p>${marker}</div>`;
+}
+
+function renderWippe() {
+  const n = setup.einst.positionen, je = setup.einst.jePosition, szene = $('#szene');
+  szene.style.setProperty('--n', n);
+  let html = '';
+  for (const s of ['pro', 'contra']) {
+    for (let p = 0; p < n; p++) {
+      const x = 50 + (s === 'pro' ? -1 : 1) * ((p + 1) / n) * 46;
+      const st = arbeit.slots[s][p];
+      const karten = st.map(id => karteHTML(argument(id), 'wippe')).join('');
+      const platzhalter = st.length < je ? '<div class="platzhalter" aria-hidden="true">+</div>' : '';
+      html += `<div class="slot" style="left:${x}%"><div class="stapel" data-seite="${s}" data-pos="${p}" aria-label="${s === 'pro' ? 'Pro' : 'Contra'}, Position ${p + 1}">${karten}${platzhalter}</div>`
+        + `<div class="gewicht ${st.length ? 'voll' : ''}">${GEWICHT(p + 1, s === 'pro' ? '#1d7f8c' : '#c2532f')}</div></div>`;
+    }
+  }
+  $('#balken').innerHTML = html;
+  const b = bilanz();
+  const winkel = 13 * Math.tanh(b.diff / (n * 1.3));
+  szene.style.setProperty('--winkel', winkel.toFixed(2) + 'deg');
+  const el = $('#bilanz');
+  el.className = 'bilanz' + (b.diff < 0 ? ' pro' : b.diff > 0 ? ' con' : '');
+  el.textContent = `Pro ${b.pro} : ${b.contra} Contra · ${bilanzText(b)}`;
+}
+function renderAblage() {
+  const frei = arbeit.reihe.filter(id => !platz(id) && argument(id));
+  $('#ablageKarten').innerHTML = frei.length ? frei.map(id => karteHTML(argument(id), 'ablage')).join('')
+    : `<div class="ablage-leer">${alleArgumente().length ? 'Alle Argumente liegen auf der Wippe. Karten lassen sich hierher zurückziehen.' : ''}</div>`;
+  $('#ablageZahl').textContent = `(${frei.length} von ${alleArgumente().length})`;
+}
+function renderKopf() {
+  $('#frage').textContent = setup.frage || 'Noch keine Leitfrage';
+  document.title = (setup.frage ? setup.frage + ' – ' : '') + 'Argumentationswippe';
+  const e = setup.einst;
+  $('#bEigenes').hidden = !e.eigene;
+  $('#bPruefen').hidden = !(e.pruefen && !e.seitenVorgegeben && setup.argumente.some(a => a.seite !== 'offen'));
+  $('#bLehrkraft').hidden = schuelerModus;
+  $('#bUndo').disabled = !verlauf.length;
+  $('#leer').hidden = alleArgumente().length > 0;
+}
+function render() { renderKopf(); renderWippe(); renderAblage(); zuletzt = null; }
+
+/* ================= Verschieben ================= */
+function sichern() { verlauf.push(JSON.stringify(arbeit.slots)); if (verlauf.length > 40) verlauf.shift(); }
+function entfernen(id) { for (const s of ['pro', 'contra']) arbeit.slots[s] = arbeit.slots[s].map(st => st.filter(x => x !== id)); }
+function ablegen(id, ziel) {
+  const a = argument(id); if (!a || !ziel) return false;
+  const von = platz(id);
+  if (ziel.typ === 'ablage') {
+    if (!von) return false;
+    sichern(); entfernen(id);
+  } else {
+    const { seite, pos } = ziel;
+    if (von && von.seite === seite && von.pos === pos) return false;
+    if (setup.einst.seitenVorgegeben && !a.eigen && a.seite !== 'offen' && a.seite !== seite) {
+      toast(`Dieses Argument gehört auf die ${a.seite === 'pro' ? 'Pro' : 'Contra'}-Seite.`); return false;
+    }
+    sichern();
+    const st = arbeit.slots[seite][pos];
+    let verdraengt = null;
+    if (st.length >= setup.einst.jePosition) verdraengt = st[st.length - 1];
+    entfernen(id);
+    if (verdraengt) {
+      entfernen(verdraengt);
+      const va = argument(verdraengt);
+      const darf = von && !(setup.einst.seitenVorgegeben && !va.eigen && va.seite !== 'offen' && va.seite !== von.seite);
+      if (darf && arbeit.slots[von.seite][von.pos].length < setup.einst.jePosition) arbeit.slots[von.seite][von.pos].push(verdraengt);
+      toast('Position war voll – die Karten wurden getauscht.');
+    }
+    arbeit.slots[seite][pos].push(id);
+    zuletzt = id;
+  }
+  falsche.clear();
+  speichern(); render();
+  return true;
+}
+
+/* ---- Ziehen mit Zeiger (Maus, Finger, Stift) ---- */
+let zug = null;
+document.addEventListener('pointerdown', e => {
+  const k = e.target.closest('.karte'); if (!k || e.button > 0 || zug) return;
+  if (k.closest('dialog')) return;
+  zug = { id: k.dataset.id, el: k, x0: e.clientX, y0: e.clientY, aktiv: false, pid: e.pointerId, ziel: null };
+  try { k.setPointerCapture(e.pointerId); } catch {}
+});
+document.addEventListener('pointermove', e => {
+  if (!zug || e.pointerId !== zug.pid) return;
+  const dx = e.clientX - zug.x0, dy = e.clientY - zug.y0;
+  if (!zug.aktiv) {
+    if (Math.hypot(dx, dy) < 7) return;
+    zug.aktiv = true;
+    const r = zug.el.getBoundingClientRect();
+    zug.ox = zug.x0 - r.left; zug.oy = zug.y0 - r.top;
+    const g = zug.el.cloneNode(true); g.classList.add('geist'); g.classList.remove('neu', 'falsch');
+    g.style.width = r.width + 'px'; g.style.fontSize = getComputedStyle(zug.el).fontSize;
+    document.body.append(g); zug.geist = g; zug.el.classList.add('gezogen');
+  }
+  e.preventDefault();
+  zug.geist.style.left = (e.clientX - zug.ox) + 'px'; zug.geist.style.top = (e.clientY - zug.oy) + 'px';
+  const z = zielFinden(e.clientX, e.clientY);
+  markieren(z); zug.ziel = z;
+}, { passive: false });
+function zugEnde(e, abbrechen) {
+  if (!zug || e.pointerId !== zug.pid) return;
+  const z = zug;
+  zug = null; markieren(null);
+  if (z.aktiv) { z.geist.remove(); z.el.classList.remove('gezogen'); if (!abbrechen && z.ziel) ablegen(z.id, z.ziel); else render(); }
+  else if (!abbrechen) karteOeffnen(z.id);
+}
+document.addEventListener('pointerup', e => zugEnde(e, false));
+document.addEventListener('pointercancel', e => zugEnde(e, true));
+function zielFinden(x, y) {
+  const ab = $('#ablage').getBoundingClientRect();
+  if (y >= ab.top && x >= ab.left && x <= ab.right) return { typ: 'ablage' };
+  const sz = $('#szene').getBoundingClientRect();
+  if (x < sz.left || x > sz.right || y < sz.top || y > sz.bottom) return null;
+  let best = null, bd = Infinity;
+  for (const st of $$('#balken .stapel')) {
+    const r = st.closest('.slot').getBoundingClientRect();
+    const d = Math.abs((r.left + r.right) / 2 - x);
+    if (d < bd) { bd = d; best = st; }
+  }
+  return best ? { typ: 'slot', seite: best.dataset.seite, pos: +best.dataset.pos } : null;
+}
+function markieren(z) {
+  $$('.ziel').forEach(el => el.classList.remove('ziel'));
+  if (!z) return;
+  if (z.typ === 'ablage') $('#ablage').classList.add('ziel');
+  else { const st = $(`#balken .stapel[data-seite="${z.seite}"][data-pos="${z.pos}"]`); if (st) st.classList.add('ziel'); }
+}
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('karte') && !e.target.closest('dialog')) { e.preventDefault(); karteOeffnen(e.target.dataset.id); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.target.closest('input,textarea')) { e.preventDefault(); rueckgaengig(); }
+});
+
+function rueckgaengig() {
+  if (!verlauf.length) return;
+  arbeit.slots = JSON.parse(verlauf.pop()); falsche.clear(); normalisieren(); speichern(); render();
+}
+
+/* ================= Dialoge ================= */
+function oeffnen(d) { if (!d.open) { d.showModal(); d._seit = Date.now(); } }
+$$('dialog').forEach(d => {
+  d.addEventListener('click', e => {
+    if (e.target.closest('[data-schliessen]')) { d.close(); return; }
+    if (e.target === d && Date.now() - (d._seit || 0) > 400) d.close();
+  });
+});
+function bausteineFuellen(box, liste, feld) {
+  box.hidden = !setup.einst.hilfen;
+  box.innerHTML = liste.map(t => `<button type="button">${esc(t)}</button>`).join('');
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const t = b.textContent, f = feld, start = f.selectionStart ?? f.value.length;
+    const vor = f.value.slice(0, start), nach = f.value.slice(f.selectionEnd ?? start);
+    const ein = (vor && !/\s$/.test(vor) ? ' ' : '') + t.replace(/ …$/, ' ');
+    f.value = vor + ein + nach; f.focus();
+    const pos = (vor + ein).length; f.setSelectionRange(pos, pos);
+    f.dispatchEvent(new Event('input'));
+  };
+}
+
+/* ---- Karte ---- */
+let offeneKarte = null;
+function karteOeffnen(id) {
+  const a = argument(id); if (!a) return;
+  offeneKarte = id;
+  const p = platz(id);
+  const kt = $('#kText'); kt.className = 'kartentext ' + (p ? p.seite : (setup.einst.seitenVorgegeben && !a.eigen && a.seite !== 'offen' ? a.seite : ''));
+  kt.textContent = a.text;
+  $('#kErl').textContent = [a.persp ? 'Perspektive: ' + a.persp : '', a.erl].filter(Boolean).join(' · ');
+  $('#kErl').hidden = !$('#kErl').textContent;
+  kartePositionen(a);
+  const f = $('#kBegr'); f.value = arbeit.begr[id] || '';
+  f.oninput = () => { arbeit.begr[id] = f.value; speichern(); };
+  $$('#kBegrBox .pruefragen').forEach(el => el.hidden = !setup.einst.hilfen);
+  bausteineFuellen($('#kBausteine'), BAUSTEINE_BEGR, f);
+  $('#kLoeschen').hidden = !a.eigen;
+  oeffnen($('#dlgKarte'));
+}
+function kartePositionen(a) {
+  const p = platz(a.id), n = setup.einst.positionen;
+  let html = '';
+  for (const s of ['pro', 'contra']) {
+    const gesperrt = setup.einst.seitenVorgegeben && !a.eigen && a.seite !== 'offen' && a.seite !== s;
+    html += `<div class="seite ${s}"><b>${s === 'pro' ? 'PRO' : 'CONTRA'}</b><div class="reihe">`;
+    for (let i = 0; i < n; i++) html += `<button type="button" data-seite="${s}" data-pos="${i}" aria-pressed="${p && p.seite === s && p.pos === i}" ${gesperrt ? 'disabled' : ''} title="Gewicht ${i + 1}">${i + 1}</button>`;
+    html += '</div></div>';
+  }
+  html += `<div style="grid-column:1/-1"><button type="button" class="knopf" data-ablage ${p ? '' : 'disabled'}>Zurück in den Stapel</button></div>`;
+  const box = $('#kPos'); box.innerHTML = html;
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.hasAttribute('data-ablage')) ablegen(a.id, { typ: 'ablage' });
+    else ablegen(a.id, { typ: 'slot', seite: b.dataset.seite, pos: +b.dataset.pos });
+    kartePositionen(a);
+    const np = platz(a.id); $('#kText').className = 'kartentext ' + (np ? np.seite : '');
+  };
+}
+$('#kLoeschen').onclick = () => {
+  if (!offeneKarte || !confirm('Dieses eigene Argument löschen?')) return;
+  sichern(); entfernen(offeneKarte); arbeit.eigene = arbeit.eigene.filter(a => a.id !== offeneKarte); delete arbeit.begr[offeneKarte];
+  normalisieren(); speichern(); render(); $('#dlgKarte').close();
+};
+$('#dlgKarte').addEventListener('close', () => { offeneKarte = null; render(); });
+
+/* ---- Eigenes Argument ---- */
+$('#bEigenes').onclick = () => { $('#eText').value = ''; $('#ePersp').value = ''; bausteineFuellen($('#eBausteine'), BAUSTEINE_EIGEN, $('#eText')); oeffnen($('#dlgEigenes')); setTimeout(() => $('#eText').focus(), 50); };
+$('#eOk').onclick = () => {
+  const t = $('#eText').value.trim(); if (!t) { toast('Bitte zuerst ein Argument formulieren.'); return; }
+  const a = { id: 'e' + uid(), seite: 'offen', text: t, persp: $('#ePersp').value.trim(), erl: '', eigen: true };
+  arbeit.eigene.push(a); arbeit.reihe.unshift(a.id); normalisieren(); speichern(); render(); $('#dlgEigenes').close();
+  toast('Dein Argument liegt jetzt im Stapel.');
+};
+
+/* ---- Spontanurteil ---- */
+function skalaHTML(wert) { return URTEILE.map(([w, t]) => `<button type="button" data-w="${w}" aria-pressed="${wert === w}">${t}</button>`).join(''); }
+function spontanFragen() {
+  $('#sFrage').textContent = setup.frage;
+  $('#sSkala').innerHTML = skalaHTML(arbeit.spontan);
+  $('#sSkala').onclick = e => { const b = e.target.closest('button'); if (!b) return; arbeit.spontan = +b.dataset.w; arbeit.spontanGefragt = true; speichern(); $('#dlgSpontan').close(); };
+  oeffnen($('#dlgSpontan'));
+}
+$('#dlgSpontan').addEventListener('close', () => { arbeit.spontanGefragt = true; speichern(); });
+
+/* ---- Urteil ---- */
+function urteilOeffnen() {
+  $('#uFrage').textContent = setup.frage || 'Leitfrage';
+  const b = bilanz();
+  let t = `Deine Wippe: Pro ${b.pro} : ${b.contra} Contra – ${bilanzText(b)}.`;
+  if (arbeit.spontan != null) t += ` Deine erste Einschätzung war: „${urteilText(arbeit.spontan)}“.`;
+  $('#uBilanz').textContent = t;
+  const gelegt = ['pro', 'contra'].flatMap(s => arbeit.slots[s].flat());
+  const ohne = gelegt.filter(id => !(arbeit.begr[id] || '').trim());
+  const f = $('#uFehlend');
+  if (setup.einst.begruendungPflicht && ohne.length) { f.hidden = false; f.textContent = `Bei ${ohne.length} gelegten Argument${ohne.length > 1 ? 'en' : ''} fehlt noch die Begründung der Gewichtung (gelb markiert).`; }
+  else if (!gelegt.length) { f.hidden = false; f.textContent = 'Es liegen noch keine Argumente auf der Wippe.'; }
+  else f.hidden = true;
+  $('#uSkala').innerHTML = skalaHTML(arbeit.urteil.wert);
+  $('#uSkala').onclick = e => { const bt = e.target.closest('button'); if (!bt) return; arbeit.urteil.wert = +bt.dataset.w; $('#uSkala').innerHTML = skalaHTML(arbeit.urteil.wert); abweichung(); speichern(); };
+  const ta = $('#uText'); ta.value = arbeit.urteil.text || ''; ta.oninput = () => { arbeit.urteil.text = ta.value; speichern(); };
+  bausteineFuellen($('#uBausteine'), BAUSTEINE_URTEIL, ta);
+  abweichung();
+  oeffnen($('#dlgUrteil'));
+}
+function abweichung() {
+  const b = bilanz(), w = arbeit.urteil.wert, el = $('#uAbweichung');
+  const msg = [];
+  if (w != null && b.diff !== 0 && Math.sign(w) === Math.sign(b.diff)) msg.push('Dein Urteil weicht von der Neigung deiner Wippe ab. Das ist möglich – erkläre, welches Argument oder Kriterium für dich den Ausschlag gibt, oder überprüfe deine Gewichtung.');
+  if (w != null && arbeit.spontan != null && Math.sign(w) !== Math.sign(arbeit.spontan)) msg.push('Deine Meinung hat sich gegenüber der ersten Einschätzung geändert. Beschreibe, welches Argument dich überzeugt hat.');
+  el.hidden = !msg.length; el.textContent = msg.join(' ');
+}
+$('#bUrteil').onclick = urteilOeffnen;
+
+/* ---- Prüfen ---- */
+$('#bPruefen').onclick = () => {
+  falsche.clear(); let geprueft = 0;
+  for (const s of ['pro', 'contra']) for (const st of arbeit.slots[s]) for (const id of st) {
+    const a = argument(id); if (!a || a.eigen || a.seite === 'offen') continue;
+    geprueft++; if (a.seite !== s) falsche.add(id);
+  }
+  render();
+  if (!geprueft) toast('Es liegen noch keine Karten mit hinterlegter Seite auf der Wippe.');
+  else if (!falsche.size) toast(`Alle ${geprueft} geprüften Zuordnungen stimmen mit der Vorgabe überein.`);
+  else toast(`${falsche.size} von ${geprueft} Zuordnungen weichen von der Vorgabe ab (rot markiert). Lies diese Argumente noch einmal genau.`);
+};
+
+/* ---- Werkzeugleiste ---- */
+$('#bUndo').onclick = rueckgaengig;
+$('#bZurueck').onclick = () => {
+  if (!['pro', 'contra'].some(s => arbeit.slots[s].some(st => st.length))) return;
+  if (!confirm('Alle Karten zurück in den Stapel legen? Die Begründungen bleiben erhalten.')) return;
+  sichern(); arbeit.slots = { pro: [], contra: [] }; normalisieren(); speichern(); render();
+};
+const GROESSEN = [1, 1.15, 1.3, 0.9];
+let groesse = 0;
+$('#bGroesse').onclick = () => { groesse = (groesse + 1) % GROESSEN.length; document.documentElement.style.setProperty('--skala', GROESSEN[groesse]); toast('Schriftgröße ' + Math.round(GROESSEN[groesse] * 100) + ' %'); };
+$('#bVoll').onclick = () => {
+  const d = document, el = d.documentElement;
+  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  else { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) f.call(el); else toast('Vollbild wird auf diesem Gerät nicht unterstützt. Tipp: Seite zum Home-Bildschirm hinzufügen.'); }
+};
+$('#bInfo').onclick = () => oeffnen($('#dlgInfo'));
+$('#iLehrkraft').onclick = () => { $('#dlgInfo').close(); editorOeffnen(); };
+$('#bLehrkraft').onclick = () => editorOeffnen();
+$('#bLeerEditor').onclick = () => editorOeffnen();
+
+/* ---- Ergebnis ---- */
+function ergebnisDaten() {
+  const b = bilanz();
+  const karten = [];
+  for (const s of ['pro', 'contra']) arbeit.slots[s].forEach((st, p) => st.forEach(id => { const a = argument(id); karten.push({ text: a.text, persp: a.persp || '', seite: s, gewicht: p + 1, eigen: !!a.eigen, begruendung: (arbeit.begr[id] || '').trim() }); }));
+  karten.sort((x, y) => (x.seite === y.seite ? y.gewicht - x.gewicht : x.seite === 'pro' ? -1 : 1));
+  const ablage = arbeit.reihe.filter(id => !platz(id)).map(id => argument(id)).filter(Boolean).map(a => ({ text: a.text, eigen: !!a.eigen }));
+  return { typ: 'argwippe-ergebnis', version: 1, setupId: setup.id, frage: setup.frage, name: arbeit.name || '', datum: new Date().toISOString(), positionen: setup.einst.positionen,
+    bilanz: { pro: b.pro, contra: b.contra }, karten, ablage, spontan: arbeit.spontan, urteil: { wert: arbeit.urteil.wert, text: arbeit.urteil.text || '' } };
+}
+function ergebnisText() {
+  const d = ergebnisDaten(), z = [];
+  z.push('Argumentationswippe – ' + (d.frage || ''));
+  if (d.name) z.push('Name: ' + d.name);
+  z.push('Datum: ' + new Date(d.datum).toLocaleDateString('de-DE'), '');
+  for (const s of ['pro', 'contra']) {
+    z.push((s === 'pro' ? 'PRO' : 'CONTRA') + ` (Summe ${d.bilanz[s]})`);
+    const k = d.karten.filter(x => x.seite === s);
+    if (!k.length) z.push('  –');
+    k.forEach(x => { z.push(`  [Gewicht ${x.gewicht}] ${x.text}${x.eigen ? ' (eigenes Argument)' : ''}`); if (x.begruendung) z.push('     Begründung: ' + x.begruendung); });
+    z.push('');
+  }
+  if (d.ablage.length) { z.push('Nicht verwendet:'); d.ablage.forEach(x => z.push('  – ' + x.text)); z.push(''); }
+  z.push('Ergebnis der Wippe: ' + bilanzText({ pro: d.bilanz.pro, contra: d.bilanz.contra, diff: d.bilanz.contra - d.bilanz.pro }));
+  if (d.spontan != null) z.push('Erste Einschätzung: ' + urteilText(d.spontan));
+  z.push('Mein Urteil: ' + urteilText(d.urteil.wert));
+  if (d.urteil.text) z.push(d.urteil.text);
+  return z.join('\n');
+}
+function druckAufbauen() {
+  const d = ergebnisDaten();
+  const zeilen = s => { const k = d.karten.filter(x => x.seite === s); return k.length ? k.map(x => `<tr><td style="width:12%;text-align:center">${x.gewicht}</td><td>${esc(x.text)}${x.eigen ? ' <i>(eigenes)</i>' : ''}${x.persp ? `<br><small>${esc(x.persp)}</small>` : ''}</td><td>${esc(x.begruendung)}</td></tr>`).join('') : '<tr><td colspan="3">–</td></tr>'; };
+  $('#druck').innerHTML = `<h1>${esc(d.frage)}</h1><div class="meta">Argumentationswippe${d.name ? ' · ' + esc(d.name) : ''} · ${new Date(d.datum).toLocaleDateString('de-DE')} · Pro ${d.bilanz.pro} : ${d.bilanz.contra} Contra (${bilanzText({ ...d.bilanz, diff: d.bilanz.contra - d.bilanz.pro })})</div>`
+    + `<h3>Pro</h3><table><tr><th>Gewicht</th><th>Argument</th><th>Begründung</th></tr>${zeilen('pro')}</table>`
+    + `<h3>Contra</h3><table><tr><th>Gewicht</th><th>Argument</th><th>Begründung</th></tr>${zeilen('contra')}</table>`
+    + (d.ablage.length ? `<h3>Nicht verwendet</h3><ul>${d.ablage.map(x => `<li>${esc(x.text)}</li>`).join('')}</ul>` : '')
+    + `<h3>Urteil</h3><p>${d.spontan != null ? 'Erste Einschätzung: ' + esc(urteilText(d.spontan)) + '<br>' : ''}Mein Urteil: <b>${esc(urteilText(d.urteil.wert))}</b></p><p style="white-space:pre-wrap">${esc(d.urteil.text)}</p>`;
+}
+$('#bErgebnis').onclick = () => { $('#rName').value = arbeit.name || ''; oeffnen($('#dlgErgebnis')); };
+$('#rName').oninput = e => { arbeit.name = e.target.value; speichern(); };
+$('#rDruck').onclick = () => { druckAufbauen(); $('#dlgErgebnis').close(); setTimeout(() => window.print(), 100); };
+$('#rKopie').onclick = () => kopieren(ergebnisText());
+$('#rDatei').onclick = () => herunterladen(`Argumentationswippe_${dateiname(arbeit.name)}_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(ergebnisDaten(), null, 1));
+window.addEventListener('beforeprint', druckAufbauen);
+
+/* ================= Lehrkraftbereich ================= */
+function editorOeffnen() {
+  $('#edFrage').value = setup.frage;
+  const e = setup.einst;
+  $('#esPositionen').value = e.positionen; $('#esJe').value = e.jePosition;
+  $('#esSeiten').checked = e.seitenVorgegeben; $('#esPruefen').checked = e.pruefen; $('#esEigene').checked = e.eigene;
+  $('#esBegr').checked = e.begruendungPflicht; $('#esHilfen').checked = e.hilfen; $('#esSpontan').checked = e.spontan; $('#esMischen').checked = e.mischen;
+  $('#edVorlage').innerHTML = Object.entries(VORLAGEN).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+  editorListe();
+  oeffnen($('#dlgEditor'));
+}
+const ICON_HOCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+const ICON_RUNTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const ICON_WEG = '<svg viewBox="0 0 24 24" fill="none" stroke="#c43c3c" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function editorListe() {
+  $('#edAnzahl').textContent = setup.argumente.length;
+  $('#edListe').innerHTML = setup.argumente.map((a, i) => `
+    <div class="ed-arg ${a.seite}" data-id="${esc(a.id)}">
+      <select data-feld="seite" aria-label="Seite"><option value="pro" ${a.seite === 'pro' ? 'selected' : ''}>Pro</option><option value="contra" ${a.seite === 'contra' ? 'selected' : ''}>Contra</option><option value="offen" ${a.seite === 'offen' ? 'selected' : ''}>offen</option></select>
+      <textarea data-feld="text" aria-label="Argument" placeholder="Argument">${esc(a.text)}</textarea>
+      <div class="aktionen">
+        <button type="button" data-akt="hoch" title="nach oben" ${i === 0 ? 'disabled' : ''}>${ICON_HOCH}</button>
+        <button type="button" data-akt="runter" title="nach unten" ${i === setup.argumente.length - 1 ? 'disabled' : ''}>${ICON_RUNTER}</button>
+        <button type="button" data-akt="weg" title="löschen">${ICON_WEG}</button>
+      </div>
+      <div class="unter">
+        <input type="text" data-feld="persp" list="perspListe" placeholder="Perspektive (optional)" value="${esc(a.persp)}">
+        <input type="text" data-feld="erl" placeholder="Erläuterung/Beleg, erscheint beim Antippen (optional)" value="${esc(a.erl)}">
+      </div>
+    </div>`).join('') || '<p class="erl">Noch keine Argumente. Über „+ Argument“ oder „Mehrere einfügen“ ergänzen.</p>';
+}
+function setupGeaendert() { normalisieren(); speichern(); }
+$('#edFrage').oninput = e => { setup.frage = e.target.value; speichern(); renderKopf(); };
+$('#edListe').addEventListener('input', e => {
+  const row = e.target.closest('.ed-arg'), f = e.target.dataset.feld; if (!row || !f) return;
+  const a = setup.argumente.find(x => x.id === row.dataset.id); if (!a) return;
+  a[f] = e.target.value;
+  if (f === 'seite') row.className = 'ed-arg ' + a.seite;
+  setupGeaendert();
+});
+$('#edListe').addEventListener('click', e => {
+  const b = e.target.closest('[data-akt]'); if (!b) return;
+  const id = b.closest('.ed-arg').dataset.id, i = setup.argumente.findIndex(x => x.id === id), L = setup.argumente;
+  if (b.dataset.akt === 'weg') { if (L[i].text.trim() && !confirm('Argument löschen?')) return; L.splice(i, 1); }
+  if (b.dataset.akt === 'hoch' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+  if (b.dataset.akt === 'runter' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+  setupGeaendert(); editorListe();
+});
+$('#edNeu').onclick = () => {
+  setup.argumente.push({ id: uid(), seite: 'pro', text: '', persp: '', erl: '' }); setupGeaendert(); editorListe();
+  const t = $$('#edListe textarea').pop(); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); }
+};
+$('#edMehrereAuf').onclick = () => { $('#edMehrere').hidden = false; $('#edMehrereText').focus(); };
+$('#edMehrereZu').onclick = () => { $('#edMehrere').hidden = true; };
+$('#edMehrereOk').onclick = () => {
+  let n = 0;
+  for (let z of $('#edMehrereText').value.split('\n')) {
+    z = z.trim(); if (!z) continue;
+    let seite = 'offen';
+    if (/^\+/.test(z)) { seite = 'pro'; z = z.slice(1); } else if (/^[-–—]/.test(z)) { seite = 'contra'; z = z.slice(1); } else if (/^\?/.test(z)) z = z.slice(1);
+    const [text, persp = ''] = z.split('|').map(s => s.trim());
+    if (text) { setup.argumente.push({ id: uid(), seite, text, persp, erl: '' }); n++; }
+  }
+  $('#edMehrereText').value = ''; $('#edMehrere').hidden = true; setupGeaendert(); editorListe(); toast(n + ' Argumente übernommen.');
+};
+const EINST_FELDER = { esSeiten: 'seitenVorgegeben', esPruefen: 'pruefen', esEigene: 'eigene', esBegr: 'begruendungPflicht', esHilfen: 'hilfen', esSpontan: 'spontan', esMischen: 'mischen' };
+for (const [el, k] of Object.entries(EINST_FELDER)) $('#' + el).onchange = e => { setup.einst[k] = e.target.checked; if (k === 'mischen') arbeit.reihe = []; setupGeaendert(); };
+$('#esPositionen').onchange = e => { setup.einst.positionen = +e.target.value; setupGeaendert(); };
+$('#esJe').onchange = e => { setup.einst.jePosition = +e.target.value; setupGeaendert(); };
+$('#dlgEditor').addEventListener('close', () => {
+  setup.argumente = setup.argumente.filter(a => a.text.trim());
+  normalisieren(); speichern(); render();
+  if (setup.einst.spontan && setup.frage && arbeit.spontan == null && !arbeit.spontanGefragt && alleArgumente().length && schuelerModus) spontanFragen();
+});
+$('#edVorlageLaden').onclick = () => {
+  if (setup.argumente.length && !confirm('Die aktuelle Wippe wird ersetzt. Fortfahren? (Tipp: vorher „Als Datei speichern“)')) return;
+  neuesSetup(setupAusVorlage(VORLAGEN[$('#edVorlage').value]), false); editorOeffnenNeu();
+};
+$('#edLeeren').onclick = () => {
+  if (setup.argumente.length && !confirm('Eine neue, leere Wippe beginnen? Die aktuelle wird ersetzt.')) return;
+  neuesSetup(setupAusVorlage({ frage: '', argumente: [] }), false); editorOeffnenNeu();
+};
+function editorOeffnenNeu() { history.replaceState(null, '', location.pathname + location.search); render(); editorOeffnen(); }
+$('#edSpeichern').onclick = () => herunterladen(`Argumentationswippe_Vorlage_${dateiname(setup.frage)}.json`, JSON.stringify({ typ: 'argwippe-vorlage', version: 1, setup }, null, 1));
+$('#edLaden').onclick = () => $('#dateiSetup').click();
+$('#dateiSetup').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.typ !== 'argwippe-vorlage' || !d.setup) throw new Error();
+    const s = d.setup; s.einst = { ...STANDARD, ...s.einst }; s.argumente = (s.argumente || []).map(a => ({ id: a.id || uid(), seite: a.seite || 'offen', text: a.text || '', persp: a.persp || '', erl: a.erl || '' }));
+    neuesSetup(s, false); editorOeffnenNeu(); toast('Vorlage geladen.');
+  } catch { toast('Diese Datei ist keine Vorlage der Argumentationswippe.'); }
+};
+$('#edLink').onclick = async () => { setup.argumente = setup.argumente.filter(a => a.text.trim()); kopieren(await schuelerlink()); };
+$('#edQR').onclick = async () => {
+  setup.argumente = setup.argumente.filter(a => a.text.trim());
+  const url = await schuelerlink();
+  $('#qrLink').value = url;
+  const box = $('#qrBox');
+  try {
+    const q = qrcode(0, 'L'); q.addData(url, 'Byte'); q.make();
+    box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 3, scalable: true });
+  } catch { box.innerHTML = '<p class="hinweis">Der Link ist zu lang für einen QR-Code. Bitte Argumente kürzen oder die Vorlage als Datei weitergeben (z. B. über die Lernplattform).</p>'; }
+  oeffnen($('#dlgQR'));
+};
+$('#qrKopie').onclick = () => kopieren($('#qrLink').value);
+
+/* ---- Klassenauswertung ---- */
+let ergebnisse = [];
+$('#edAuswertung').onclick = () => { ergebnisse = []; $('#dateiErgebnisse').click(); };
+$('#awMehr').onclick = () => $('#dateiErgebnisse').click();
+$('#dateiErgebnisse').onchange = async e => {
+  const dateien = [...e.target.files]; e.target.value = ''; let fehler = 0;
+  for (const f of dateien) { try { const d = JSON.parse(await f.text()); if (d.typ === 'argwippe-ergebnis') ergebnisse.push(d); else fehler++; } catch { fehler++; } }
+  if (fehler) toast(fehler + ' Datei(en) konnten nicht gelesen werden.');
+  auswertungZeigen();
+};
+function auswertungZeigen() {
+  const passend = ergebnisse.filter(d => !setup.frage || d.frage === setup.frage);
+  const liste = passend.length ? passend : ergebnisse;
+  $('#awInfo').textContent = `${liste.length} Ergebnis${liste.length === 1 ? '' : 'se'} eingelesen` + (passend.length && passend.length < ergebnisse.length ? ` (${ergebnisse.length - passend.length} zu einer anderen Leitfrage ignoriert)` : '') + '. Gewicht: positiv = Contra, negativ = Pro.';
+  const tab = new Map();
+  const schluessel = t => t.trim().toLowerCase();
+  for (const a of setup.argumente) tab.set(schluessel(a.text), { text: a.text, vorgabe: a.seite, pro: [], contra: [], eigen: false });
+  for (const d of liste) {
+    for (const k of d.karten || []) {
+      const key = schluessel(k.text);
+      if (!tab.has(key)) tab.set(key, { text: k.text, vorgabe: '', pro: [], contra: [], eigen: !!k.eigen });
+      tab.get(key)[k.seite].push(k.gewicht);
+    }
+  }
+  const N = liste.length || 1;
+  const maxG = Math.max(setup.einst.positionen, ...liste.map(d => d.positionen || 0));
+  const zeilen = [...tab.values()].filter(z => !z.eigen).map(z => {
+    const ges = [...z.pro.map(g => -g), ...z.contra];
+    const mw = ges.length ? ges.reduce((s, x) => s + x, 0) / N : 0;
+    const breite = Math.min(50, Math.abs(mw) / maxG * 50);
+    const bar = `<div class="divbar"><i style="${mw < 0 ? `right:50%;width:${breite}%;background:var(--pro)` : `left:50%;width:${breite}%;background:var(--con)`}"></i></div>`;
+    const ø = arr => arr.length ? (arr.reduce((s, x) => s + x, 0) / arr.length).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '–';
+    return { mw, html: `<tr><td>${esc(z.text)}${z.vorgabe && z.vorgabe !== 'offen' ? ` <small style="color:var(--muted)">(Vorgabe: ${z.vorgabe === 'pro' ? 'Pro' : 'Contra'})</small>` : ''}</td><td class="zahl">${z.pro.length} × · Ø ${ø(z.pro)}</td><td class="zahl">${z.contra.length} × · Ø ${ø(z.contra)}</td><td class="zahl">${liste.length - z.pro.length - z.contra.length}</td><td>${bar}</td></tr>` };
+  }).sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
+  const eigene = [...tab.values()].filter(z => z.eigen);
+  const zaehl = feld => URTEILE.map(([w, t]) => `<td class="zahl">${liste.filter(d => (feld === 'spontan' ? d.spontan : d.urteil?.wert) === w).length}</td>`).join('');
+  const wechsel = liste.filter(d => d.spontan != null && d.urteil?.wert != null && Math.sign(d.spontan) !== Math.sign(d.urteil.wert)).length;
+  const kippt = { pro: liste.filter(d => d.bilanz.pro > d.bilanz.contra).length, con: liste.filter(d => d.bilanz.contra > d.bilanz.pro).length };
+  $('#awInhalt').innerHTML = !liste.length ? '<p class="erl">Noch keine Dateien eingelesen.</p>' : `
+    <h3>Gewichtung der Argumente</h3>
+    <div style="overflow-x:auto"><table class="tab"><tr><th>Argument</th><th>auf Pro gelegt</th><th>auf Contra gelegt</th><th>nicht gelegt</th><th>Ø Wirkung in der Klasse</th></tr>${zeilen.map(z => z.html).join('')}</table></div>
+    <h3>Wippen und Urteile</h3>
+    <p>Wippen mit Pro-Übergewicht: <b>${kippt.pro}</b> · mit Contra-Übergewicht: <b>${kippt.con}</b> · ausgeglichen: <b>${liste.length - kippt.pro - kippt.con}</b></p>
+    <table class="tab" style="max-width:560px"><tr><th></th>${URTEILE.map(u => `<th class="zahl">${u[1]}</th>`).join('')}</tr><tr><td>Erste Einschätzung</td>${zaehl('spontan')}</tr><tr><td>Urteil</td>${zaehl('urteil')}</tr></table>
+    <p>Meinungswechsel (Zustimmung ↔ Ablehnung): <b>${wechsel}</b></p>
+    ${eigene.length ? `<h3>Eigene Argumente der Lernenden</h3><ul>${eigene.map(z => `<li>${esc(z.text)} <small>(${z.pro.length ? 'Pro' : ''}${z.pro.length && z.contra.length ? '/' : ''}${z.contra.length ? 'Contra' : ''})</small></li>`).join('')}</ul>` : ''}`;
+  oeffnen($('#dlgAuswertung'));
+}
+
+/* ================= Start ================= */
+(async function start() {
+  const geladen = laden();
+  const ausLink = await hashAuswerten();
+  if (!geladen && !ausLink) neuesSetup(setupAusVorlage(VORLAGEN.hausaufgaben));
+  if (!arbeit || arbeit.setupId !== setup.id) arbeit = leereArbeit();
+  normalisieren(); render();
+  if (setup.einst.spontan && setup.frage && arbeit.spontan == null && !arbeit.spontanGefragt && alleArgumente().length) spontanFragen();
+})();
+window.addEventListener('hashchange', async () => { if (await hashAuswerten()) render(); });
+</script>
+</body>
+</html>

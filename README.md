@@ -73,6 +73,7 @@ git clone https://github.com/makro5652/animationen.git
 | Thema | Datei |
 |---|---|
 | Tafelwerk – digitale Tafel mit Widgets, Seiten und exportierbaren Tafelbildern | [`tafelwerk.html`](tafelwerk.html) |
+| Argumentationswippe – Pro-/Contra-Argumente gewichten, Urteil bilden, Klassenauswertung | [`argumentationswippe.html`](argumentationswippe.html) |
 
 ### Informatik
 
