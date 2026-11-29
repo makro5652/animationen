@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Titrationsstand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich, wie ein gut ausgestatteter Laborplatz – präzise, ruhig, lehrreich
+   IDEA: Titrierstand mit Stativ, Bürette, Heizmagnetrührer und Messgerät, der wie echtes Gerät bedient wird
+   PICTURE: der Laborplatz selbst als große, bedienbare Szene (Hahn, Drehregler, Schalter per Touch)
+   COLOUR and TYPE: Laborweiß und Schiefer, Signalorange als einziger Akzent; Barlow / Barlow Semi Condensed
+   LAYOUT: Querformat Szene links, Bedienpult rechts; Hochformat Szene oben, Pult darunter */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0ed,#101418);--panel:light-dark(#ffffff,#192028);--ink:light-dark(#17202a,#e6ebef);--mute:light-dark(#5b6670,#9aa6b1);
+--line:light-dark(#d7dcd8,#2c3640);--acc:#d9541c;--accInk:#fff;--soft:light-dark(#f6f7f5,#212a33);--ok:light-dark(#1f7a4d,#5cc98f);--err:light-dark(#b3261e,#ff8a80);--warn:light-dark(#9a5b00,#f2b45a);
+--wall1:light-dark(#f4f6f4,#26303a);--wall2:light-dark(#dfe4e1,#1a222b);}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+header{height:58px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font:700 22px/1 'Barlow Semi Condensed',sans-serif;margin:0;white-space:nowrap}
+header .sp{flex:1}
+select,input[type=number]{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);min-height:44px}
+header select{max-width:46vw}
+.chk{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+main{height:calc(100dvh - 58px);display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,28vw,33.333vw)}
+#scene{position:relative;display:flex;flex-direction:row;min-height:0;background:var(--wall2)}
+#stage{position:relative;flex:1;min-width:0;display:flex}
+#ctrl{width:clamp(210px,19vw,260px);flex:none;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;background:var(--panel);border-left:1px solid var(--line);-webkit-overflow-scrolling:touch}
+#ctrl .hint{font-size:15px;padding:8px 10px}
+.grp{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.grp h3{margin:0;font:700 15px 'Barlow Semi Condensed',sans-serif;color:var(--mute)}
+.wide{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}.two .btn{padding:8px 6px;font-size:14px}
+.meas{display:flex;align-items:center;gap:10px}
+#swatch{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);flex:none;box-shadow:inset 0 -6px 10px rgba(0,0,0,.12)}
+.lp{display:flex;flex-direction:column;align-items:center;gap:2px}
+#ctrl .vals dd{font-size:16px}
+#ctrl select{width:100%}
+#lab{flex:1;width:100%;height:100%;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+.strip label{display:flex;align-items:center;gap:8px;flex:1 1 180px;font-weight:600}
+input[type=range]{flex:1;accent-color:var(--acc);height:44px}
+.btn{font:600 15px/1.1 Barlow,sans-serif;min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.on{outline:2px solid var(--acc);outline-offset:-2px}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#panel{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h2{font:700 17px/1.2 'Barlow Semi Condensed',sans-serif;margin:0 0 10px}
+.grid{display:flex;flex-wrap:wrap;gap:8px}
+.hint{background:light-dark(#fff3ec,#3a2418);border-left:4px solid var(--acc);padding:10px 12px;border-radius:8px;font-weight:500}
+.read{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:start;margin-top:10px}
+.vals{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline}
+.vals dt{color:var(--mute);font-size:14px}.vals dd{margin:0;font:600 18px 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-size:30px!important;color:var(--acc)}
+#loupe{width:110px;height:150px;border-radius:64px/18px;background:var(--soft);border:1px solid var(--line)}
+.fig{position:relative;height:260px;margin:4px 0 8px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.eq{font-size:16px;line-height:1.9}
+.eq p{margin:4px 0}
+.eq .lbl{color:var(--mute);font-size:14px;display:block;line-height:1.3}
+.ox{font-size:12px;vertical-align:super;color:var(--acc);font-weight:700}
+#log{margin:8px 0 0;padding-left:18px;font-size:15px}
+#log li{margin:3px 0}.e{color:var(--err)}.w{color:var(--warn)}.o{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:92%;background:#17202a;color:#fff;padding:10px 14px;border-radius:10px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px;text-align:center}
+#toast.show{opacity:.96}
+.set{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px 10px;align-items:center;margin:6px 0}.set input,.set select{width:100%}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.hi td{background:light-dark(#fff3ec,#3a2418)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mute)}
+details summary{cursor:pointer;font:700 17px 'Barlow Semi Condensed',sans-serif;min-height:32px}
+textarea{width:100%;height:90px;font:13px monospace;margin-top:6px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+@media (orientation:portrait),(max-width:900px){
+ body{overflow:auto}
+ header{gap:8px;padding:0 10px}header h1{font-size:18px}header select{max-width:40vw}
+ main{display:block;height:auto}
+ #scene{height:68dvh}
+ #panel{overflow:visible}
+}
+@media (max-width:640px){
+ #scene{flex-direction:column;height:auto}
+ #stage{height:58dvh}
+ #ctrl{width:auto;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+ #ctrl .hint,#auto2{grid-column:1/-1}
+ .grp{border-top:0;padding-top:0}
+}
+@media (max-width:480px){header h1{display:none}}
+@media (max-width:600px){#auto1{display:none}header h1{font-size:18px}.chk span{display:none}.read{grid-template-columns:1fr 110px}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Titrationsstand</h1>
+ <select id="sys" aria-label="Versuch wählen">
+  <optgroup label="Säure-Base">
+   <option value="hcl">Salzsäure + Natronlauge</option>
+   <option value="hac">Essigsäure + Natronlauge</option>
+   <option value="h3po4">Phosphorsäure + Natronlauge</option>
+   <option value="naoh">Natronlauge + Salzsäure</option>
+   <option value="nh3">Ammoniak + Salzsäure</option>
+   <option value="h2so4">Schwefelsäure + Bariumhydroxid (Fällung)</option>
+  </optgroup>
+  <optgroup label="Redox">
+   <option value="fe">Eisen(II) + Kaliumpermanganat</option>
+   <option value="ox">Oxalsäure + Kaliumpermanganat</option>
+   <option value="ce">Eisen(II) + Cer(IV)-sulfat (Ferroin)</option>
+   <option value="cr">Eisen(II) + Kaliumdichromat (Diphenylaminsulfonat)</option>
+   <option value="iod">Iod + Natriumthiosulfat (Iodometrie)</option>
+  </optgroup>
+ </select>
+ <span class="sp"></span>
+ <label class="chk"><input type="checkbox" id="real" checked><span>Realistisch</span></label>
+ <label class="chk"><input type="checkbox" id="help" checked><span>Hilfen</span></label>
+ <button class="btn pri" id="auto1">Aufbauen</button>
+ <button class="btn" id="reset">Neu</button>
+</header>
+<main>
+<section id="scene">
+<div id="stage">
+<svg id="lab" viewBox="22 12 614 884" preserveAspectRatio="xMidYMid meet" aria-label="Titrationsaufbau">
+<defs>
+ <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--wall1)"/><stop offset="1" style="stop-color:var(--wall2)"/></linearGradient>
+ <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d464f"/><stop offset=".08" stop-color="#2a3138"/><stop offset="1" stop-color="#1c2126"/></linearGradient>
+ <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d868e"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#6f7880"/></linearGradient>
+ <linearGradient id="gMetalV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ecee"/><stop offset="1" stop-color="#868f97"/></linearGradient>
+ <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".12" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#e8f2f7" stop-opacity=".05"/><stop offset=".82" stop-color="#fff" stop-opacity=".18"/><stop offset=".92" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#cfe0e8" stop-opacity=".4"/></linearGradient>
+ <linearGradient id="gLiqShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+ <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a525b"/><stop offset="1" stop-color="#262b31"/></linearGradient>
+ <linearGradient id="gPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbf9"/><stop offset="1" stop-color="#c9ccc7"/></linearGradient>
+ <radialGradient id="gKnob" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5b636c"/><stop offset="1" stop-color="#1b1f24"/></radialGradient>
+ <radialGradient id="gHeat" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff6a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+ <clipPath id="cpTube"><rect x="292" y="58" width="16" height="492"/></clipPath>
+ <clipPath id="cpS"><path d="M-55,-138 L-55,-9 Q-55,-4 -50,-4 L50,-4 Q55,-4 55,-9 L55,-138 Z"/></clipPath>
+ <clipPath id="cpL"><path id="cpLp" d=""/></clipPath>
+ <radialGradient id="gPlT"><stop offset="0" id="plT0" stop-opacity=".95"/><stop offset=".55" id="plT1" stop-opacity=".55"/><stop offset="1" id="plT2" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gPlI"><stop offset="0" id="plI0" stop-opacity=".95"/><stop offset=".5" id="plI1" stop-opacity=".5"/><stop offset="1" id="plI2" stop-opacity="0"/></radialGradient>
+ <clipPath id="cpW"><path d="M-40,-106 L-40,-8 Q-40,-4 -36,-4 L36,-4 Q40,-4 40,-8 L40,-106 Z"/></clipPath>
+</defs>
+<rect width="640" height="842" fill="url(#gWall)"/>
+<g opacity=".18" stroke="#9aa5a0" stroke-width="1"><path d="M0,120H640M0,240H640M0,360H640M0,480H640M0,600H640M0,720H640"/></g>
+<g id="eye"><line x1="0" y1="205" x2="640" y2="205" stroke="#d9541c" stroke-width="1.5" stroke-dasharray="8 6" opacity=".7"/><text x="630" y="198" text-anchor="end" font-size="14" fill="#d9541c" font-family="Barlow">Augenhöhe</text></g>
+<rect y="842" width="640" height="58" fill="url(#gBench)"/>
+<!-- Stativ -->
+<rect x="36" y="826" width="430" height="16" rx="3" fill="#2b3137"/><rect x="36" y="826" width="430" height="3" fill="#59626b"/>
+<rect x="84" y="22" width="12" height="806" rx="3" fill="url(#gMetal)"/>
+<!-- Messgerät -->
+<g id="meter" transform="translate(470,250)">
+ <rect width="152" height="98" rx="10" fill="#2f363e"/><rect x="3" y="3" width="146" height="92" rx="8" fill="none" stroke="#4b545e"/>
+ <rect x="12" y="12" width="128" height="46" rx="4" fill="#bfd3b8"/>
+ <text id="lcd" x="134" y="44" text-anchor="end" font-size="22" font-family="Barlow Semi Condensed" font-weight="600" fill="#1b2a1b">----</text>
+ <text id="meterLbl" x="16" y="78" font-size="13" fill="#c9d1d8" font-family="Barlow">Messgerät</text>
+ <circle cx="134" cy="76" r="5" id="mLed" fill="#3c4a3c"/>
+</g>
+<path id="cable" d="" fill="none" stroke="#1d2126" stroke-width="3" stroke-linecap="round"/>
+<!-- Abfall -->
+<g id="wst">
+ <ellipse cx="0" cy="0" rx="48" ry="5" fill="#000" opacity=".18"/>
+ <g clip-path="url(#cpW)"><rect id="wLiq" x="-40" y="0" width="80" height="0" fill="#dbe9f1"/><rect x="-40" y="-106" width="80" height="106" fill="url(#gLiqShade)"/></g>
+ <path d="M-45,-110 Q-47,-114 -42,-114 L-42,-8 Q-42,0 -34,0 L34,0 Q42,0 42,-8 L42,-114 Q47,-114 45,-110" fill="url(#gGlass)" stroke="#8aa1ad" stroke-width="1.6"/>
+ <rect x="-26" y="-70" width="52" height="20" rx="3" fill="#fff" stroke="#b9c3c9"/><text x="0" y="-55" text-anchor="middle" font-size="12" font-family="Barlow" fill="#333">Abfall</text>
+</g>
+<!-- Magnetrührer -->
+<g id="stirrer">
+ <ellipse id="heatGlow" cx="300" cy="756" rx="105" ry="10" fill="url(#gHeat)" opacity="0"/>
+ <rect x="196" y="750" width="208" height="12" rx="4" fill="url(#gPlate)"/>
+ <path d="M182,762 H418 Q424,762 424,770 V826 H176 V770 Q176,762 182,762 Z" fill="url(#gBody)"/>
+ <rect x="190" y="774" width="76" height="34" rx="4" fill="#0f1714"/>
+ <text id="lcdR" x="260" y="789" text-anchor="end" font-size="13" fill="#6fe3a6" font-family="Barlow Semi Condensed"></text>
+ <text id="lcdT" x="260" y="804" text-anchor="end" font-size="13" fill="#ffb37a" font-family="Barlow Semi Condensed"></text>
+ <g id="pwr" style="cursor:pointer"><rect x="268" y="768" width="42" height="58" fill="transparent"/><rect x="276" y="776" width="26" height="30" rx="4" fill="#15191d"/><rect id="pwrK" x="279" y="779" width="20" height="13" rx="2" fill="#7a828a"/><text x="289" y="818" text-anchor="middle" font-size="9" fill="#c4cbd1" font-family="Barlow">I/O</text></g>
+ <g id="kS" style="cursor:grab"><circle cx="340" cy="790" r="27" fill="transparent"/><circle cx="340" cy="790" r="17" fill="url(#gKnob)" stroke="#11151a" stroke-width="2"/><g id="kSi"><rect x="338.5" y="775" width="3" height="11" rx="1.5" fill="#d9541c"/></g><text x="340" y="820" text-anchor="middle" font-size="11" fill="#c4cbd1" font-family="Barlow">Rühren</text></g>
+ <g id="kH" style="cursor:grab"><circle cx="392" cy="790" r="27" fill="transparent"/><circle cx="392" cy="790" r="17" fill="url(#gKnob)" stroke="#11151a" stroke-width="2"/><g id="kHi"><rect x="390.5" y="775" width="3" height="11" rx="1.5" fill="#ff9a5c"/></g><text x="392" y="820" text-anchor="middle" font-size="11" fill="#c4cbd1" font-family="Barlow">Heizen</text><circle id="hLed" cx="414" cy="770" r="3.5" fill="#4a2a1a"/></g>
+</g>
+<!-- Probe -->
+<g id="samp">
+ <ellipse cx="0" cy="0" rx="64" ry="6" fill="#000" opacity=".18"/>
+ <g clip-path="url(#cpS)">
+  <path id="sLiq" d="" fill="#e6f0f5"/>
+  <path id="sMno2" d="" fill="#6b3b12" opacity="0"/>
+  <path id="sTurb" d="" fill="#fbfbfb" opacity="0"/>
+  <g id="plume" clip-path="url(#cpL)"><ellipse id="plT" fill="url(#gPlT)" opacity="0"/><ellipse id="plI" fill="url(#gPlI)" opacity="0"/></g>
+  <rect x="-55" y="-138" width="110" height="138" fill="url(#gLiqShade)"/>
+  <path id="sSurf" d="" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
+  <ellipse id="barBlur" cx="0" cy="-11" rx="20" ry="4" fill="#fff" opacity="0"/>
+  <line id="barL" x1="-18" y1="-11" x2="18" y2="-11" stroke="#f4f4f4" stroke-width="7" stroke-linecap="round" opacity="0"/>
+ </g>
+ <path d="M-64,-140 Q-67,-145 -60,-145 L-60,-8 Q-60,0 -52,0 L52,0 Q60,0 60,-8 L60,-145 Q65,-145 63,-140" fill="url(#gGlass)" stroke="#8aa1ad" stroke-width="1.8"/>
+ <g stroke="#56707e" stroke-width="1" font-size="10" fill="#56707e" font-family="Barlow"><path d="M-52,-45 h14 M-52,-85 h14 M-52,-125 h14 M-52,-25 h7 M-52,-65 h7 M-52,-105 h7" fill="none"/><text x="-34" y="-42" stroke="none">50</text><text x="-34" y="-82" stroke="none">100</text><text x="-34" y="-122" stroke="none">150 mL</text></g>
+ <rect x="10" y="-66" width="40" height="18" rx="3" fill="#fff" stroke="#b9c3c9"/><text x="30" y="-53" text-anchor="middle" font-size="11" font-family="Barlow" fill="#333">Probe</text>
+ <g id="dropper" opacity="0" transform="translate(-48,60)"><path d="M-6,-260 h12 v26 q0,6 -6,10 q-6,-4 -6,-10 Z" fill="#3a3f45"/><rect x="-9" y="-236" width="18" height="40" rx="4" fill="#8a5a2a" opacity=".85"/><path d="M-3,-196 L-1,-160 L1,-160 L3,-196 Z" fill="#cfd8de" stroke="#8aa1ad"/><ellipse id="indDrop" cx="0" cy="-156" rx="2.4" ry="3.2" fill="#d33"/></g>
+ <g id="pip" opacity="0"><rect x="-3" y="-330" width="6" height="120" fill="url(#gGlass)" stroke="#8aa1ad"/><ellipse cx="0" cy="-195" rx="11" ry="22" fill="#e6f2f8" stroke="#8aa1ad"/><path d="M-3,-173 L-1.5,-120 L1.5,-120 L3,-173" fill="#e6f2f8" stroke="#8aa1ad"/><line x1="-5" y1="-300" x2="5" y2="-300" stroke="#335"/><text id="pipL" x="10" y="-300" font-size="10" fill="#335" font-family="Barlow">20 mL</text></g>
+</g>
+<!-- Elektrode -->
+<g id="elec" opacity="0">
+ <rect id="eRod" x="-5" y="0" width="10" height="200" rx="4" fill="#2d3238"/>
+ <circle id="eTip" cx="0" cy="200" r="6" fill="#d8e6ee" stroke="#8aa1ad"/>
+ <text id="eLbl" x="10" y="20" font-size="12" fill="#2d3238" font-family="Barlow" font-weight="600">pH</text>
+</g>
+<!-- Bürette -->
+<g id="bur">
+ <rect x="80" y="180" width="22" height="22" rx="3" fill="#3a4148"/><rect x="100" y="186" width="182" height="9" rx="3" fill="url(#gMetalV)"/>
+ <path d="M282,180 h8 v32 h-8 Z M310,180 h8 v32 h-8 Z" fill="#3a4148"/>
+ <g clip-path="url(#cpTube)"><rect id="bLiq" x="292" y="120" width="16" height="430" fill="#dbe9f1"/></g>
+ <path id="bMen" d="" fill="none" stroke="#5a7482" stroke-width="1.2"/>
+ <rect x="289" y="58" width="22" height="494" rx="5" fill="url(#gGlass)" stroke="#8aa1ad" stroke-width="1.4"/>
+ <g id="ticks"></g>
+ <text x="300" y="86" text-anchor="middle" font-size="7" fill="#1d4a6a" font-family="Barlow">Ex 20°C</text>
+ <text x="300" y="96" text-anchor="middle" font-size="7" fill="#1d4a6a" font-family="Barlow">±0,05</text>
+ <rect id="stemLiq" x="296" y="550" width="8" height="30" fill="#dbe9f1" opacity="0"/>
+ <rect x="294" y="550" width="12" height="30" fill="url(#gGlass)" stroke="#8aa1ad"/>
+ <rect x="278" y="554" width="44" height="18" rx="7" fill="#eef3f6" stroke="#8aa1ad"/>
+ <path id="tipLiq" d="M296.5,580 L299.3,628 L300.7,628 L303.5,580 Z" fill="#dbe9f1" opacity="0"/>
+ <ellipse id="bub" cx="300" cy="598" rx="2.6" ry="6" fill="#fff" stroke="#7f98a6" stroke-width=".8" opacity="0"/>
+ <path d="M295,580 L299,630 L301,630 L305,580 Z" fill="url(#gGlass)" stroke="#8aa1ad" stroke-width="1.2"/>
+ <g id="cock" transform="rotate(0 300 563)" style="cursor:grab"><rect x="250" y="558" width="100" height="10" rx="5" fill="#1f5fa8"/><rect x="250" y="558" width="100" height="4" rx="2" fill="#5d93d4"/><circle cx="300" cy="563" r="7" fill="#174a85"/></g>
+ <circle id="cockHit" cx="300" cy="563" r="56" fill="transparent" style="cursor:grab"/>
+ <g id="funnel" opacity="0"><path d="M258,22 L342,22 L304,70 L304,100 L296,100 L296,70 Z" fill="url(#gGlass)" stroke="#8aa1ad" stroke-width="1.5"/><ellipse cx="300" cy="22" rx="42" ry="4" fill="none" stroke="#8aa1ad"/></g>
+</g>
+<g id="drops"></g>
+<line id="stream" x1="300" y1="630" x2="300" y2="700" stroke="#cfe0ea" stroke-width="2.6" stroke-linecap="round" opacity="0"/>
+</svg>
+<div id="toast" role="status" aria-live="polite"></div>
+</div>
+<aside id="ctrl" aria-label="Bedienung am Versuch">
+ <div class="hint" id="hint">…</div>
+ <button class="btn pri wide" id="auto2">Versuch per Knopfdruck aufbauen</button>
+ <div class="grp">
+  <div class="meas"><span id="swatch" title="Farbe der Lösung"></span><span class="big" id="vMeas">–</span></div>
+  <dl class="vals">
+   <dt>Bürette</dt><dd id="vRead">–</dd>
+   <dt>Verbrauch</dt><dd id="vCons">–</dd>
+   <dt>Temperatur</dt><dd id="vT">25,0 °C</dd>
+   <dt>Rührer</dt><dd id="vR">aus</dd>
+  </dl>
+  <div class="lp"><svg id="loupe" viewBox="0 0 140 200" aria-label="Lupe am Meniskus"></svg><label class="chk"><input type="checkbox" id="showRead">Ablesewert zeigen</label></div>
+ </div>
+ <div class="grp">
+  <h3>Bürettenhahn</h3>
+  <button class="btn pri wide" id="bDrop">1 Tropfen</button>
+  <input type="range" id="valve" min="0" max="90" step="1" value="0" aria-label="Bürettenhahn öffnen">
+  <div class="two"><button class="btn" id="bClose">Hahn zu</button><button class="btn" id="bSwap">Gefäß tauschen</button></div>
+ </div>
+ <div class="grp" id="indStrip">
+  <h3>Indikator</h3>
+  <select id="indSel2" aria-label="Indikator wählen"></select>
+  <button class="btn wide" id="bInd2">Indikator zutropfen</button>
+  <span class="small" id="indList"></span>
+ </div>
+</aside>
+</section>
+<section id="panel">
+ <div class="card">
+  <h2>Messung und Titrationskurve</h2>
+  <div class="row">
+   <select id="meas" aria-label="Messgröße">
+    <option value="none">Nur Indikator (ohne Messgerät)</option>
+    <option value="pH">pH-Wert (pH-Elektrode)</option>
+    <option value="kappa">Leitfähigkeit (Leitfähigkeitselektrode)</option>
+    <option value="E">Redoxpotential (Platin-Elektrode)</option>
+   </select>
+   <button class="btn" data-act="probe" id="bProbe">Elektrode eintauchen</button>
+  </div>
+  <div class="fig"><canvas id="graph"></canvas></div>
+  <div class="row">
+   <button class="btn" id="bRec">Messwert aufnehmen</button>
+   <label class="chk"><input type="checkbox" id="auto" checked>automatisch (Tropfenzähler)</label>
+   <label class="chk"><input type="checkbox" id="theo">Theoriekurve</label>
+  </div>
+  <div class="row" style="margin-top:6px">
+   <button class="btn" id="bClr">Messreihe löschen</button>
+   <button class="btn" id="bCsv">Messwerte kopieren</button>
+  </div>
+  <textarea id="csv" hidden readonly></textarea>
+ </div>
+
+ <div class="card">
+  <h2>Lösungen</h2>
+  <div class="row">
+  </div>
+  <div class="set">
+   <label for="vS">Vorlage V(Probe) in mL</label><input type="number" id="vS" min="1" max="100" step="any" inputmode="decimal" value="20">
+   <label for="cS" id="cSl">c(Probe) in mol/L</label><input type="number" id="cS" min="0.0001" max="2" step="any" inputmode="decimal">
+   <label for="cT" id="cTl">c(Maßlösung) in mol/L</label><input type="number" id="cT" min="0.0001" max="2" step="any" inputmode="decimal">
+   <label for="wP">Wasser je Zugabe</label><select id="wP"><option value="10">10 mL</option><option value="20">20 mL</option><option value="30" selected>30 mL</option><option value="50">50 mL</option></select>
+  </div>
+  <label class="chk"><input type="checkbox" id="titer">Maßlösung mit Titer t ≠ 1 (wie im Labor)</label>
+  <p class="small">Änderungen starten den Versuch neu.</p>
+ </div>
+ <div class="card">
+  <h2>Bürette vorbereiten</h2>
+  <div class="grid">
+   <button class="btn" data-act="lower" id="bLower" data-real>Bürette absenken</button>
+   <button class="btn" data-act="funnel" id="bFunnel" data-real>Trichter aufsetzen</button>
+   <button class="btn" data-act="rinse" data-real>Mit Maßlösung vorspülen</button>
+   <button class="btn" data-act="fill">Maßlösung einfüllen</button>
+  </div>
+  <p class="small" id="titInfo"></p>
+  <p class="small" id="simpleInfo" hidden>Vereinfachter Ablauf: Die Bürette wird ohne Absenken, Trichter, Vorspülen und Luftblase direkt bis 0,00 mL gefüllt.</p>
+ </div>
+
+ <div class="card">
+  <h2>Probe vorbereiten</h2>
+  <div class="grid">
+   <button class="btn" data-act="pip" id="bPip">Probe pipettieren (20,0 mL)</button>
+   <button class="btn" data-act="water" id="bWater">Dest. Wasser (+30 mL)</button>
+   <button class="btn" data-act="bar" id="bBar">Rührfisch einlegen</button>
+   <button class="btn" data-act="acid" data-only="fe,ox,ce,cr">Schwefelsäure (10 mL, 1 mol/L)</button>
+   <button class="btn" data-act="starch" data-only="iod">Stärkelösung (2 mL)</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+   <select id="indSel" aria-label="Indikator"></select>
+   <button class="btn" data-act="ind">1 Tropfen Indikator</button>
+  </div>
+  <p class="small" id="sampInfo"></p>
+ </div>
+
+ <div class="card">
+  <h2>Inhalt des Becherglases</h2>
+  <table><thead><tr><th>Bestandteil</th><th class="num">V / mL</th><th class="num">n / mmol</th></tr></thead><tbody id="cont"></tbody></table>
+  <p class="small" id="tau"></p>
+ </div>
+
+ <div class="card">
+  <details id="calcBox"><summary>Titrationsrechner (Lehrkraft)</summary>
+   <p class="small">Berechnet aus den eingestellten Volumina und Konzentrationen (Annahme: alle Angaben exakt, Titer berücksichtigt, ohne Handhabungsfehler), bei welchem Zugabevolumen Äquivalenzpunkt und Farbumschlag liegen.</p>
+   <div id="calc" class="eq"></div>
+  </details>
+ </div>
+
+ <div class="card">
+  <details id="eqBox"><summary>Reaktionsgleichung einblenden</summary><div class="eq" id="eq"></div></details>
+ </div>
+
+ <div class="card">
+  <h2>Auswertung</h2>
+  <div class="row"><label for="evV">V(Maßlösung) am Äquivalenzpunkt in mL</label><input type="number" id="evV" step="0.05" inputmode="decimal" style="width:120px"><button class="btn pri" id="bEval">Berechnen</button></div>
+  <div id="evOut" class="eq"></div>
+  <label class="chk"><input type="checkbox" id="unk">Probe mit unbekannter Konzentration (startet neu)</label>
+  <h2 style="margin-top:10px">Protokoll</h2>
+  <ul id="log"></ul>
+ </div>
+
+ <div class="card">
+  <h2>Indikatoren</h2>
+  <table><thead><tr><th>Indikator</th><th id="thR">Umschlag (pH)</th><th>Farbe</th></tr></thead><tbody id="indTab"></tbody></table>
+  <p class="small" id="indNote">Farbumschlag berechnet über das Protolysegleichgewicht des Indikators (Anteil der Base-Form 1/(1+10<sup>pK<sub>S</sub>−pH</sup>)).</p>
+ </div>
+ <p class="small">Modell: pH aus vollständiger Ladungsbilanz, Leitfähigkeit aus molaren Grenzleitfähigkeiten mit einfacher Konzentrationskorrektur, Potentiale nach Nernst (Formalpotentiale, gegen SHE). Werte sind realitätsnah, aber idealisiert.</p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x.toFixed(d).replace('.',',').replace('-','−');
+const DROP=0.05;
+const SYS={
+ hcl:{g:'ab',samp:'Salzsäure',sf:'HCl',c:0.1,tit:'Natronlauge',tf:'NaOH',ct:0.1,tIon:'Na',ratio:1,vmax:40,ind:'btb'},
+ hac:{g:'ab',samp:'Essigsäure',sf:'CH₃COOH',c:0.1,tit:'Natronlauge',tf:'NaOH',ct:0.1,tIon:'Na',ratio:1,vmax:40,ind:'pp'},
+ h3po4:{g:'ab',samp:'Phosphorsäure',sf:'H₃PO₄',c:0.1,tit:'Natronlauge',tf:'NaOH',ct:0.1,tIon:'Na',ratio:1,vmax:50,ind:'uni',note:'Auswertung bezogen auf den 1. Äquivalenzpunkt.'},
+ naoh:{g:'ab',samp:'Natronlauge',sf:'NaOH',c:0.1,tit:'Salzsäure',tf:'HCl',ct:0.1,tIon:'Cl',ratio:1,vmax:40,ind:'btb'},
+ nh3:{g:'ab',samp:'Ammoniak-Lösung',sf:'NH₃',c:0.1,tit:'Salzsäure',tf:'HCl',ct:0.1,tIon:'Cl',ratio:1,vmax:40,ind:'mr'},
+ h2so4:{g:'ab',samp:'Schwefelsäure',sf:'H₂SO₄',c:0.05,tit:'Bariumhydroxid-Lösung',tf:'Ba(OH)₂',ct:0.05,tIon:'Ba',ratio:1,vmax:40,ind:'pp',cts:[.025,.05,.1]},
+ fe:{g:'rx',samp:'Eisen(II)-sulfat-Lösung',sf:'FeSO₄',c:0.1,tit:'Kaliumpermanganat-Lösung',tf:'KMnO₄',ct:0.02,ratio:5,vmax:40,dark:true,cts:[.01,.02,.05]},
+ ox:{g:'rx',samp:'Oxalsäure-Lösung',sf:'H₂C₂O₄',c:0.05,tit:'Kaliumpermanganat-Lösung',tf:'KMnO₄',ct:0.02,ratio:2.5,vmax:40,dark:true,cts:[.01,.02,.05]},
+ ce:{g:'rx',samp:'Eisen(II)-sulfat-Lösung',sf:'FeSO₄',c:0.1,tit:'Cer(IV)-sulfat-Lösung',tf:'Ce(SO₄)₂',ct:0.1,ratio:1,vmax:40,ind:'ferroin',col:'rgb(236,184,40)',cts:[.05,.1,.2]},
+ cr:{g:'rx',samp:'Eisen(II)-sulfat-Lösung',sf:'FeSO₄',c:0.1,tit:'Kaliumdichromat-Lösung',tf:'K₂Cr₂O₇',ct:1/60,ratio:6,vmax:40,ind:'dpa',col:'rgb(228,112,18)',cts:[1/120,1/60,1/30]},
+ iod:{g:'rx',samp:'Iod-Kaliumiodid-Lösung',sf:'I₂',c:0.025,tit:'Natriumthiosulfat-Lösung',tf:'Na₂S₂O₃',ct:0.1,ratio:0.5,vmax:20,cts:[.05,.1]}
+};
+const IND={
+ mo:{n:'Methylorange',r:'3,1–4,4',c:'rot → orange-gelb',comp:[{pK:[3.46],a:[[.05,.9,.75],[0,.32,1]],s:1}]},
+ mr:{n:'Methylrot',r:'4,4–6,2',c:'rot → gelb',comp:[{pK:[5.0],a:[[.05,1,.6],[0,.12,.85]],s:1}]},
+ btb:{n:'Bromthymolblau',r:'6,0–7,6',c:'gelb → blau',comp:[{pK:[7.1],a:[[0,.1,.85],[.95,.4,.05]],s:1}]},
+ pp:{n:'Phenolphthalein',r:'8,2–10,0',c:'farblos → pink',comp:[{pK:[9.4],a:[[0,0,0],[.08,1,.3]],s:1}]},
+ tp:{n:'Thymolphthalein',r:'9,3–10,5',c:'farblos → blau',comp:[{pK:[9.9],a:[[0,0,0],[.9,.5,.03]],s:1}]},
+ uni:{n:'Universalindikator',r:'1–14',c:'rot → gelb → grün → blauviolett',comp:[{pK:[1.65,8.9],a:[[.05,.8,.6],[0,.1,.6],[.8,.45,.05]],s:.45},{pK:[5.0],a:[[.05,1,.6],[0,.12,.85]],s:.5},{pK:[7.1],a:[[0,.1,.85],[.95,.4,.05]],s:.55},{pK:[9.4],a:[[0,0,0],[.08,1,.3]],s:.35}]}
+};
+const RXI={
+ ferroin:{n:'Ferroin',r:'E° ≈ 1,06 V',c:'rot → hellblau',E0:1.06,z:1,red:[.08,1.1,.75],ox:[.14,.05,0]},
+ dpa:{n:'Diphenylaminsulfonsäure',r:'E° ≈ 0,84 V',c:'farblos → violett',E0:.84,z:2,red:[0,0,0],ox:[.3,.8,.06]},
+ mb:{n:'Methylenblau',r:'E° ≈ 0,53 V',c:'farblos → blau',E0:.53,z:2,red:[0,0,0],ox:[1.1,.45,.05]}
+};
+const LAM={H:349.8,OH:198.6,Na:50.1,Cl:76.3,Ba:127.2,SO4:160,K:73.5,MnO4:61.3,Mn:107,Fe2:107,Fe3:204,I:76.8,I3:41.4,S2O3:170,S4O6:110,Ce4:280,Ce3:210,Cr2O7:140,Cr3:201};
+const ZZ={H:1,OH:-1,Na:1,Cl:-1,Ba:2,SO4:-2,K:1,MnO4:-1,Mn:2,Fe2:2,Fe3:3,I:-1,I3:-1,S2O3:-2,S4O6:-2,Ce4:4,Ce3:3,Cr2O7:-2,Cr3:3};
+const EQ={
+ hcl:`<p><span class="lbl">Summengleichung</span>HCl(aq) + NaOH(aq) → NaCl(aq) + H<sub>2</sub>O(l)</p><p><span class="lbl">Ionengleichung</span>H<sub>3</sub>O<sup>+</sup> + Cl<sup>−</sup> + Na<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O + Na<sup>+</sup> + Cl<sup>−</sup></p><p><span class="lbl">Neutralisation</span>H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O &nbsp; (ÄP bei pH = 7)</p>`,
+ hac:`<p><span class="lbl">Summengleichung</span>CH<sub>3</sub>COOH(aq) + NaOH(aq) → CH<sub>3</sub>COONa(aq) + H<sub>2</sub>O(l)</p><p><span class="lbl">Protolyse</span>CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O</p><p class="small">pK<sub>S</sub> = 4,76; Halbäquivalenzpunkt pH = pK<sub>S</sub> (Puffer); ÄP im Basischen (pH ≈ 8,7), da Acetat als schwache Base reagiert.</p>`,
+ h3po4:`<p><span class="lbl">1. Stufe</span>H<sub>3</sub>PO<sub>4</sub> + OH<sup>−</sup> → H<sub>2</sub>PO<sub>4</sub><sup>−</sup> + H<sub>2</sub>O &nbsp;(1. ÄP, pH ≈ 4,7)</p><p><span class="lbl">2. Stufe</span>H<sub>2</sub>PO<sub>4</sub><sup>−</sup> + OH<sup>−</sup> → HPO<sub>4</sub><sup>2−</sup> + H<sub>2</sub>O &nbsp;(2. ÄP, pH ≈ 9,7)</p><p class="small">pK<sub>S</sub>-Werte 2,15 / 7,20 / 12,35; die 3. Stufe ist in wässriger Lösung nicht titrierbar.</p>`,
+ naoh:`<p><span class="lbl">Summengleichung</span>NaOH(aq) + HCl(aq) → NaCl(aq) + H<sub>2</sub>O(l)</p><p><span class="lbl">Neutralisation</span>OH<sup>−</sup> + H<sub>3</sub>O<sup>+</sup> → 2 H<sub>2</sub>O</p>`,
+ nh3:`<p><span class="lbl">Summengleichung</span>NH<sub>3</sub>(aq) + HCl(aq) → NH<sub>4</sub>Cl(aq)</p><p><span class="lbl">Protolyse</span>NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup> → NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O</p><p class="small">pK<sub>S</sub>(NH<sub>4</sub><sup>+</sup>) = 9,25; ÄP im Sauren (pH ≈ 5,3).</p>`,
+ h2so4:`<p><span class="lbl">Summengleichung</span>H<sub>2</sub>SO<sub>4</sub>(aq) + Ba(OH)<sub>2</sub>(aq) → BaSO<sub>4</sub>(s)↓ + 2 H<sub>2</sub>O(l)</p><p><span class="lbl">Ionengleichung</span>2 H<sub>3</sub>O<sup>+</sup> + SO<sub>4</sub><sup>2−</sup> + Ba<sup>2+</sup> + 2 OH<sup>−</sup> → BaSO<sub>4</sub>(s) + 4 H<sub>2</sub>O</p><p class="small">Am ÄP liegen nahezu keine Ionen mehr gelöst vor: Leitfähigkeitsminimum nahe null.</p>`,
+ fe:`<p><span class="lbl">Oxidation (× 5)</span>Fe<sup>2+</sup> → Fe<sup>3+</sup> + e<sup>−</sup> &nbsp; <span class="ox">+II → +III</span></p><p><span class="lbl">Reduktion</span>MnO<sub>4</sub><sup>−</sup> + 8 H<sub>3</sub>O<sup>+</sup> + 5 e<sup>−</sup> → Mn<sup>2+</sup> + 12 H<sub>2</sub>O &nbsp; <span class="ox">+VII → +II</span></p><p><span class="lbl">Redoxreaktion</span>MnO<sub>4</sub><sup>−</sup> + 5 Fe<sup>2+</sup> + 8 H<sub>3</sub>O<sup>+</sup> → Mn<sup>2+</sup> + 5 Fe<sup>3+</sup> + 12 H<sub>2</sub>O</p><p class="small">Selbstindikation: erste bleibende Rosafärbung durch überschüssiges Permanganat. Ohne ausreichend Säure entsteht braunes MnO<sub>2</sub>.</p>`,
+ ox:`<p><span class="lbl">Oxidation (× 5)</span>H<sub>2</sub>C<sub>2</sub>O<sub>4</sub> + 2 H<sub>2</sub>O → 2 CO<sub>2</sub> + 2 H<sub>3</sub>O<sup>+</sup> + 2 e<sup>−</sup> &nbsp; <span class="ox">+III → +IV</span></p><p><span class="lbl">Reduktion (× 2)</span>MnO<sub>4</sub><sup>−</sup> + 8 H<sub>3</sub>O<sup>+</sup> + 5 e<sup>−</sup> → Mn<sup>2+</sup> + 12 H<sub>2</sub>O &nbsp; <span class="ox">+VII → +II</span></p><p><span class="lbl">Redoxreaktion</span>2 MnO<sub>4</sub><sup>−</sup> + 5 H<sub>2</sub>C<sub>2</sub>O<sub>4</sub> + 6 H<sub>3</sub>O<sup>+</sup> → 2 Mn<sup>2+</sup> + 10 CO<sub>2</sub> + 14 H<sub>2</sub>O</p><p class="small">Kinetisch gehemmt: bei 60–70 °C titrieren. Die gebildeten Mn<sup>2+</sup>-Ionen katalysieren die Reaktion (Autokatalyse), daher entfärben die ersten Tropfen langsam.</p>`,
+ ce:`<p><span class="lbl">Oxidation</span>Fe<sup>2+</sup> → Fe<sup>3+</sup> + e<sup>−</sup> &nbsp; <span class="ox">+II → +III</span></p><p><span class="lbl">Reduktion</span>Ce<sup>4+</sup> + e<sup>−</sup> → Ce<sup>3+</sup> &nbsp; <span class="ox">+IV → +III</span></p><p><span class="lbl">Redoxreaktion</span>Ce<sup>4+</sup> + Fe<sup>2+</sup> → Ce<sup>3+</sup> + Fe<sup>3+</sup></p><p class="small">Cerimetrie; ÄP-Potential ≈ (0,68 V + 1,44 V)/2 ≈ 1,06 V – passend zum Umschlagspotential von Ferroin (rot → hellblau).</p>`,
+ cr:`<p><span class="lbl">Oxidation (× 6)</span>Fe<sup>2+</sup> → Fe<sup>3+</sup> + e<sup>−</sup> &nbsp; <span class="ox">+II → +III</span></p><p><span class="lbl">Reduktion</span>Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> + 14 H<sub>3</sub>O<sup>+</sup> + 6 e<sup>−</sup> → 2 Cr<sup>3+</sup> + 21 H<sub>2</sub>O &nbsp; <span class="ox">+VI → +III</span></p><p><span class="lbl">Redoxreaktion</span>Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> + 6 Fe<sup>2+</sup> + 14 H<sub>3</sub>O<sup>+</sup> → 2 Cr<sup>3+</sup> + 6 Fe<sup>3+</sup> + 21 H<sub>2</sub>O</p><p class="small">Dichromat indiziert sich nicht selbst (grünes Cr<sup>3+</sup>). Indikator: Diphenylaminsulfonsäure, farblos → violett.</p>`,
+ iod:`<p><span class="lbl">Reduktion</span>I<sub>2</sub> + 2 e<sup>−</sup> → 2 I<sup>−</sup> &nbsp; <span class="ox">0 → −I</span></p><p><span class="lbl">Oxidation</span>2 S<sub>2</sub>O<sub>3</sub><sup>2−</sup> → S<sub>4</sub>O<sub>6</sub><sup>2−</sup> + 2 e<sup>−</sup> &nbsp; <span class="ox">+II → +2,5 (mittlere Oxidationszahl)</span></p><p><span class="lbl">Redoxreaktion</span>I<sub>2</sub> + 2 S<sub>2</sub>O<sub>3</sub><sup>2−</sup> → 2 I<sup>−</sup> + S<sub>4</sub>O<sub>6</sub><sup>2−</sup></p><p class="small">Iod liegt in KI-Lösung als I<sub>3</sub><sup>−</sup> vor. Stärke erst bei schwach gelber Lösung zugeben; der Iod-Stärke-Komplex färbt tiefblau.</p>`
+};
+
+/* ---------- Chemie ---------- */
+function alphas(pK,h){const n=pK.length,lh=Math.log10(h);const l=[];let acc=0,m=-1e9;for(let j=0;j<=n;j++){if(j>0)acc-=pK[j-1];const v=(n-j)*lh+acc;l.push(v);if(v>m)m=v}const e=l.map(v=>10**(v-m));const t=e.reduce((a,b)=>a+b,0);return e.map(v=>v/t)}
+function kap(c,extra,T){let k=0,I=0;for(const key in c){const v=Math.max(0,c[key]);k+=v*LAM[key];I+=.5*v*ZZ[key]**2}for(const [v,l,z] of extra){k+=v*l;I+=.5*v*z*z}return k*Math.max(.6,1-.55*Math.sqrt(I))*(1+.02*(T-25))}
+function volL(st,Vt){return (st.Vs+st.Vw+Vt)/1000}
+function abEval(st,Vt){
+ const V=volL(st,Vt);if(V<1e-5)return null;
+ const nS=st.cS*st.Vs/1000,nT=st.cTeff*Vt/1000;const n={Na:0,Cl:0,Ba:0,SO4:0};const weak=[];
+ switch(st.id){case'hcl':n.Cl+=nS;break;case'hac':weak.push({n:nS,pK:[4.76],z0:0,lam:[0,40.9]});break;case'h3po4':weak.push({n:nS,pK:[2.15,7.2,12.35],z0:0,lam:[0,36,114,207]});break;case'naoh':n.Na+=nS;break;case'nh3':weak.push({n:nS,pK:[9.25],z0:1,lam:[73.5,0]});break;case'h2so4':n.SO4+=nS;break}
+ n[st.sy.tIon]+=nT;const p=Math.min(n.Ba,n.SO4);n.Ba-=p;n.SO4-=p;
+ const c={};for(const k in n)c[k]=n[k]/V;const fixed=c.Na+2*c.Ba-c.Cl-2*c.SO4;weak.forEach(w=>w.C=w.n/V);
+ let lo=-1.5,hi=15.5;for(let i=0;i<52;i++){const m=(lo+hi)/2,h=10**-m;let f=h-1e-14/h+fixed;for(const w of weak){const a=alphas(w.pK,h);let s=0;a.forEach((x,j)=>s+=x*(w.z0-j));f+=w.C*s}if(f>0)lo=m;else hi=m}
+ const pH=(lo+hi)/2,h=10**-pH;c.H=h;c.OH=1e-14/h;const extra=[];for(const w of weak){const a=alphas(w.pK,h);a.forEach((x,j)=>{if(w.lam[j])extra.push([w.C*x,w.lam[j],w.z0-j])})}
+ const A=[.004,.002,0];const Vml=Math.max(V*1000,8);
+ for(const k in st.ind){const d=st.ind[k];if(!d||!IND[k])continue;const wgt=d*(50/Vml)*.7;for(const cp of IND[k].comp){const a=alphas(cp.pK,h);a.forEach((x,j)=>{for(let q=0;q<3;q++)A[q]+=wgt*cp.s*x*cp.a[j][q]})}}
+ return {pH,kappa:kap(c,extra,st.T),E:null,A,white:Math.min(.85,p/V*45),brown:0,V}
+}
+const PATH=4;
+function addA(A,eps,conc){for(let q=0;q<3;q++)A[q]+=eps[q]*conc*PATH}
+function rxEval(st,Vt,xK){
+ const V=volL(st,Vt);if(V<1e-5)return null;
+ const nS=st.cS*st.Vs/1000,nT=st.cTeff*Vt/1000,acid=st.acid>0,nH0=st.acid*.02;const A=[.004,.002,0];let E=null,pH=7,brown=0,c={};
+ if(nS<=0){c={K:0};if(st.id==='iod')c={Na:2*nT,S2O3:nT};else c={K:nT,MnO4:nT};if(st.id==='fe'||st.id==='ox')addA(A,[500,2300,600],nT/V);if(st.id==='ce')addA(A,[2,25,260],nT/V);if(st.id==='cr')addA(A,[30,300,900],nT/V);return {pH:7,kappa:kap(c,[],st.T),E:null,A,white:0,brown:0,V}}
+ if(st.id==='fe'){
+  const r=acid?5:3;const x=Math.min(nT,nS/r);const Fe2=nS-r*x,Fe3=r*x+nS*.001,Mn=nT-x;const Mn2=acid?x:0,MnO2=acid?0:x;
+  const H=acid?Math.max(nH0-8*x,1e-4*V):1e-3*V;const Hc=H/V;pH=-Math.log10(Hc);
+  if(Fe2>1e-5*nS)E=.68+.0592*Math.log10(Fe3/Fe2);else if(Mn>2e-6*nS)E=1.51+.0592/5*Math.log10((Mn/V)*Hc**8/Math.max(Mn2/V,1e-6));else E=(.68+5*(1.51+.0592/5*8*Math.log10(Hc)))/6;
+  c={H:Hc,SO4:(nS+st.acid*.01)/V,K:nT/V,MnO4:Mn/V,Mn:Mn2/V,Fe2:Fe2/V,Fe3:Fe3/V};
+  addA(A,[.8,.06,.6],Fe2/V);addA(A,[.05,.4,2],Fe3/V);addA(A,[500,2300,600],Mn/V);brown=Math.min(.9,MnO2/V*350);
+ }else if(st.id==='ce'){
+  const x=Math.min(nT,nS);const Fe2=nS-x,Fe3=x+nS*.001,Ce4=nT-x,Ce3=x;const H=acid?nH0:1e-2*V;const Hc=H/V;pH=-Math.log10(Hc);
+  if(Fe2>1e-5*nS)E=.68+.0592*Math.log10(Fe3/Fe2);else if(Ce4>1e-5*nS)E=1.44+.0592*Math.log10(Ce4/Ce3);else E=1.06;
+  c={H:Hc,SO4:(nS+2*nT+st.acid*.01)/V,Fe2:Fe2/V,Fe3:Fe3/V,Ce4:Ce4/V,Ce3:Ce3/V};
+  addA(A,[.8,.06,.6],Fe2/V);addA(A,[.05,.4,2],Fe3/V);addA(A,[2,25,260],Ce4/V);
+ }else if(st.id==='cr'){
+  const x=Math.min(nT,nS/6);const Fe2=nS-6*x,Fe3=6*x+nS*.001,Cr=nT-x,Cr3=2*x;const H=acid?Math.max(nH0-14*x,1e-4*V):1e-3*V;const Hc=H/V;pH=-Math.log10(Hc);
+  if(Fe2>1e-5*nS)E=.68+.0592*Math.log10(Fe3/Fe2);else if(Cr>2e-6*nS)E=1.33+.0592/6*Math.log10((Cr/V)*Hc**14/Math.max((Cr3/V)**2,1e-10));else E=(.68+6*(1.33+.0592/6*14*Math.log10(Hc)))/7;
+  c={H:Hc,SO4:(nS+st.acid*.01)/V,K:2*nT/V,Fe2:Fe2/V,Fe3:Fe3/V,Cr2O7:Cr/V,Cr3:Cr3/V};
+  addA(A,[.8,.06,.6],Fe2/V);addA(A,[.05,.4,2],Fe3/V);addA(A,[30,300,900],Cr/V);addA(A,[18,4,14],Cr3/V);
+ }else if(st.id==='ox'){
+  const xmax=Math.min(nT,nS*.4);const x=xK==null?xmax:Math.min(xK,xmax);const pend=nT-x;const Mn2=acid?x:0,MnO2=acid?0:x;
+  const H=acid?Math.max(nH0-3*x,1e-4*V):Math.max(nS*.6-2*x,1e-4*V);const Hc=H/V;pH=-Math.log10(Hc);
+  E=1.51+.0592/5*Math.log10(Math.max(pend/V,1e-9)*Hc**8/Math.max(Mn2/V,1e-5));
+  c={H:Hc,SO4:st.acid*.01/V,K:nT/V,MnO4:pend/V,Mn:Mn2/V};addA(A,[500,2300,600],pend/V);brown=Math.min(.9,MnO2/V*350);
+ }else{
+  const nKI=.004;const x=Math.min(nT/2,nS);const I2=nS-x,It=nKI+2*x,I3=Math.min(I2,It),If=It-I3,S4=x,S2=nT-2*x;
+  if(I2>1e-5*nS)E=.536+.0296*Math.log10((I2/V)/((If/V)**2));else if(S2>2e-5*nS)E=.08+.0296*Math.log10((S4/V)/((S2/V)**2));else E=.31;
+  c={K:nKI/V,Na:2*nT/V,I:If/V,I3:I3/V,S2O3:S2/V,S4O6:S4/V};pH=7;addA(A,[30,60,110],I3/V);
+  if(st.starch){addA(A,[35000,14000,2500],Math.max(I2,st.bound)/V)}
+ }
+ if(E!=null){const Vml=Math.max(V*1000,8);for(const k in st.ind){const d=st.ind[k],ri=RXI[k];if(!d||!ri)continue;const w=d*(50/Vml)*.75;const f=1/(1+10**((ri.E0-E)/(.0592/ri.z)));for(let q=0;q<3;q++)A[q]+=w*((1-f)*ri.red[q]+f*ri.ox[q])}}
+ return {pH,kappa:kap(c,[],st.T),E,A,white:0,brown,V}
+}
+function bulkView(){return Object.assign({},S,{ind:S.indMix})}
+function evalAt(st,Vt,kin){return st.sy.g==='ab'?abEval(st,Vt):rxEval(st,Vt,(kin&&st.id==='ox')?st.xR:null)}
+function colorOf(r){if(!r)return'#e6f0f5';const ch=r.A.map((a,i)=>Math.round([238,245,250][i]*10**-Math.min(a,4)));return`rgb(${ch[0]},${ch[1]},${ch[2]})`}
+function valueOf(r,m){if(!r)return null;return m==='pH'?r.pH:m==='kappa'?r.kappa:r.E}
+function titrColor(){return S.sy.dark?'rgb(62,8,70)':S.sy.col||'#dbe9f1'}
+function dropColor(){return S.sy.dark?'rgb(110,20,110)':S.sy.col||'#bcd6e6'}
+
+/* ---------- Zustand ---------- */
+let S;
+function fresh(){
+ const id=$('sys').value,sy=SYS[id];const unk=$('unk').checked;const cSin=+$('cS').value||sy.c;const f=unk?.85+Math.random()*.3:1;
+ const cT=+$('cT').value||sy.ct,titer=$('titer').checked?+(0.97+Math.random()*.06).toFixed(3):1,Vsel=Math.min(100,Math.max(1,+$('vS').value||20));
+ S={id,sy,cT,titer,Vsel,indQ:[],indT:0,cS:+(cSin*f).toPrecision(4),indMix:{},Vwat:0,cTeff:cT*titer,Vs:0,Vw:0,acid:0,starch:false,bound:0,ind:{},stirBar:false,
+  lowered:false,dyA:0,funnel:false,rinsed:false,C:0,ever:false,bubble:false,bubLeft:0,funnelRes:0,fillTo:null,
+  slot:'sample',sx:300,sy_:752,wx:590,wy:842,valve:0,power:false,rpm:0,rpmA:0,heatSet:25,T:25,phase:0,decoupled:false,
+  Vt:0,Vmix:0,xR:0,waste:0,startRead:null,consBefore:0,probeIn:false,disp:null,data:[],lastRecV:-1,drops:[],acc:0,
+  logged:{},log:[],pipT:0,streaming:false,starchEarly:false};
+ indOptions();$('pipL').textContent=fmt(Vsel,1)+' mL';$('bPip').textContent=`Probe pipettieren (${fmt(Vsel,1)} mL)`;
+ S.vmax=calcVmax();
+ applyMode(true);
+ const ms=$('meas');[...ms.options].forEach(o=>{o.hidden=(o.value==='E'&&sy.g==='ab')});if(ms.value==='E'&&sy.g==='ab')ms.value='none';
+ document.querySelectorAll('[data-g]').forEach(e=>e.style.display=e.dataset.g===sy.g?'':'none');
+ document.querySelectorAll('[data-only]').forEach(e=>e.style.display=e.dataset.only.split(',').includes(id)?'':'none');
+ $('eq').innerHTML=EQ[id];
+ $('titInfo').textContent=`Maßlösung: ${sy.tit} (${sy.tf}), c = ${cfmt(cT)} mol/L`+(titer!==1?`, Titer t = ${fmt(titer,3)}`:'')+'.'+(sy.dark?' Bei der dunklen KMnO₄-Lösung den oberen Meniskusrand ablesen.':'');
+ $('sampInfo').textContent=`Probe: ${sy.samp} (${sy.sf}), V = ${fmt(Vsel,1)} mL, c = `+($('unk').checked?'unbekannt':fmt(S.cS,S.cS<.01?4:3)+' mol/L')+'.'+(sy.note?' '+sy.note:'');
+ $('theo').disabled=$('unk').checked;$('cS').disabled=$('unk').checked;if($('unk').checked)$('theo').checked=false;
+ $('evOut').innerHTML='';$('log').innerHTML='';$('valve').value=0;$('csv').hidden=true;
+ syncButtons();
+}
+const real=()=>$('real').checked;
+function applyMode(quiet){
+ document.querySelectorAll('[data-real]').forEach(e=>e.style.display=real()?'':'none');$('simpleInfo').hidden=real();
+ if(!S||real())return;if(S.valve>0)closeValve();S.lowered=false;S.funnel=false;S.funnelRes=0;S.bubble=false;S.bubLeft=0;S.fillTo=null;
+ if(S.C<=0){S.C=50;S.ever=true;S.rinsed=true;if(!quiet)toast('Vereinfachter Ablauf: Bürette bis 0,00 mL gefüllt.')}
+ if(S.probeIn&&!sampleUnder())S.probeIn=false;syncButtons()}
+function log(type,txt,key){if(key){if(S.logged[key])return;S.logged[key]=1}const li=document.createElement('li');li.className=type;li.textContent=txt;$('log').appendChild(li)}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3400)}
+const R=()=>50-S.C;
+const cons=()=>S.consBefore+(S.startRead!==null?R()-S.startRead:0);
+const moving=()=>Math.abs(S.dyA-(S.lowered?160:0))>1;
+const sampleUnder=()=>!S.lowered&&S.slot==='sample'&&Math.abs(S.sx-300)<1;
+const target=()=>(!S.lowered&&S.slot==='waste')?'waste':(sampleUnder()?'sample':'none');
+function flow(a){if(a<6)return 0;if(a<30)return .02+(a-6)/24*.25;return .27+((a-30)/60)**1.5}
+function syncButtons(){
+ $('bLower').textContent=S.lowered?'Bürette anheben (Arbeitsposition)':'Bürette absenken';
+ $('bFunnel').textContent=S.funnel?'Trichter abnehmen':'Trichter aufsetzen';
+ $('bBar').textContent=S.stirBar?'Rührfisch entnehmen':'Rührfisch einlegen';
+ $('bProbe').textContent=S.probeIn?'Elektrode herausnehmen':'Elektrode eintauchen';
+ $('bSwap').textContent=S.slot==='sample'?'Abfall unter Bürette':'Probe unter Bürette';
+}
+
+/* ---------- Aktionen ---------- */
+function closeValve(){S.valve=0;$('valve').value=0}
+const ACT={
+ lower(){if(S.valve>0){toast('Zuerst den Hahn schließen.');return}
+  if(!S.lowered&&S.probeIn){S.probeIn=false;toast('Elektrode herausgenommen, Probe zur Seite gestellt.')}
+  S.lowered=!S.lowered;syncButtons();},
+ funnel(){S.funnel=!S.funnel;if(!S.funnel){if(S.lowered===false&&S.funnelRes>0)log('w','Trichter in Arbeitsposition abgenommen – Trichter besser direkt nach dem Befüllen abnehmen.','fnl2');S.funnelRes=0}
+  else if(!S.lowered)toast('Trichter oberhalb der Augenhöhe – zum Befüllen Bürette absenken.');syncButtons()},
+ rinse(){if(!S.lowered){toast('Zum Vorspülen die Bürette unter Augenhöhe absenken.');return}if(!S.funnel){toast('Trichter aufsetzen.');return}
+  if(S.C>0){toast('Vorspülen nur bei leerer Bürette.');return}S.rinsed=true;S.waste=Math.min(95,S.waste+5);
+  toast('Mit ca. 5 mL Maßlösung gespült, benetzt und über den Hahn in den Abfall abgelassen.');log('o','Bürette mit Maßlösung vorgespült.','rinse')},
+ fill(){if(S.fillTo!==null)return;
+  if(!real()){if(S.valve>0)closeValve();if(S.startRead!==null){S.consBefore+=R()-S.startRead;S.startRead=null}S.C=50;S.ever=true;toast('Bürette bis 0,00 mL gefüllt.');return}if(!S.lowered){toast('Nicht über Augenhöhe befüllen: Bürette zuerst absenken.');log('w','Versuch, die Bürette über Augenhöhe zu befüllen.','eye');return}
+  if(!S.funnel){toast('Ohne Trichter würde Maßlösung verschüttet – Trichter aufsetzen.');return}
+  if(S.valve>0){toast('Hahn schließen, sonst läuft die Lösung beim Befüllen aus.');return}
+  if(S.C>45){toast('Bürette ist bereits gefüllt.');return}
+  if(!S.rinsed&&!S.ever){S.cTeff=S.cT*S.titer*.985;log('e','Bürette nicht mit Maßlösung vorgespült: Restwasser verdünnt die Maßlösung (systematischer Fehler, ca. 1,5 %).','norinse')}
+  if(S.startRead!==null){S.consBefore+=R()-S.startRead;S.startRead=null}
+  if(!S.ever){S.bubble=true;S.bubLeft=.15}
+  S.fillTo=52.2+Math.random()*1.2;S.ever=true;S.funnelRes=.3},
+ pip(){if(S.Vs>0){toast('Probe ist bereits vorgelegt.');return}if(S.Vw+S.Vt+S.Vsel>150){toast('Becherglas (150 mL) würde überlaufen.');return}S.pipT=1.4},
+ water(){const w=+$('wP').value;if(S.Vs+S.Vw+S.Vt+w>150){toast('Becherglas (150 mL) würde überlaufen.');return}S.Vw+=w;S.Vwat+=w;toast(w+' mL dest. Wasser mit der Spritzflasche zugegeben.')},
+ bar(){if(!S.stirBar&&S.Vs===0)toast('Rührfisch eingelegt (Probe noch nicht vorgelegt).');S.stirBar=!S.stirBar;syncButtons()},
+ acid(){S.acid++;S.Vw+=10;toast('10 mL Schwefelsäure (c = 1 mol/L) zugegeben.');if(S.Vt>0&&S.acid===1)log('w','Säure erst während der Titration zugegeben.','lateacid')},
+ starch(){if(S.starch){toast('Stärke ist bereits zugegeben.');return}S.starch=true;S.Vw+=2;const nI=S.cS*S.Vs/1000;const x=Math.min(S.cTeff*S.Vmix/1000/2,nI);
+  if(S.Vs>0&&nI-x>.3*nI){S.starchEarly=true;S.bound=.04*nI;log('w','Stärke zu früh zugegeben: Iod wird im Stärke-Komplex festgehalten, der Umschlag wird schleppend.','starch')}
+  else toast('Stärkelösung zugegeben.')},
+ ind(k){k=k||$('indSel').value;if(S.indQ.length>4)return;S.indQ.push(k);if(S.indT<=0)S.indT=.55},
+ probe(){const m=$('meas').value;if(m==='none'){toast('Zuerst eine Messgröße wählen.');return}
+  if(!S.probeIn&&!sampleUnder()){toast('Probe zuerst unter die Bürette auf den Rührer stellen.');return}
+  S.probeIn=!S.probeIn;S.disp=null;syncButtons();if(S.probeIn&&S.Vs+S.Vw<35)toast('Elektrode taucht nicht ausreichend ein – Wasser zugeben.')}
+};
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.act]()));
+$('bSwap').onclick=()=>{if(S.lowered){toast('Bürette ist abgesenkt – erst anheben.');return}if(S.valve>0){toast('Zuerst den Hahn schließen.');return}
+ if(S.probeIn&&S.slot==='sample'){S.probeIn=false;toast('Elektrode herausgenommen.')}S.slot=S.slot==='sample'?'waste':'sample';syncButtons()};
+$('valve').oninput=e=>{S.valve=+e.target.value};
+$('bClose').onclick=closeValve;
+$('bDrop').onclick=singleDrop;
+function singleDrop(){if(S.valve>0)return;if(S.lowered||moving()){toast('Bürette ist nicht in Arbeitsposition.');return}if(S.C<DROP){toast('Bürette leer.');return}
+ const t=target();if(t==='none'){toast('Kein Gefäß unter der Bürette.');return}checkStart(t);S.C-=DROP;spawnDrop(t)}
+function checkStart(t){
+ if(t!=='sample'||S.startRead!==null||S.Vs===0)return;S.startRead=R();
+ if(S.startRead<-.005)log('e','Titration begonnen, obwohl der Meniskus oberhalb der Nullmarke stand: Anfangswert nicht ablesbar.','zero');
+ else if(S.consBefore===0&&S.startRead>.3)log('w',`Nullpunkt nicht eingestellt (Start bei ${fmt(S.startRead,2)} mL) – Differenz bilden.`,'zero2');
+ if(S.funnel)log('e','Trichter nicht abgenommen: nachlaufende Lösung verfälscht den Bürettenstand.','fnl');
+ if(S.bubble)log('w','Luftblase in der Bürettenspitze nicht entfernt.','bub1');
+ if(!S.stirBar)log('w','Ohne Rührfisch titriert: schlechte Durchmischung.','nobar');
+ if(S.sy.g==='ab'&&$('meas').value==='none'&&!Object.keys(S.ind).length)log('w','Weder Indikator noch Messgerät – Endpunkt nicht erkennbar.','noind');
+ if(['fe','ox','ce','cr'].includes(S.id)&&S.acid===0)log('e','Ohne Schwefelsäure titriert: Permanganat wird nur zu braunem MnO₂ reduziert (falsches Stoffmengenverhältnis).','noacid');
+ if(S.id==='ox'&&S.T<50)log('w','Oxalsäure nicht erwärmt: die Reaktion verläuft bei Raumtemperatur sehr langsam.','cold');
+}
+function addInd(k){const info=IND[k]||RXI[k];S.ind[k]=(S.ind[k]||0)+1;S.Vw+=.05;toast(`1 Tropfen ${info.n} zugegeben.`);
+ if(S.Vs===0)log('w','Indikator vor der Probe zugegeben.','indfirst');if(S.ind[k]===6)log('w','Viel Indikator: Indikatoren sind selbst schwache Säuren bzw. Redoxpaare und verfälschen bei großer Menge das Ergebnis.','muchind');
+ if(Object.keys(S.ind).filter(x=>S.ind[x]).length===2)log('w','Mehrere Indikatoren gemischt: Mischfarben erschweren das Erkennen des Umschlags.','mixind')}
+function cfmt(c){return c<.02&&Math.abs(c*60-Math.round(c*60))<1e-9?fmt(c,5)+' (1/'+Math.round(1/c)+')':fmt(c,c<.05?3:2)}
+function calcVmax(){const vep=S.cS*S.Vsel/(S.sy.ratio*S.cTeff);return Math.min(100,Math.max(10,Math.ceil(vep*(S.id==='h3po4'?2.4:2)/5)*5))}
+function indOptions(){const L=S.sy.g==='ab'?IND:RXI;const o=Object.entries(L).map(([k,i])=>`<option value="${k}">${i.n}</option>`).join('');$('indSel').innerHTML=o;$('indSel2').innerHTML=o;
+ const d=S.sy.ind&&L[S.sy.ind]?S.sy.ind:Object.keys(L)[0];$('indSel').value=d;$('indSel2').value=d;
+ $('indTab').innerHTML=Object.values(L).map(i=>`<tr><td>${i.n}</td><td>${i.r}</td><td>${i.c}</td></tr>`).join('');$('thR').textContent=S.sy.g==='ab'?'Umschlag (pH)':'Umschlagspotential';
+ $('indNote').innerHTML=S.sy.g==='ab'?'Farbumschlag berechnet über das Protolysegleichgewicht des Indikators (Anteil der Base-Form 1/(1+10<sup>pK<sub>S</sub>−pH</sup>)).':'Redoxindikatoren: Anteil der oxidierten Form nach Nernst, 1/(1+10<sup>(E°−E)·z/0,059 V</sup>). Permanganat färbt selbst (Selbstindikation); in der Iodometrie dient Stärke als Indikator.'}
+function deliver(v,t){if(t==='sample')S.Vt+=v;else if(t==='waste')S.waste=Math.min(100,S.waste+v)}
+
+/* ---------- SVG-Aufbau ---------- */
+const NS='http://www.w3.org/2000/svg';
+{let h='';for(let i=0;i<=50;i++){const y=120+i*8,maj=i%5===0;h+=`<line x1="292" x2="${292+(maj?11:5)}" y1="${y}" y2="${y}" stroke="#1d3d55" stroke-width="${maj?1:.7}"/>`;if(maj)h+=`<text x="314" y="${y+4}" font-size="11" fill="#1d3d55" font-family="Barlow">${i}</text>`}$('ticks').innerHTML=h}
+const dropEls=[];for(let i=0;i<10;i++){const c=document.createElementNS(NS,'ellipse');c.setAttribute('rx','2.6');c.setAttribute('ry','3.4');c.setAttribute('opacity','0');$('drops').appendChild(c);dropEls.push(c)}
+function spawnDrop(t){S.drops.push({y:630+S.dyA,vy:60,t})}
+const KB=1.25;
+function surfY(t){if(t==='sample'){const v=S.Vs+S.Vw+S.Vt;return S.sy_-KB*(4+Math.min(v*.8,134))}if(t==='waste')return S.wy-4-S.waste;return 842}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+const lab=$('lab');
+/* Hahn */
+{let drag=null;const hit=$('cockHit');
+ hit.addEventListener('pointerdown',e=>{e.preventDefault();hit.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,t:performance.now(),moved:false}});
+ hit.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;if(!drag.moved)return;
+  if(S.lowered||moving()){return}const p=svgPt(lab,e);const dx=p.x-300,dy=p.y-(563+S.dyA);const a=Math.abs(Math.atan2(dy,dx))*180/Math.PI;S.valve=Math.round(90-Math.abs(a-90));$('valve').value=S.valve});
+ const up=e=>{if(!drag)return;if(!drag.moved&&performance.now()-drag.t<350){if(S.valve>0)closeValve();else singleDrop()}else if(S.lowered)toast('Bürette ist abgesenkt – zum Titrieren anheben.');drag=null};
+ hit.addEventListener('pointerup',up);hit.addEventListener('pointercancel',up);}
+/* Drehknöpfe */
+function knob(el,get,set,min,max){let on=false;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);on=true});
+ el.addEventListener('pointermove',e=>{if(!on)return;const c=el.querySelector('circle');const cx=+c.getAttribute('cx'),cy=+c.getAttribute('cy');const p=svgPt(lab,e);let a=Math.atan2(p.x-cx,-(p.y-cy))*180/Math.PI;if(a>135||a<-135)a=(get()-min)/(max-min)>.5?135:-135;set(min+(a+135)/270*(max-min))});
+ const off=()=>on=false;el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off)}
+knob($('kS'),()=>S.rpm,v=>{S.rpm=Math.round(v/10)*10},0,1500);
+knob($('kH'),()=>S.heatSet,v=>{S.heatSet=Math.round(v)},25,120);
+$('pwr').addEventListener('click',()=>{S.power=!S.power;toast(S.power?'Rührer eingeschaltet – Drehzahl am Drehregler einstellen.':'Rührer ausgeschaltet.')});
+
+/* ---------- Simulation ---------- */
+let recT=0,uiT=0,graphDirty=true;
+function step(dt){
+ S.dyA+=((S.lowered?160:0)-S.dyA)*(1-Math.exp(-dt*6));
+ const st=(S.lowered||S.slot==='waste')?[468,842]:[300,752];const wt=(!S.lowered&&S.slot==='waste')?[300,752]:[586,842];
+ const k=1-Math.exp(-dt*7);S.sx+=(st[0]-S.sx)*k;S.sy_+=(st[1]-S.sy_)*k;S.wx+=(wt[0]-S.wx)*k;S.wy+=(wt[1]-S.wy)*k;
+ if(S.pipT>0){S.pipT-=dt;if(S.pipT<=0){S.Vs=S.Vsel;toast(fmt(S.Vsel,1)+' mL Probe mit der Vollpipette vorgelegt.')}}
+ if(S.indT>0){S.indT-=dt;if(S.indT<=0){const k=S.indQ.shift();addInd(k);if(S.indQ.length)S.indT=.55}}
+ if(S.fillTo!==null){S.C=Math.min(S.fillTo,S.C+14*dt);if(S.C>=S.fillTo){S.fillTo=null;toast('Bürette befüllt. Trichter abnehmen, Luftblase entfernen, Nullpunkt einstellen.')}}
+ const onStir=S.slot==='sample'&&!S.lowered;
+ S.rpmA+=((S.power?S.rpm:0)-S.rpmA)*(1-Math.exp(-dt/.6));
+ if(S.stirBar&&onStir&&S.rpmA>1300&&!S.decoupled&&S.Vs>0){S.decoupled=true;toast('Rührfisch ist aus der Magnetkopplung gesprungen – Drehzahl reduzieren.');log('w','Drehzahl zu hoch: Rührfisch entkoppelt.','dec')}
+ if(S.decoupled&&S.rpmA<350)S.decoupled=false;
+ const stirring=S.stirBar&&onStir&&S.rpmA>30&&!S.decoupled;
+ if(S.probeIn&&stirring&&S.rpmA>1000)log('w','Hohe Drehzahl mit eingetauchter Elektrode: Bruchgefahr durch den Rührfisch.','elec');
+ S.phase+=(stirring?Math.min(S.rpmA,900):0)/60*2*Math.PI*dt*.5+(S.decoupled&&S.power?(Math.random()-.5)*.8:0);
+ const heat=S.power&&S.heatSet>26&&onStir;const tT=heat?S.heatSet:25;S.T+=(tT-S.T)*(1-Math.exp(-dt/(heat?(stirring?22:40):240)));
+ if(S.T>85&&S.id==='ox')log('w','Über 85 °C: Oxalsäure zersetzt sich teilweise.','hot');
+ const U=S.Vt-S.Vmix;const km=stirring?.25+S.rpmA/1500*3.5:(S.decoupled?.12:.035);S.Vmix+=U*(1-Math.exp(-km*dt));
+ for(const k in S.ind){const m0=S.indMix[k]||0;S.indMix[k]=m0+(S.ind[k]-m0)*(1-Math.exp(-(km+.02)*dt))}
+ if(S.id==='ox'&&S.Vs>0){const V=volL(S,S.Vmix);const pend=S.cTeff*S.Vmix/1000-S.xR;if(pend>0){const kk=.004*Math.exp(7217*(1/298.15-1/(S.T+273.15)))*(1+3000*S.xR/V)*(stirring?1:.6);
+  const dx=Math.min(pend*(1-Math.exp(-kk*dt)),Math.max(0,S.cS*S.Vs/1000*.4-S.xR));S.xR+=dx}}
+ if(S.bound>0){const nI=S.cS*S.Vs/1000;const I2=nI-Math.min(S.cTeff*S.Vmix/2000,nI);if(I2<S.bound)S.bound*=Math.exp(-(stirring?.05:.012)*dt)}
+ if(S.funnel&&S.funnelRes>0&&S.fillTo===null){const d=Math.min(S.funnelRes,.012*dt);S.funnelRes-=d;S.C+=d;if(S.startRead!==null)log('e','Trichter nicht abgenommen: nachlaufende Lösung verfälscht den Bürettenstand.','fnl')}
+ const rate=flow(S.valve);S.streaming=false;
+ if(rate>0){
+  if(S.lowered||moving()){closeValve();toast('Bürette ist nicht in Arbeitsposition – Hahn geschlossen.')}
+  else if(S.C<=0){closeValve();S.C=0;toast('Bürette leer – nachfüllen.')}
+  else{const t=target();if(t==='none'){closeValve();toast('Kein Gefäß unter der Bürette!')}else{
+   checkStart(t);let vol=Math.min(rate*dt,S.C);S.C-=vol;
+   if(S.bubble&&rate>.5){const b=Math.min(vol,S.bubLeft);S.bubLeft-=b;vol-=b;if(S.bubLeft<=0){S.bubble=false;toast('Luftblase aus der Spitze ausgetrieben.');if(t==='sample'&&S.Vs>0)log('e','Luftblase während der Titration ausgetrieben: Verbrauch ca. 0,15 mL zu groß abgelesen.','bub2');else log('o','Luftblase entfernt.','bubok')}}
+   if(rate<.3){S.acc+=vol;while(S.acc>=DROP){S.acc-=DROP;spawnDrop(t)}}else{S.streaming=true;deliver(vol,t)}}}
+ }
+ for(const d of S.drops){d.vy+=1400*dt;d.y+=d.vy*dt;if(d.y>=surfY(d.t)){deliver(DROP,d.t);d.done=true}}
+ S.drops=S.drops.filter(d=>!d.done);
+ /* Messwert */
+ const m=$('meas').value;const valid=S.probeIn&&sampleUnder()&&S.Vs+S.Vw+S.Vt>=35&&m!=='none';
+ if(valid){const r=evalAt(bulkView(),S.Vmix,true);let v=valueOf(r,m);if(v!=null){const tau=m==='pH'?1.1:m==='kappa'?.5:1.4;if(S.disp===null)S.disp=v;S.disp+=(v-S.disp)*(1-Math.exp(-dt/tau))}}else S.disp=null;
+ recT+=dt;if(recT>.3){recT=0;if($('auto').checked&&valid&&S.disp!==null&&S.Vt-S.lastRecV>=.02){record()}}
+}
+function record(){const m=$('meas').value;if(S.disp===null||m==='none'){toast('Kein gültiger Messwert (Elektrode eingetaucht?).');return}
+ const noise=m==='pH'?(Math.random()-.5)*.01:m==='kappa'?S.disp*(Math.random()-.5)*.004:(Math.random()-.5)*.002;S.data.push({v:S.Vt,y:S.disp+noise});S.lastRecV=S.Vt;graphDirty=true}
+
+/* ---------- Darstellung ---------- */
+function liqPath(V,d,hw,scale,top){if(V<=0.01)return'';const h=-4-Math.min(V*scale,top);const yw=h-d*.35,yc=h+d;
+ return`M${-hw},-4 L${-hw},${yw} C${-hw+30},${yw} -14,${yc} 0,${yc} C14,${yc} ${hw-30},${yw} ${hw},${yw} L${hw},-4 Z`}
+function render(){
+ $('bur').setAttribute('transform',`translate(0,${S.dyA})`);
+ const y=120+R()*8;const bl=$('bLiq');
+ if(S.C>0){bl.setAttribute('y',y);bl.setAttribute('height',Math.max(0,550-y));bl.setAttribute('fill',titrColor());bl.setAttribute('opacity',S.sy.dark?.95:.75);$('bMen').setAttribute('d',`M292,${y-3} Q300,${y+3} 308,${y-3}`)}else{bl.setAttribute('height',0);$('bMen').setAttribute('d','')}
+ $('stemLiq').setAttribute('opacity',S.ever?1:0);$('stemLiq').setAttribute('fill',titrColor());
+ $('tipLiq').setAttribute('opacity',S.ever?1:0);$('tipLiq').setAttribute('fill',titrColor());$('bub').setAttribute('opacity',S.bubble?1:0);
+ $('cock').setAttribute('transform',`rotate(${-S.valve} 300 563)`);
+ $('funnel').setAttribute('opacity',S.funnel?1:0);
+ $('eye').style.display=$('help').checked?'':'none';
+ const dc=dropColor();
+ dropEls.forEach((el,i)=>{const d=S.drops[i];if(d){el.setAttribute('cx',300);el.setAttribute('cy',d.y);el.setAttribute('fill',dc);el.setAttribute('opacity',.95)}else el.setAttribute('opacity',0)});
+ const sm=$('stream');if(S.streaming){sm.setAttribute('y1',630+S.dyA);sm.setAttribute('y2',surfY(target()));sm.setAttribute('stroke',dc);sm.setAttribute('opacity',.9)}else sm.setAttribute('opacity',0);
+ /* Probe */
+ $('samp').setAttribute('transform',`translate(${S.sx},${S.sy_}) scale(${KB})`);
+ $('dropper').setAttribute('opacity',S.indT>0?1:0);if(S.indT>0){const k=S.indQ[0];{const sl=-(4+Math.min((S.Vs+S.Vw+S.Vt)*.8,134))-60;$('indDrop').setAttribute('cy',-156+(1-S.indT/.55)**2*(sl+156))}$('indDrop').setAttribute('fill',k==='pp'||k==='tp'||k==='dpa'||k==='mb'?'#e8eef2':k==='btb'?'#c9a400':k==='ferroin'?'#c0202a':'#d34a1a')}
+ const Vtot=S.Vs+S.Vw+S.Vt;const onStir=sampleUnder();const stirring=S.stirBar&&onStir&&S.rpmA>30&&!S.decoupled;
+ const d=stirring?Math.min(30,(S.rpmA/1500)**2*34,Vtot*.8*.5):0;
+ const bv=bulkView();const bulk=evalAt(bv,S.Vmix,true);const p=liqPath(Vtot,d,55,.8,134);
+ $('sLiq').setAttribute('d',p);$('sLiq').setAttribute('fill',colorOf(bulk));$('sTurb').setAttribute('d',p);$('sMno2').setAttribute('d',p);$('cpLp').setAttribute('d',p);
+ $('sTurb').setAttribute('opacity',bulk?bulk.white:0);$('sMno2').setAttribute('opacity',bulk?bulk.brown:0);
+ const h=-4-Math.min(Vtot*.8,134);const depth=-4-h;
+ if(Vtot>0.01){$('sSurf').setAttribute('d',`M-55,${h-d*.35} C-25,${h-d*.35} -14,${h+d} 0,${h+d} C14,${h+d} 25,${h-d*.35} 55,${h-d*.35}`)}else $('sSurf').setAttribute('d','');
+ const U=S.Vt-S.Vmix;const pT=$('plT');
+ if(U>.003&&Vtot>2){const col=colorOf(evalAt(bv,S.Vmix+U*22,true));['plT0','plT1','plT2'].forEach(id=>$(id).setAttribute('stop-color',col));
+  const sp=Math.min(1,U/.25);
+  if(stirring){pT.setAttribute('cx',0);pT.setAttribute('cy',h+d+depth*.45);pT.setAttribute('rx',30+40*sp);pT.setAttribute('ry',depth*.35+4);pT.setAttribute('opacity',Math.min(.75,U/.12))}
+  else{pT.setAttribute('cx',0);pT.setAttribute('cy',h+Math.min(depth*.5,6+U*160));pT.setAttribute('rx',10+28*sp);pT.setAttribute('ry',Math.min(depth*.5,8+U*150));pT.setAttribute('opacity',Math.min(.9,U/.06))}}
+ else pT.setAttribute('opacity',0);
+ let ui=0;const loc={};for(const k in S.ind){const r=S.ind[k]-(S.indMix[k]||0);ui+=r;loc[k]=(S.indMix[k]||0)+r*5}
+ const pI=$('plI');if(ui>.02&&Vtot>2){const col=colorOf(evalAt(Object.assign({},S,{ind:loc}),S.Vmix,true));['plI0','plI1','plI2'].forEach(id=>$(id).setAttribute('stop-color',col));
+  const age=Math.min(1,1-ui/Math.max(1,ui));const sp=stirring?1:Math.min(1,1.2-ui);pI.setAttribute('cx',stirring?0:-38);pI.setAttribute('cy',h+Math.min(depth*.5,10+sp*depth*.4));pI.setAttribute('rx',stirring?50:12+sp*30);pI.setAttribute('ry',Math.min(depth*.5,8+sp*depth*.45));pI.setAttribute('opacity',Math.min(.9,ui*.9))}
+ else pI.setAttribute('opacity',0);
+ const bar=$('barL'),bb=$('barBlur');if(S.stirBar){const L=18,a=S.phase;bar.setAttribute('x1',-L*Math.cos(a));bar.setAttribute('x2',L*Math.cos(a));bar.setAttribute('y1',-11-L*Math.sin(a)*.25);bar.setAttribute('y2',-11+L*Math.sin(a)*.25);
+  const fast=stirring&&S.rpmA>500;bar.setAttribute('opacity',fast?.55:1);bb.setAttribute('opacity',fast?.45:0)}else{bar.setAttribute('opacity',0);bb.setAttribute('opacity',0)}
+ $('pip').setAttribute('opacity',S.pipT>0?1:0);
+ /* Abfall */
+ $('wst').setAttribute('transform',`translate(${S.wx},${S.wy})`);const wh=Math.min(S.waste,100);$('wLiq').setAttribute('y',-4-wh);$('wLiq').setAttribute('height',wh);$('wLiq').setAttribute('fill',S.sy.dark?'rgb(150,40,140)':S.sy.col||'#dbe9f1');
+ /* Rührer */
+ $('kSi').setAttribute('transform',`rotate(${-135+S.rpm/1500*270} 340 790)`);$('kHi').setAttribute('transform',`rotate(${-135+(S.heatSet-25)/95*270} 392 790)`);
+ $('pwrK').setAttribute('y',S.power?779:793);$('pwrK').setAttribute('fill',S.power?'#d9541c':'#7a828a');
+ $('lcdR').textContent=S.power?`${Math.round(S.rpmA)} rpm`:'';$('lcdT').textContent=S.power?(S.heatSet>26?`${Math.round(S.heatSet)} °C`:'Heizen aus'):'';
+ const heat=S.power&&S.heatSet>26;$('hLed').setAttribute('fill',heat?'#ff7a2a':'#4a2a1a');$('heatGlow').setAttribute('opacity',heat?Math.min(1,(S.heatSet-25)/70):0);
+ /* Elektrode + Gerät */
+ const m=$('meas').value;$('meter').style.display=m==='none'?'none':'';
+ const ex=S.sx+45*KB,eTop=S.sy_-240;const show=S.probeIn&&m!=='none';
+ $('elec').setAttribute('opacity',show?1:0);$('elec').setAttribute('transform',`translate(${ex},${eTop})`);
+ $('eRod').setAttribute('height',212);$('eTip').setAttribute('cy',212);$('eTip').setAttribute('fill',m==='pH'?'#d8e6ee':m==='E'?'#c9ced3':'#2d3238');$('eLbl').textContent=m==='pH'?'pH':m==='E'?'Pt':'LF';
+ $('cable').setAttribute('d',show&&m!=='none'?`M546,348 C546,430 ${ex},${eTop-90} ${ex},${eTop}`:'');
+ $('meterLbl').textContent=m==='pH'?'pH-Meter':m==='kappa'?'Konduktometer':'Potentiometer';
+ $('lcd').textContent=S.disp===null?'----':m==='pH'?fmt(S.disp,2):m==='kappa'?fmt(S.disp,S.disp<10?3:2):fmt(S.disp*1000,0)+' mV';
+ $('mLed').setAttribute('fill',S.disp===null?'#3c4a3c':'#5be07f');
+}
+function loupe(){
+ const g=$('loupe');if(!S.ever){g.innerHTML='<text x="70" y="104" text-anchor="middle" font-size="14" fill="#7b8a94" font-family="Barlow">leer</text>';return}
+ const r=R();let h=`<rect x="40" y="0" width="60" height="200" fill="#f3f8fb"/>`;const col=titrColor();
+ h+=`<path d="M40,94 Q70,106 100,94 L100,200 L40,200 Z" fill="${col}" opacity="${S.sy.dark?.95:.8}"/><path d="M40,94 Q70,106 100,94" stroke="#46616f" stroke-width="1.2" fill="none"/>`;
+ for(let i=Math.ceil((r-2.6)*10);i<=Math.floor((r+2.6)*10);i++){const v=i/10;if(v<0||v>50)continue;const y=100+(v-r)*38;const maj=i%10===0,half=i%5===0;
+  h+=`<line x1="40" x2="${40+(maj?30:half?20:11)}" y1="${y}" y2="${y}" stroke="#1d3d55" stroke-width="${maj?1.4:.8}"/>`;if(maj)h+=`<text x="104" y="${y+5}" font-size="14" fill="#1d3d55" font-family="Barlow" font-weight="600">${i/10}</text>`}
+ if(r<-.05)h+=`<text x="70" y="40" text-anchor="middle" font-size="11" fill="#b3261e" font-family="Barlow">über 0</text>`;
+ h+=`<line x1="0" x2="140" y1="100" y2="100" stroke="#d9541c" stroke-dasharray="4 3"/>`;g.innerHTML=h}
+function contents(){
+ const sy=S.sy,unk=$('unk').checked,r=[];const nmm=(c,v)=>fmt(c*v,3);
+ if(S.Vs>0)r.push([`Probe: ${sy.samp}`+(unk?' (c unbekannt)':` (${fmt(S.cS,S.cS<.01?4:3)} mol/L)`),S.Vs,unk?'?':nmm(S.cS,S.Vs)]);
+ if(S.Vwat>0)r.push(['Destilliertes Wasser',S.Vwat,'']);
+ if(S.acid>0)r.push(['Schwefelsäure (1 mol/L)',S.acid*10,nmm(1,S.acid*10)]);
+ if(S.starch)r.push(['Stärkelösung',2,'']);
+ for(const k in S.ind)if(S.ind[k])r.push([`${(IND[k]||RXI[k]).n} (${S.ind[k]} Tropfen)`,S.ind[k]*.05,'']);
+ if(S.Vt>0)r.push([`Maßlösung: ${sy.tf} (${cfmt(S.cT)} mol/L${S.titer!==1?', t = '+fmt(S.titer,3):''})`,S.Vt,nmm(S.cT*S.titer,S.Vt)]);
+ const tot=S.Vs+S.Vw+S.Vt;
+ $('cont').innerHTML=r.length?r.map(x=>`<tr><td>${x[0]}</td><td class="num">${fmt(x[1],2)}</td><td class="num">${x[2]}</td></tr>`).join('')+`<tr><td><b>Gesamt</b></td><td class="num"><b>${fmt(tot,2)}</b></td><td></td></tr>`:'<tr><td colspan="3" class="small">Becherglas leer</td></tr>';
+ if(S.Vs>0&&!unk){const tau=S.cT*S.titer*S.Vt*sy.ratio/(S.cS*S.Vs)*100;$('tau').textContent=`Titrationsgrad τ = n(Maßlösung) · ${sy.ratio===1?'1':sy.ratio===2.5?'5/2':sy.ratio===.5?'1/2':sy.ratio} / n(Probe) = ${fmt(tau,1)} %`+(S.id==='h3po4'?' (bezogen auf die 1. Stufe)':'')}else $('tau').textContent=S.Vs>0?'Titrationsgrad: unbekannt (Probe unbekannter Konzentration).':'';
+}
+function crossings(fn,vmax,L){const N=800;let prev=fn(0);const out=[];for(let i=1;i<=N;i++){const v=vmax*i/N,f=fn(v);if((prev-L)*(f-L)<=0&&prev!==f){out.push(vmax*(i-1)/N+(L-prev)/(f-prev)*vmax/N)}prev=f}return out}
+function calcReport(){
+ const sy=S.sy;const st=Object.assign({},S,{T:25,bound:0,ind:{},xR:0,acid:Math.max(S.acid,sy.g==='rx'&&S.id!=='iod'?1:0),Vs:S.Vsel,Vw:S.Vw>0?S.Vw:30,cTeff:S.cT*S.titer});
+ const vep=S.cS*S.Vsel/(sy.ratio*st.cTeff);const eps=S.id==='h3po4'?[vep,2*vep]:[vep];const vmax=Math.min(150,Math.max(eps[eps.length-1]*2.2,5));
+ let h=`<p><span class="lbl">Stoffmengen</span>n(Probe) = ${fmt(S.cS*S.Vsel,4)} mmol · c(Maßlösung)${S.titer!==1?' · t':''} = ${fmt(st.cTeff,5)} mol/L</p>`;
+ eps.forEach((v,i)=>{const r=evalAt(st,v,false);h+=`<p><span class="lbl">${eps.length>1?(i+1)+'. ':''}Äquivalenzpunkt</span><b>V = ${fmt(v,2)} mL</b>`+(sy.g==='ab'?` · pH am ÄP = ${fmt(r.pH,2)}`:` · E am ÄP ≈ ${fmt(r.E,3)} V`)+`</p>`});
+ if(vep>50)h+=`<p class="e">Mehr als 50 mL: Die Bürette muss nachgefüllt werden – Vorlage oder Konzentrationen anpassen.</p>`;
+ if(S.Vw===0)h+=`<p class="small">Berechnung mit 30 mL Verdünnungswasser (noch kein Wasser zugegeben).</p>`;
+ const rows=[];const near=eps[0];
+ const pick=(arr,t)=>arr.length?arr.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a):null;
+ const add=(name,fn,key,note)=>{const a=pick(crossings(fn,vmax,.1),near),b=pick(crossings(fn,vmax,.9),near),m=pick(crossings(fn,vmax,.5),near);
+  if(a==null||b==null||m==null){rows.push([name,'kein Umschlag im Bereich','','',key,'e']);return}const lo=Math.min(a,b),hi=Math.max(a,b);const dev=m-near;
+  const ok=Math.abs(dev)<=.05&&hi-lo<=.15?['geeignet','o']:Math.abs(dev)<=.25&&hi-lo<=1.5?['bedingt','w']:['ungeeignet','e'];
+  rows.push([name+(note?` <span class="small">${note}</span>`:''),`${fmt(lo,2)} – ${fmt(hi,2)}`,fmt(m,2),`${dev>=0?'+':''}${fmt(dev,2)} · ${ok[0]}`,key,ok[1]])};
+ if(sy.g==='ab'){for(const k in IND){if(k==='uni'){rows.push([IND[k].n,'kontinuierlicher Farbverlauf','','für Endpunkt ungeeignet',k,'w']);continue}const pK=IND[k].comp[0].pK[0];add(`${IND[k].n} (pK<sub>S</sub> ${fmt(pK,2)})`,v=>alphas([pK],10**-evalAt(st,v,false).pH)[1],k)}}
+ else{
+  if(S.id==='fe'||S.id==='ox'){const V0=st.Vs+st.Vw;add('Selbstindikation KMnO<sub>4</sub>',v=>{const ex=Math.max(0,st.cTeff*v/1000-S.cS*S.Vsel/1000/sy.ratio);const A=ex/((V0+v)/1000)*2300*PATH;return Math.min(1,A/.1)},'self','(erste bleibende Rosafärbung)')}
+  if(S.id==='iod'){const V0=st.Vs+st.Vw+2;add('Stärke',v=>{const I2=Math.max(0,S.cS*S.Vsel/1000-st.cTeff*v/2000);return 1-Math.min(1,I2/((V0+v)/1000)*35000*PATH/.3)},'starch','(blau → farblos)')}
+  for(const k in RXI){const ri=RXI[k];add(`${ri.n} (E° ${fmt(ri.E0,2)} V)`,v=>{const E=evalAt(st,v,false).E;return E==null?0:1/(1+10**((ri.E0-E)/(.0592/ri.z)))},k)}}
+ h+=`<table><thead><tr><th>Indikator</th><th class="num">Umschlag V / mL</th><th class="num">Mitte</th><th class="num">Abw. vom ÄP</th></tr></thead><tbody>`+rows.map(r=>`<tr class="${S.ind[r[4]]?'hi':''}"><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num ${r[5]}">${r[3]}</td></tr>`).join('')+`</tbody></table>`;
+ h+=`<p class="small">Umschlag: 10 % bis 90 % der Indikator-Umfärbung (bei pH-Indikatoren etwa pK<sub>S</sub> ± 1). „Geeignet“: Mitte höchstens einen Tropfen (0,05 mL) vom ÄP entfernt. Markiert: Indikatoren im Becherglas.${$('unk').checked?' Achtung: Die Tabelle verrät die unbekannte Konzentration.':''}</p>`;
+ $('calc').innerHTML=h}
+$('calcBox')?.addEventListener('toggle',()=>{if($('calcBox').open)calcReport()});
+function autoSetup(){
+ fresh();const sy=S.sy;
+ S.rinsed=true;S.ever=true;S.C=50;S.bubble=false;S.bubLeft=0;S.funnel=false;S.funnelRes=0;S.lowered=false;S.dyA=0;S.fillTo=null;
+ S.Vs=S.Vsel;const w=Math.max(0,Math.min(+$('wP').value||30,150-S.Vs-12));S.Vw+=w;S.Vwat+=w;
+ if(['fe','ox','ce','cr'].includes(S.id)){S.acid=1;S.Vw+=10}
+ const k=sy.g==='ab'?sy.ind:(sy.ind||null);if(k){S.ind[k]=2;S.indMix[k]=2;S.Vw+=.1}
+ S.stirBar=true;S.slot='sample';S.sx=300;S.sy_=752;S.wx=586;S.wy=842;S.power=true;S.rpm=400;
+ if(S.id==='ox'){S.heatSet=65;S.T=65}
+ if($('meas').value!=='none')S.probeIn=true;
+ log('o','Versuch per Knopfdruck aufgebaut (Bürette auf 0,00 mL, ohne Luftblase).','auto');syncButtons();
+ toast('Versuch aufgebaut: Bürette auf 0,00 mL, Probe mit Wasser'+(k?', 2 Tropfen '+(IND[k]||RXI[k]).n:'')+(S.acid?', Schwefelsäure':'')+', Rührer an.'+(S.id==='iod'?' Stärke erst kurz vor dem Ende zugeben.':''))}
+function hint(){
+ const s=S;if(s.fillTo!==null)return'Bürette wird befüllt …';
+ if(!real()&&s.C<=0)return'Bürette leer: „Maßlösung einfüllen“ füllt sie wieder bis 0,00 mL. Der bisherige Verbrauch wird übernommen.';
+ if(s.C<=0&&!s.ever){if(!s.lowered)return'Bürette zum Befüllen unter Augenhöhe absenken.';if(!s.funnel)return'Trichter aufsetzen.';if(!s.rinsed)return'Bürette mit wenig Maßlösung vorspülen (entfernt Restwasser).';return'Maßlösung einfüllen (Hahn geschlossen).'}
+ if(s.C<=0)return'Bürette leer: absenken, Trichter aufsetzen, nachfüllen. Der bisherige Verbrauch wird übernommen.';
+ if(s.funnel)return'Trichter abnehmen – sonst läuft Lösung nach.';
+ if(s.lowered)return'Bürette in Arbeitsposition anheben.';
+ if(s.bubble)return'Luftblase entfernen: Abfall unter die Bürette, Hahn kurz ganz öffnen.';
+ if(R()<0&&s.startRead===null)return'Nullpunkt einstellen: über dem Abfall ablassen, bis der Meniskus auf 0,00 mL steht (Lupe).';
+ if(s.Vs===0)return'Probe mit der Vollpipette vorlegen.';
+ if(['fe','ox','ce','cr'].includes(s.id)&&s.acid===0)return'Probe mit Schwefelsäure ansäuern.';
+ if(s.Vs+s.Vw<45)return'Mit destilliertem Wasser verdünnen (Elektrode und Rührfisch müssen bedeckt sein).';
+ if((s.sy.g==='ab'||s.id==='cr'||s.id==='ce')&&$('meas').value==='none'&&!Object.keys(s.ind).length)return'Geeigneten Indikator zugeben (2–3 Tropfen) oder ein Messgerät wählen.';
+ if(!s.stirBar)return'Rührfisch einlegen.';
+ if(s.slot!=='sample')return'Probe unter die Bürette auf den Rührer stellen.';
+ if(!s.power||s.rpm<100)return'Rührer einschalten (I/O) und Drehzahl am Regler „Rühren“ einstellen (z. B. 300–600 rpm).';
+ if(s.id==='ox'&&s.T<55)return`Am Regler „Heizen“ auf 60–70 °C erwärmen (aktuell ${fmt(s.T,1)} °C).`;
+ if($('meas').value!=='none'&&!s.probeIn)return'Elektrode eintauchen.';
+ if(s.id==='iod'&&!s.starch&&s.Vt>0){const r=evalAt(bulkView(),s.Vmix,true);if(r&&r.A[2]<.6&&r.A[2]>.03)return'Lösung nur noch schwach gelb: jetzt Stärkelösung zugeben.'}
+ return'Titrieren: zunächst zügig, in der Nähe des Äquivalenzpunkts tropfenweise (Hahn antippen oder „1 Tropfen“).';
+}
+function ui(){
+ $('hint').textContent=hint();$('hint').style.display=$('help').checked?'':'none';
+ const m=$('meas').value;const sr=$('showRead').checked||$('help').checked&&false;
+ $('vRead').textContent=!S.ever?'leer':$('showRead').checked?fmt(R(),2)+' mL':'Lupe ablesen';
+ $('vCons').textContent=$('showRead').checked?fmt(cons(),2)+' mL':'–';
+ $('vMeas').textContent=S.disp===null?(m==='none'?'Indikator':'– – –'):m==='pH'?'pH '+fmt(S.disp,2):m==='kappa'?fmt(S.disp,S.disp<10?2:1)+' mS/cm':fmt(S.disp,3)+' V';
+ $('vT').textContent=fmt(S.T,1)+' °C';$('vR').textContent=S.power?Math.round(S.rpmA)+' rpm'+(S.decoupled?' (entkoppelt)':''):'aus';
+ const bk=evalAt(bulkView(),S.Vmix,true);$('swatch').style.background=S.Vs+S.Vw+S.Vt>0?colorOf(bk):'transparent';
+ const il=Object.entries(S.ind).filter(e=>e[1]).map(([k,n])=>`${(IND[k]||RXI[k]).n}: ${n}`);$('indList').textContent=il.length?'Im Becher: '+il.join(', '):'Noch kein Indikator im Becher';
+ contents();{const key=[S.id,S.cS,S.Vsel,S.Vw,S.cT,S.titer,JSON.stringify(S.ind),S.acid].join('|');if($('calcBox').open&&key!==S.calcKey){S.calcKey=key;calcReport()}}
+ loupe();syncButtons();
+}
+
+/* ---------- Diagramm ---------- */
+let theoCache={k:'',pts:[]};
+function theory(m){const key=[S.id,m,S.cS,S.Vs,S.Vw,S.cTeff,Object.entries(S.ind).join(),S.acid,S.starch].join('|');if(theoCache.k===key)return theoCache.pts;
+ const pts=[];const st=Object.assign({},S,{T:25,bound:0});const vmax=S.vmax;const s0=st.Vs||S.Vsel;st.Vs=s0;if(st.Vw===0)st.Vw=30;
+ for(let i=0;i<=320;i++){const v=vmax*i/320;const r=evalAt(st,v,false);const y=valueOf(r,m);if(y!=null&&isFinite(y))pts.push([v,y])}theoCache={k:key,pts};return pts}
+function drawGraph(){
+ const cv=$('graph'),r=cv.getBoundingClientRect();if(r.width<10)return;const dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+ const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height;c.clearRect(0,0,W,H);
+ const ink=cssCol('--ink'),mute=cssCol('--mute'),line=cssCol('--line');
+ const m=$('meas').value;if(m==='none'){c.fillStyle=mute;c.font='15px Barlow';c.textAlign='center';c.fillText('Messgröße wählen, um eine Titrationskurve aufzunehmen.',W/2,H/2);return}
+ const th=$('theo').checked?theory(m):[];const ys=S.data.map(d=>d.y).concat(th.map(p=>p[1]));if(S.disp!==null)ys.push(S.disp);
+ let y0,y1;if(m==='pH'){y0=0;y1=14}else if(m==='kappa'){y0=0;y1=Math.max(1,...ys)*1.12}else{const mn=ys.length?Math.min(...ys):.3,mx=ys.length?Math.max(...ys):1.5;y0=Math.floor((mn-.05)*10)/10;y1=Math.ceil((mx+.05)*10)/10;if(y1-y0<.3)y1=y0+.3}
+ const xm=Math.max(S.vmax,...S.data.map(d=>d.v));const L=48,Rr=12,T=12,B=34;const X=v=>L+v/xm*(W-L-Rr),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+ c.strokeStyle=line;c.lineWidth=1;c.fillStyle=mute;c.font='13px Barlow';c.textAlign='right';
+ const yStep=m==='pH'?2:niceStep((y1-y0)/6);for(let v=Math.ceil(y0/yStep)*yStep;v<=y1+1e-9;v+=yStep){c.beginPath();c.moveTo(L,Y(v));c.lineTo(W-Rr,Y(v));c.stroke();c.fillText(fmt(v,yStep<.1?2:yStep<1?1:0),L-6,Y(v)+4)}
+ c.textAlign='center';const xs=xm>30?5:2;for(let v=0;v<=xm+1e-9;v+=xs){c.beginPath();c.moveTo(X(v),T);c.lineTo(X(v),H-B);c.stroke();if(W>420||v%(xs*2)===0)c.fillText(v,X(v),H-B+16)}
+ c.fillStyle=ink;c.fillText('V(Maßlösung) / mL',L+(W-L)/2,H-3);c.save();c.translate(13,T+(H-T-B)/2);c.rotate(-Math.PI/2);c.fillText(m==='pH'?'pH':m==='kappa'?'κ / (mS/cm)':'E / V (gegen SHE)',0,0);c.restore();
+ if(th.length){c.strokeStyle=mute;c.setLineDash([5,4]);c.lineWidth=1.5;c.beginPath();th.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();c.setLineDash([])}
+ c.strokeStyle='#d9541c';c.globalAlpha=.45;c.lineWidth=1;c.beginPath();S.data.forEach((d,i)=>i?c.lineTo(X(d.v),Y(d.y)):c.moveTo(X(d.v),Y(d.y)));c.stroke();c.globalAlpha=1;
+ c.fillStyle='#d9541c';for(const d of S.data){c.beginPath();c.arc(X(d.v),Y(d.y),2.6,0,7);c.fill()}
+ if(S.disp!==null){c.strokeStyle=ink;c.lineWidth=1.5;c.beginPath();c.arc(X(S.Vt),Y(S.disp),5,0,7);c.stroke()}
+}
+const probeEl=document.createElement('span');probeEl.style.display='none';document.body.appendChild(probeEl);
+function cssCol(v){probeEl.style.color=`var(${v})`;return getComputedStyle(probeEl).color}
+function niceStep(r){const p=10**Math.floor(Math.log10(r));const f=r/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+new ResizeObserver(()=>{graphDirty=true}).observe($('graph'));
+
+/* ---------- Bedienung Panel ---------- */
+$('bRec').onclick=record;
+$('bClr').onclick=()=>{S.data=[];S.lastRecV=-1;graphDirty=true};
+$('theo').onchange=()=>graphDirty=true;
+$('meas').onchange=()=>{S.data=[];S.lastRecV=-1;S.disp=null;if(S.probeIn){S.probeIn=false;toast('Messgröße gewechselt – passende Elektrode eintauchen.')}graphDirty=true};
+$('bCsv').onclick=()=>{const m=$('meas').value;const txt='V(Maßlösung)/mL;'+(m==='pH'?'pH':m==='kappa'?'kappa/(mS/cm)':'E/V')+'\n'+S.data.map(d=>fmt(d.v,2)+';'+fmt(d.y,m==='E'?4:3)).join('\n');
+ const ta=$('csv');ta.value=txt;ta.hidden=false;try{navigator.clipboard.writeText(txt).then(()=>toast('Messwerte in die Zwischenablage kopiert (Semikolon-getrennt).'),()=>toast('Kopieren blockiert – Text unten markieren.'))}catch(e){toast('Text unten markieren und kopieren.')}};
+$('bEval').onclick=()=>{const v=parseFloat(String($('evV').value).replace(',','.'));if(!(v>0)){$('evOut').innerHTML='<p>Bitte einen Verbrauch eingeben.</p>';return}
+ const sy=S.sy;const ct=S.cT*S.titer;const c=ct*v*sy.ratio/S.Vsel;const dev=(c-S.cS)/S.cS*100;const rr=sy.ratio===1?'':sy.ratio===5?' · 5':sy.ratio===2.5?' · 5/2':sy.ratio===6?' · 6':' · 1/2';
+ const nr=sy.ratio===1?'1 : 1':sy.ratio===5?'n(Fe²⁺) : n(MnO₄⁻) = 5 : 1':sy.ratio===2.5?'n(H₂C₂O₄) : n(MnO₄⁻) = 5 : 2':sy.ratio===6?'n(Fe²⁺) : n(Cr₂O₇²⁻) = 6 : 1':'n(I₂) : n(S₂O₃²⁻) = 1 : 2';
+ $('evOut').innerHTML=`<p><span class="lbl">Stoffmengenverhältnis</span>${nr}</p><p>c(Probe) = c(Maßlsg.)${S.titer!==1?' · t':''} · V(Maßlsg.)${rr} / V(Probe)<br>= ${S.titer!==1?cfmt(S.cT)+' · '+fmt(S.titer,3):cfmt(S.cT)} mol/L · ${fmt(v,2)} mL${rr} / ${fmt(S.Vsel,1)} mL = <b>${fmt(c,4)} mol/L</b></p><p><span class="lbl">Tatsächlicher Wert</span>${fmt(S.cS,4)} mol/L · Abweichung <b class="${Math.abs(dev)<1?'o':Math.abs(dev)<3?'w':'e'}">${dev>0?'+':''}${fmt(dev,1)} %</b></p>`};
+$('sys').onchange=()=>{cTOptions();fresh();toast('Neuer Versuch: '+SYS[$('sys').value].samp+' mit '+SYS[$('sys').value].tit+'.')};
+$('unk').onchange=fresh;$('real').onchange=()=>{applyMode(false);toast(real()?'Realistischer Ablauf: Bürette wie im Labor vorbereiten.':'Vereinfachter Ablauf aktiv.')};$('reset').onclick=fresh;$('auto1').onclick=autoSetup;$('auto2').onclick=autoSetup;
+
+function cTOptions(){const sy=SYS[$('sys').value];$('cT').value=+sy.ct.toPrecision(4);$('cS').value=sy.c;$('cTl').textContent=`c(${sy.tf}) in mol/L`;$('cSl').textContent=`c(${sy.sf}) in mol/L`}
+cTOptions();
+const setChg=()=>{const v=+$('vS').value,cs=+$('cS').value,ct=+$('cT').value;if(S&&Math.abs(v-S.Vsel)<1e-9&&Math.abs(ct-S.cT)<1e-9&&($('unk').checked||Math.abs(cs-S.cS)<1e-9))return;fresh();toast('Neue Einstellungen übernommen – Versuch neu gestartet.')};
+$('cT').onchange=setChg;$('vS').onchange=setChg;$('cS').onchange=setChg;$('wP').onchange=()=>$('bWater').textContent=`Dest. Wasser (+${$('wP').value} mL)`;$('titer').onchange=fresh;
+$('indSel').onchange=e=>$('indSel2').value=e.target.value;$('indSel2').onchange=e=>$('indSel').value=e.target.value;
+$('bInd2').onclick=()=>ACT.ind($('indSel2').value);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();singleDrop()}});
+
+fresh();
+let last=performance.now(),gT=0;
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;step(dt);render();uiT+=dt;gT+=dt;if(uiT>.15){uiT=0;ui()}if(graphDirty||gT>.3){gT=0;graphDirty=false;drawGraph()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.__S=()=>S;window.__ACT=ACT;
+}
+</script>
+</body>
+</html>

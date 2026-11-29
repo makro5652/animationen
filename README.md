@@ -44,6 +44,7 @@ git clone https://github.com/makro5652/animationen.git
 | Mystery Q12: Stromausfall im Chemieraum (galvanische Zellen) | [`galvanik-q12.html`](galvanik-q12.html) |
 | Quiz: Zelldiagramme und galvanische Elemente (Jgst. 12) | [`quiz-zelldiagramme-q12.html`](quiz-zelldiagramme-q12.html) |
 | Säure-Base-Konzepte (Arrhenius, Brønsted) | [`saeure-base-konzepte.html`](saeure-base-konzepte.html) |
+| Titrationsstand: Säure-Base-, Leitfähigkeits- und Redoxtitration (Indikatoren, Messkurven, Titrationsrechner) | [`titrationsstand.html`](titrationsstand.html) |
 | Protolyse von HCl in Wasser | [`Animation_Protolyse_HCL_in_Wasser.html`](Animation_Protolyse_HCL_in_Wasser.html) |
 | Fehling-Probe | [`Animation_Fehling_Probe_v2.html`](Animation_Fehling_Probe_v2.html) |
 | Tollens-Probe (Silberspiegel) | [`Animation_Silberspiegel_Tollens_Probe.html`](Animation_Silberspiegel_Tollens_Probe.html) |
