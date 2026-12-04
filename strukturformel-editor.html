@@ -102,6 +102,7 @@ header h1{margin:0 4px 0 2px;font-size:15px;font-weight:600;white-space:nowrap}
 .hdr-actions button, .hdr-actions select, .menu > summary{font-size:12.5px;padding:6px 9px}
 #zoomVal{min-width:58px;font-family:"IBM Plex Mono",monospace;font-size:12px}
 #templates{width:118px;text-align:left}
+#mechTemplates{width:158px;text-align:left}
 details.menu{position:relative}
 .menu > summary{display:block;cursor:pointer;list-style:none;background:var(--ink-2);border:1px solid var(--ink-3);
   border-radius:var(--radius);line-height:1.25;white-space:nowrap}
@@ -280,6 +281,9 @@ dialog .close{float:right;margin:-4px -4px 0 12px}
       <option value="wasser">Wasser</option>
       <option value="ammoniak">Ammoniak</option>
       <option value="co2">Kohlenstoffdioxid</option>
+    </select>
+    <select id="mechTemplates" title="Typischen Reaktionsmechanismus auf das A4-Blatt laden (ersetzt den Inhalt des Blattes; Rückgängig mit Strg+Z)">
+      <option value="">Mechanismus …</option>
     </select>
     <details class="menu" id="fileMenu">
       <summary>Datei</summary>
@@ -537,6 +541,7 @@ dialog .close{float:right;margin:-4px -4px 0 12px}
         <dt>L</dt><dd>Ladung, Partialladung, Radikal</dd>
         <dt>P</dt><dd>Pfeil: ziehen; Elektronenpfeile rasten an Atomen und Bindungen ein (Alt: frei). Der mittlere Griff biegt den Pfeil.</dd>
         <dt>T</dt><dd>Text; H2O wird zu H₂O, ^ stellt hoch, _ tief</dd>
+        <dt>Mechanismus …</dt><dd>typische Schulmechanismen (S<sub>N</sub>1, S<sub>N</sub>2, E2, elektrophile Additionen, radikalische Substitution, Veresterung, Verseifung, elektrophile aromatische Substitution) als bearbeitbare Vorlage auf das Blatt laden; Elektronenpfeile beginnen an genau einem freien Elektronenpaar bzw. an der Bindung</dd>
         <dt>X</dt><dd>Radierer: tippen oder wischen</dd>
       </dl>
       <h3>Ansicht</h3>
@@ -3820,6 +3825,582 @@ $('#templates').addEventListener('change', e => {
     refresh();
   }
   e.target.blur();
+});
+
+/* =======================================================================
+   11b. Mechanismus-Vorlagen (typische Schulmechanismen)
+   Die Elektronenpfeile werden nicht als feste Koordinaten abgelegt, sondern
+   inhaltlich beschrieben (freies Elektronenpaar / Bindung / Radikal → Atom /
+   Bindung / Bindungsmitte) und beim Laden aus der tatsächlichen Lage der
+   Valenzstriche und Beschriftungen berechnet: Ein Pfeil beginnt an genau
+   einem Elektronenpaar bzw. neben der Bindungsmitte und endet vor dem
+   Zielatom, ohne Beschriftungen zu überdecken.
+   ======================================================================= */
+const MECH_DEG = Math.PI / 180;
+/* halbe Ausdehnung der Atombeschriftung wie in drawScene */
+function mechHalo(a){
+  const runs = labelRuns(a);
+  if (!runs) return 3;
+  const m = measureRuns(ctx, runs);
+  return Math.max(m.w / 2 + 3.5, m.h / 2 + 2.5);
+}
+/* Lage der Valenzstriche (wie in drawScene) */
+function mechLpDirs(a){
+  const n = lonePairs(a);
+  return n ? freeDirs(a, n, [], L * 0.55) : [];
+}
+function mechLpPoints(a){
+  const r = mechHalo(a) + (state.lp === 'line' ? 8 : 7);
+  return mechLpDirs(a).map(d => ({x: a.x + r * Math.cos(d), y: a.y + r * Math.sin(d), d}));
+}
+/* Lage des Radikalpunkts (wie in drawScene) */
+function mechRadPoint(a){
+  const d = freeDirs(a, 1, mechLpDirs(a), L * 0.5)[0];
+  const r = mechHalo(a) + 6;
+  return {x: a.x + r * Math.cos(d), y: a.y + r * Math.sin(d), d};
+}
+/* Wie voll ist die Umgebung eines Punktes? (Atome, Valenzstriche, Texte, Pfeile) */
+function mechCrowd(p, extraPts){
+  let s = 0;
+  const add = (x, y, w) => { const q = Math.hypot(x - p.x, y - p.y); s += w / Math.max(q, 8) ** 2; };
+  for (const a of atoms) add(a.x, a.y, labelRuns(a) ? 2 : 1);
+  for (const b of bonds){ const A = byId(b.a), B = byId(b.b); add((A.x + B.x) / 2, (A.y + B.y) / 2, 1); }
+  for (const lb of labels) add(lb.x, lb.y, 0.6);
+  for (const a of atoms){
+    for (const q of mechLpPoints(a)) add(q.x, q.y, 1.5);
+    if (a.r){ const q = mechRadPoint(a); add(q.x, q.y, 1.5); }
+  }
+  for (const q of extraPts) add(q.x, q.y, 1);
+  return s;
+}
+/* Punkt am Rand der Beschriftung eines Atoms in Richtung toward */
+function mechRim(a, toward, gap = 5){
+  const r = mechHalo(a) + (labelRuns(a) ? gap : 4);
+  const dx = toward.x - a.x, dy = toward.y - a.y, l = Math.hypot(dx, dy) || 1;
+  return {x: a.x + dx / l * r, y: a.y + dy / l * r};
+}
+/* belegte Richtungen eines Atoms: Bindungen und Valenzstriche (Radikalpunkt) */
+function mechOccupied(a){
+  const occ = neighbors(a.id).map(n => Math.atan2(n.y - a.y, n.x - a.x)).concat(mechLpDirs(a));
+  if (a.r) occ.push(mechRadPoint(a).d);
+  if (a.d) occ.push(freeDirs(a, 1, mechLpDirs(a), L * 0.6)[0]);   // Partialladung δ+/δ−
+  return occ;
+}
+/* Breite der Lücke neben der Richtung dir, gedreht im Sinn sg (±1) */
+function mechGapBeside(a, dir, sg){
+  let best = TAU;
+  for (const o of mechOccupied(a)){
+    let d = sg * (o - dir);
+    d = ((d % TAU) + TAU) % TAU;
+    if (d > 1e-3 && d < best) best = d;
+  }
+  return best;
+}
+/* Endpunkt am Zielatom: Richtung phi, aber in eine Lücke zwischen Bindungen und
+   Valenzstrichen verschoben (Abstand mind. 30°), damit die Spitze nichts überdeckt */
+function mechRimFree(a, phi, gap = 6){
+  const occ = mechOccupied(a).map(x => (x + TAU) % TAU).sort((p, q) => p - q);
+  let ang = (phi + TAU) % TAU;
+  if (occ.length){
+    const MIN = 36 * MECH_DEG;
+    let g0 = occ[occ.length - 1] - TAU, g1 = occ[0];
+    for (let i = 0; i < occ.length; i++){
+      const lo = i === 0 ? occ[occ.length - 1] - TAU : occ[i - 1], hi = occ[i];
+      if (ang >= lo && ang <= hi){ g0 = lo; g1 = hi; break; }
+      if (ang - TAU >= lo && ang - TAU <= hi){ g0 = lo; g1 = hi; ang -= TAU; break; }
+    }
+    if (occ.length === 1){ g0 = occ[0] - TAU; g1 = occ[0]; if (ang < g0) ang += TAU; if (ang > g1) ang -= TAU; }
+    if (g1 - g0 > 2 * MIN) ang = Math.min(Math.max(ang, g0 + MIN), g1 - MIN);
+    else {
+      // enge Lücke: nächstgelegene ausreichend breite Lücke verwenden (höchstens 80° Umweg)
+      let best = (g0 + g1) / 2, bd = 1e9;
+      for (let i = 0; i < occ.length; i++){
+        const lo = occ[i], hi = i + 1 < occ.length ? occ[i + 1] : occ[0] + TAU;
+        if (hi - lo <= 2 * MIN) continue;
+        for (const k of [-1, 0, 1]){
+          const c = Math.min(Math.max(ang + k * TAU, lo + MIN), hi - MIN);
+          const dd = Math.abs(c - (ang + k * TAU));
+          if (dd < bd){ bd = dd; best = c; }
+        }
+      }
+      ang = bd <= 80 * MECH_DEG ? best : (g0 + g1) / 2;
+    }
+  }
+  const r = mechHalo(a) + (labelRuns(a) ? gap : 5);
+  return {x: a.x + r * Math.cos(ang), y: a.y + r * Math.sin(ang)};
+}
+const mechMid = (A, B) => ({x: (A.x + B.x) / 2, y: (A.y + B.y) / 2});
+function mechPerp(A, B){
+  const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1;
+  return {x: -dy / l, y: dx / l};
+}
+/* Kontrollpunkt → bend-Wert des Pfeils (siehe arrowGeom) */
+function mechBend(s, e, c){
+  const len = Math.hypot(e.x - s.x, e.y - s.y) || 1;
+  const nx = -(e.y - s.y) / len, ny = (e.x - s.x) / len;
+  return ((c.x - (s.x + e.x) / 2) * nx + (c.y - (s.y + e.y) / 2) * ny) / len;
+}
+function mechAngDiff(a, b){ return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))); }
+
+/* Ein Elektronenpfeil.
+   from: {lp: atom} | {bond: [a, b]} | {rad: atom}
+   to:   atom | {bond: [a, b]} | {mid: [a, b]} (Bindungsmitte einer neu entstehenden Bindung)
+   o:    {single, side (±1: Seite an der Startbindung), bulge (±1), k (Krümmung), pick (Winkel in ° für die Wahl des Elektronenpaars)} */
+function mechElectronArrow(from, to, o = {}){
+  const pendingPts = mechElectronArrow.pts;
+  // grober Zielpunkt
+  const T0 = to.bond ? mechMid(to.bond[0], to.bond[1]) : (to.mid ? mechMid(to.mid[0], to.mid[1]) : to);
+  // Startpunkt
+  let S, sideVec = null, srcMid = null, own = null;
+  if (from.lp){
+    const a = from.lp, pts = mechLpPoints(a);
+    if (!pts.length) throw new Error('kein freies Elektronenpaar an ' + a.el);
+    const want = o.pick != null ? o.pick * MECH_DEG : Math.atan2(T0.y - a.y, T0.x - a.x);
+    const lp = pts.slice().sort((p, q) => mechAngDiff(p.d, want) - mechAngDiff(q.d, want))[0];
+    S = {x: lp.x + 5 * Math.cos(lp.d), y: lp.y + 5 * Math.sin(lp.d)};
+  } else if (from.rad){
+    const rp = mechRadPoint(from.rad);
+    S = {x: rp.x + 4 * Math.cos(rp.d), y: rp.y + 4 * Math.sin(rp.d)};
+  } else {
+    const [A, B] = from.bond, M = mechMid(A, B), p = mechPerp(A, B);
+    let side = o.side;
+    own = !(to.bond || to.mid) && from.bond.includes(to) ? to : null;
+    if (!side && own){
+      // Bindung → eigenes Atom: auf die Seite mit der größeren freien Lücke am Zielatom
+      const other = from.bond[0] === own ? from.bond[1] : from.bond[0];
+      const dirB = Math.atan2(other.y - own.y, other.x - own.x);
+      const gapFor = s => { const sv = {x: p.x * s, y: p.y * s};
+        const sg = Math.sign(Math.cos(dirB) * sv.y - Math.sin(dirB) * sv.x) || 1;
+        return mechGapBeside(own, dirB, sg); };
+      side = gapFor(1) >= gapFor(-1) ? 1 : -1;
+    }
+    if (!side){
+      const far = !!to.bond || !!to.mid || Math.hypot(T0.x - M.x, T0.y - M.y) > 75;
+      if (far) side = ((T0.x - M.x) * p.x + (T0.y - M.y) * p.y) >= 0 ? 1 : -1;
+      else side = mechCrowd({x: M.x + p.x * 24, y: M.y + p.y * 24}, pendingPts)
+               <= mechCrowd({x: M.x - p.x * 24, y: M.y - p.y * 24}, pendingPts) ? 1 : -1;
+    }
+    sideVec = {x: p.x * side, y: p.y * side}; srcMid = M;
+    const off = from.bond.some(x => labelRuns(x)) ? 8 : 7;
+    let base = M;
+    if (own){
+      // Start auf dem sichtbaren Bindungsstück, vom Zielatom weg verschoben → besser lesbarer Bogen
+      const other = from.bond[0] === own ? from.bond[1] : from.bond[0];
+      const len = Math.hypot(other.x - own.x, other.y - own.y);
+      const h1 = mechHalo(own), h2 = mechHalo(other);
+      const dist = h1 + 0.7 * Math.max(0, len - h1 - h2);
+      base = {x: own.x + (other.x - own.x) * dist / len, y: own.y + (other.y - own.y) * dist / len};
+    }
+    S = {x: base.x + sideVec.x * off, y: base.y + sideVec.y * off};
+  }
+  // Endpunkt (abhängig von der Krümmung)
+  const endFor = c => {
+    if (to.bond || to.mid){
+      const [A, B] = to.bond || to.mid, M = mechMid(A, B), p = mechPerp(A, B);
+      const sg = ((c.x - M.x) * p.x + (c.y - M.y) * p.y) >= 0 ? 1 : -1;
+      const off = to.bond ? 9 : 3;
+      return {x: M.x + p.x * sg * off, y: M.y + p.y * sg * off};
+    }
+    // Bindung → eigenes Nachbaratom: in die Lücke neben der Bindung, auf der Seite des Bogens
+    if (sideVec && from.bond.includes(to)){
+      const other = from.bond[0] === to ? from.bond[1] : from.bond[0];
+      const dirB = Math.atan2(other.y - to.y, other.x - to.x);
+      const sg = Math.sign(Math.cos(dirB) * sideVec.y - Math.sin(dirB) * sideVec.x) || 1;
+      // Mitte der Lücke zwischen dieser Bindung und dem nächsten Valenzstrich bzw. der nächsten Bindung
+      const ang = dirB + sg * Math.min(mechGapBeside(to, dirB, sg) / 2, 65 * MECH_DEG);
+      const r = mechHalo(to) + (labelRuns(to) ? (o.single ? 10 : 9) : 6);
+      return {x: to.x + r * Math.cos(ang), y: to.y + r * Math.sin(ang)};
+    }
+    return mechRimFree(to, Math.atan2(c.y - to.y, c.x - to.x), o.single ? 7 : 6);
+  };
+  const ctrl = E => {
+    const len = Math.hypot(E.x - S.x, E.y - S.y) || 1;
+    const nx = -(E.y - S.y) / len, ny = (E.x - S.x) / len;
+    const k = o.k != null ? o.k : (len > 90 ? 0.3 : 0.7);
+    const h = own ? Math.max(12, 0.55 * len) : Math.max(20, k * len), m = mechMid(S, E);
+    const c1 = {x: m.x + nx * h, y: m.y + ny * h}, c2 = {x: m.x - nx * h, y: m.y - ny * h};
+    if (o.bulge) return o.bulge > 0 ? c1 : c2;
+    if (sideVec && len <= 90){            // kurzer Pfeil an der Bindung: nach außen wölben
+      const s1 = (c1.x - srcMid.x) * sideVec.x + (c1.y - srcMid.y) * sideVec.y;
+      const s2 = (c2.x - srcMid.x) * sideVec.x + (c2.y - srcMid.y) * sideVec.y;
+      return s1 >= s2 ? c1 : c2;
+    }
+    return mechCrowd(c1, pendingPts) <= mechCrowd(c2, pendingPts) ? c1 : c2;
+  };
+  let E = endFor(T0.x === S.x && T0.y === S.y ? {x: T0.x + 1, y: T0.y} : S);
+  let C = ctrl(E);
+  E = endFor(C); C = ctrl(E);
+  E = endFor(C);
+  pendingPts.push(C);
+  arrows.push({id: nid++, kind: o.single ? 'single' : 'pair', x1: S.x, y1: S.y, x2: E.x, y2: E.y, bend: mechBend(S, E, C)});
+}
+mechElectronArrow.pts = [];
+
+/* Baukasten für die Vorlagen */
+function mechKit(){
+  const pend = [];
+  const K = {
+    at(el, x, y, o = {}){
+      const a = addAtom(el, x, y);
+      if (o.q) a.q = o.q;
+      if (o.r) a.r = 1;
+      if (o.d) a.d = o.d;
+      return a;
+    },
+    sub(f, el, deg, o = {}){
+      const len = o.len || L;     // gestreckte Bindung, wo Platz für Pfeile nötig ist
+      const a = K.at(el, f.x + len * Math.cos(deg * MECH_DEG), f.y + len * Math.sin(deg * MECH_DEG), o);
+      addBond(f.id, a.id, o.order || 1);
+      return a;
+    },
+    bond(a, b, order = 1){ addBond(a.id, b.id, order); },
+    /* Sechsring; orders[i] gilt für die Bindung i → i+1, Atom 0 oben */
+    ring(cx, cy, orders){
+      const r = L;
+      const list = [];
+      for (let i = 0; i < 6; i++){
+        const ang = (-90 + 60 * i) * MECH_DEG;
+        list.push(K.at('C', cx + r * Math.cos(ang), cy + r * Math.sin(ang)));
+      }
+      for (let i = 0; i < 6; i++) addBond(list[i].id, list[(i + 1) % 6].id, orders[i]);
+      return list;
+    },
+    /* Text; left: x ist der linke Rand */
+    text(x, y, t, o = {}){
+      const w = measureRuns(ctx, parseLabelText(t)).w;
+      labels.push({id: nid++, x: o.left ? x + w / 2 : x, y, t});
+    },
+    arrow(kind, x1, y, x2){ arrows.push({id: nid++, kind, x1, y1: y, x2, y2: y, bend: 0}); },
+    /* Elektronenpfeile erst nach dem Aufbau aller Atome berechnen */
+    e(from, to, o){ pend.push(() => mechElectronArrow(from, to, o)); },
+    finish(){ mechElectronArrow.pts = []; pend.forEach(f => f()); }
+  };
+  return K;
+}
+
+const NB = '⁠';   // verhindert, dass eine Ziffer nach Buchstaben tiefgestellt wird (SN⁠1)
+const MECHANISMS = [
+  {key: 'sn1', name: 'Nucleophile Substitution SN' + NB + '1', build(K){
+    K.text(150, 150, 'S_N' + NB + '1-Mechanismus: Hydrolyse von 2-Brom-2-methylpropan zu 2-Methylpropan-2-ol', {left: true});
+    K.text(150, 250, 'Schritt 1: Heterolyse der C–Br-Bindung (langsam, geschwindigkeitsbestimmend)', {left: true});
+    let y = 380;
+    const c1 = K.at('C', 450, y); K.sub(c1, 'C', -90); K.sub(c1, 'C', 90); K.sub(c1, 'C', 180);
+    const br1 = K.sub(c1, 'Br', 0);
+    K.e({bond: [c1, br1]}, br1);
+    K.arrow('reaction', 720, y, 1020); K.text(870, y - 30, 'langsam');
+    const c2 = K.at('C', 1260, y, {q: 1}); K.sub(c2, 'C', 0); K.sub(c2, 'C', 120); K.sub(c2, 'C', 240);
+    K.text(1430, y, '+'); K.at('Br', 1560, y, {q: -1});
+    K.text(1260, y + 110, 'tert-Butyl-Kation (Carbenium-Ion)'); K.text(1560, y + 110, 'Bromid-Ion');
+    K.text(150, 640, 'Schritt 2: Nucleophiler Angriff eines Wassermoleküls am Carbenium-Ion (schnell)', {left: true});
+    y = 800;
+    const o1 = K.at('O', 430, y); K.sub(o1, 'H', 135); K.sub(o1, 'H', 225);
+    K.text(570, y + 50, '+');
+    const c3 = K.at('C', 740, y, {q: 1}); K.sub(c3, 'C', 0); K.sub(c3, 'C', 120); K.sub(c3, 'C', 240);
+    K.e({lp: o1}, c3);
+    K.arrow('reaction', 960, y, 1260); K.text(1110, y - 30, 'schnell');
+    const c4 = K.at('C', 1560, y); const o2 = K.sub(c4, 'O', 180, {q: 1});
+    K.sub(c4, 'C', 0); K.sub(c4, 'C', -90); K.sub(c4, 'C', 90); K.sub(o2, 'H', 240); K.sub(o2, 'H', 120);
+    K.text(1530, y + 120, 'Alkyloxonium-Ion');
+    K.text(150, 1060, 'Schritt 3: Deprotonierung durch ein weiteres Wassermolekül (schnell)', {left: true});
+    y = 1320;
+    const o3 = K.at('O', 380, 1200); K.sub(o3, 'H', 180); K.sub(o3, 'H', 270);
+    const c5 = K.at('C', 700, y); const o4 = K.sub(c5, 'O', 180, {q: 1});
+    K.sub(c5, 'C', 0); K.sub(c5, 'C', -90); K.sub(c5, 'C', 90);
+    const ha = K.sub(o4, 'H', 240); K.sub(o4, 'H', 120);
+    K.e({lp: o3}, ha);
+    K.e({bond: [o4, ha]}, o4);
+    K.arrow('reaction', 900, y, 1200); K.text(1050, y - 30, 'schnell');
+    const c6 = K.at('C', 1450, y); K.sub(c6, 'O', 180); K.sub(c6, 'C', 0); K.sub(c6, 'C', -90); K.sub(c6, 'C', 90);
+    K.text(1620, y, '+');
+    const o5 = K.at('O', 1780, y, {q: 1}); K.sub(o5, 'H', 0); K.sub(o5, 'H', 120); K.sub(o5, 'H', 240);
+    K.text(1440, y + 120, '2-Methylpropan-2-ol'); K.text(1780, y + 120, 'Oxonium-Ion');
+  }},
+
+  {key: 'sn2', name: 'Nucleophile Substitution SN' + NB + '2', build(K){
+    K.text(150, 150, 'S_N' + NB + '2-Mechanismus: Brommethan + Hydroxid-Ion → Methanol + Bromid-Ion', {left: true});
+    K.text(150, 250, 'Einstufige (konzertierte) Reaktion: Bindungsbildung und Bindungsbruch erfolgen gleichzeitig; Rückseitenangriff', {left: true});
+    const y = 560;
+    const oh = K.at('O', 400, y, {q: -1});
+    K.text(530, y + 60, '+');
+    const c = K.at('C', 680, y); K.sub(c, 'H', -90); K.sub(c, 'H', 90); K.sub(c, 'H', 150);
+    const br = K.sub(c, 'Br', 0);
+    K.e({lp: oh}, c, {pick: 0});
+    K.e({bond: [c, br]}, br);
+    K.arrow('reaction', 880, y, 1150);
+    const c2 = K.at('C', 1400, y); K.sub(c2, 'H', -90); K.sub(c2, 'H', 90); K.sub(c2, 'H', 30);
+    K.sub(c2, 'O', 180);
+    K.text(1560, y + 60, '+');
+    K.at('Br', 1680, y, {q: -1});
+    K.text(400, y + 120, 'Hydroxid-Ion'); K.text(700, y + 120, 'Brommethan');
+    K.text(1390, y + 120, 'Methanol'); K.text(1680, y + 120, 'Bromid-Ion');
+    K.text(150, 900, 'Übergangszustand: [HO···CH_3···Br]^− – das Nucleophil greift von der Rückseite an,', {left: true});
+    K.text(150, 960, 'die drei H-Atome klappen wie ein Regenschirm um (Walden-Umkehr; bei Stereozentren: Inversion der Konfiguration).', {left: true});
+    K.text(150, 1040, 'Geschwindigkeitsgesetz 2. Ordnung: v = k · c(CH_3Br) · c(OH^−)', {left: true});
+  }},
+
+  {key: 'e2', name: 'Eliminierung E' + NB + '2', build(K){
+    K.text(150, 150, 'E' + NB + '2-Mechanismus: 2-Brompropan + Hydroxid-Ion → Propen + Wasser + Bromid-Ion', {left: true});
+    K.text(150, 250, 'Einstufige Reaktion: Das H-Atom und das Br-Atom werden gleichzeitig abgespalten (anti-periplanare Anordnung).', {left: true});
+    const y = 620;
+    const c2 = K.at('C', 640, y); const c1 = K.sub(c2, 'C', 180); K.sub(c2, 'C', -30);
+    const br = K.sub(c2, 'Br', 90);
+    const h = K.sub(c1, 'H', -90);
+    const oh = K.at('O', 470, 450, {q: -1});
+    K.e({lp: oh}, h);
+    K.e({bond: [c1, h]}, {bond: [c1, c2]});
+    K.e({bond: [c2, br]}, br);
+    K.arrow('reaction', 860, y, 1130);
+    const p1 = K.at('C', 1300, y + 14); const p2 = K.sub(p1, 'C', -30, {order: 2}); K.sub(p2, 'C', 30);
+    K.text(1490, y, '+');
+    const w = K.at('O', 1600, y); K.sub(w, 'H', 135); K.sub(w, 'H', 45);
+    K.text(1720, y, '+');
+    K.at('Br', 1830, y, {q: -1});
+    K.text(560, y + 170, '2-Brompropan'); K.text(1330, y + 120, 'Propen');
+    K.text(150, 1000, 'Das Hydroxid-Ion wirkt hier als Base (nicht als Nucleophil). E' + NB + '2 konkurriert mit S_N' + NB + '2; hohe Temperatur und starke Basen begünstigen die Eliminierung.', {left: true});
+  }},
+
+  {key: 'ae_br2', name: 'Elektrophile Addition: Brom an Ethen', build(K){
+    K.text(150, 150, 'Elektrophile Addition: Ethen + Brom → 1,2-Dibromethan', {left: true});
+    K.text(150, 250, 'Schritt 1: Polarisiertes Brommolekül, Angriff der π-Elektronen, Bildung des Bromonium-Ions', {left: true});
+    let y = 470;
+    const a = K.at('C', 420, y); const b = K.sub(a, 'C', 0, {order: 2});
+    const bra = K.at('Br', 447, 350, {d: '+'}); const brb = K.sub(bra, 'Br', -45, {d: '-'});
+    K.e({bond: [a, b]}, bra);
+    K.e({bond: [bra, brb]}, brb);
+    K.arrow('reaction', 700, y, 980);
+    const c = K.at('C', 1160, y); const d = K.sub(c, 'C', 0);
+    const brp = K.at('Br', 1187, y - 47, {q: 1}); K.bond(brp, c); K.bond(brp, d);
+    K.text(1340, y, '+');
+    K.at('Br', 1460, y, {q: -1});
+    K.text(1187, y + 110, 'Bromonium-Ion'); K.text(1460, y + 110, 'Bromid-Ion');
+    K.text(150, 760, 'Schritt 2: Rückseitenangriff des Bromid-Ions (anti-Addition)', {left: true});
+    y = 960;
+    const e = K.at('C', 560, y); const f = K.sub(e, 'C', 0);
+    const brq = K.at('Br', 587, y - 47, {q: 1}); K.bond(brq, e); K.bond(brq, f);
+    const brm = K.at('Br', 420, y + 110, {q: -1});
+    K.e({lp: brm}, e);
+    K.e({bond: [e, brq]}, brq);
+    K.arrow('reaction', 860, y, 1140);
+    const g = K.at('C', 1340, y); const h = K.sub(g, 'C', 0);
+    K.sub(g, 'Br', -90); K.sub(h, 'Br', 90);
+    K.text(1367, y + 150, '1,2-Dibromethan');
+    K.text(150, 1300, 'Nachweis: Die braune Bromlösung wird entfärbt (Nachweis von C=C-Doppelbindungen).', {left: true});
+  }},
+
+  {key: 'ae_hbr', name: 'Elektrophile Addition: HBr an Propen', build(K){
+    K.text(150, 150, 'Elektrophile Addition: Propen + Bromwasserstoff → 2-Brompropan (Regel von Markownikow)', {left: true});
+    K.text(150, 250, 'Schritt 1: Protonierung der Doppelbindung – es entsteht das stabilere sekundäre Carbenium-Ion', {left: true});
+    let y = 500;
+    const a = K.at('C', 420, y); const b = K.sub(a, 'C', -30, {order: 2}); K.sub(b, 'C', 30);
+    const h = K.at('H', 400, 380, {d: '+'}); const br = K.sub(h, 'Br', -90, {d: '-'});
+    K.e({bond: [a, b]}, h);
+    K.e({bond: [h, br]}, br);
+    K.arrow('reaction', 700, y - 14, 980);
+    const c = K.at('C', 1160, y); const d = K.sub(c, 'C', -30, {q: 1}); K.sub(d, 'C', 30);
+    K.text(1360, y - 14, '+');
+    K.at('Br', 1470, y - 14, {q: -1});
+    K.text(1207, y + 90, 'sekundäres Carbenium-Ion');
+    K.text(150, 760, 'Schritt 2: Angriff des Bromid-Ions am Carbenium-Ion', {left: true});
+    y = 960;
+    const e = K.at('C', 520, y); const f = K.sub(e, 'C', -30, {q: 1}); K.sub(f, 'C', 30);
+    const brm = K.at('Br', 567, y - 170, {q: -1});
+    K.e({lp: brm}, f);
+    K.arrow('reaction', 760, y - 14, 1040);
+    const g = K.at('C', 1220, y); const k = K.sub(g, 'C', -30); K.sub(k, 'C', 30); K.sub(k, 'Br', -90);
+    K.text(1267, y + 90, '2-Brompropan');
+    K.text(150, 1250, 'Markownikow: Das H-Atom wird an das C-Atom mit den meisten H-Atomen addiert, weil das sekundäre', {left: true});
+    K.text(150, 1310, 'Carbenium-Ion durch den +I-Effekt der beiden Alkylgruppen stabiler ist als das primäre.', {left: true});
+  }},
+
+  {key: 'sr', name: 'Radikalische Substitution', build(K){
+    K.text(150, 150, 'Radikalische Substitution: Methan + Chlor → Chlormethan + Chlorwasserstoff (Licht)', {left: true});
+    K.text(150, 240, 'Startreaktion: homolytische Spaltung des Chlormoleküls', {left: true});
+    let y = 380;
+    const cl1 = K.at('Cl', 400, y); const cl2 = K.sub(cl1, 'Cl', 0, {len: 90});
+    K.e({bond: [cl1, cl2]}, cl1, {single: true, side: -1, bulge: -1});
+    K.e({bond: [cl1, cl2]}, cl2, {single: true, side: 1, bulge: 1});
+    K.arrow('reaction', 640, y, 900); K.text(770, y - 30, 'Licht (hν)');
+    K.at('Cl', 1060, y, {r: 1}); K.text(1170, y, '+'); K.at('Cl', 1280, y, {r: 1});
+    K.text(1170, y + 90, 'zwei Chlor-Radikale');
+    K.text(150, 600, 'Kettenreaktion, Schritt 1', {left: true});
+    y = 740;
+    const r1 = K.at('Cl', 420, y, {r: 1});
+    const h = K.at('H', 620, y); const c = K.sub(h, 'C', 0, {len: 80});
+    K.e({rad: r1}, {mid: [r1, h]}, {single: true, bulge: -1});
+    K.e({bond: [h, c]}, {mid: [r1, h]}, {single: true, side: -1, bulge: -1});
+    K.e({bond: [h, c]}, c, {single: true, side: 1, bulge: 1});
+    K.arrow('reaction', 800, y, 1060);
+    const hcl = K.at('H', 1200, y); K.sub(hcl, 'Cl', 0);
+    K.text(1380, y, '+'); K.at('C', 1500, y, {r: 1});
+    K.text(1500, y + 90, 'Methyl-Radikal');
+    K.text(150, 960, 'Kettenreaktion, Schritt 2', {left: true});
+    y = 1100;
+    const m = K.at('C', 420, y, {r: 1});
+    const c3 = K.at('Cl', 620, y); const c4 = K.sub(c3, 'Cl', 0, {len: 80});
+    K.e({rad: m}, {mid: [m, c3]}, {single: true, bulge: -1});
+    K.e({bond: [c3, c4]}, {mid: [m, c3]}, {single: true, side: -1, bulge: -1});
+    K.e({bond: [c3, c4]}, c4, {single: true, side: 1, bulge: 1});
+    K.arrow('reaction', 800, y, 1060);
+    const cm = K.at('C', 1200, y); K.sub(cm, 'Cl', 0);
+    K.text(1380, y, '+'); K.at('Cl', 1500, y, {r: 1});
+    K.text(1225, y + 90, 'Chlormethan');
+    K.text(150, 1320, 'Abbruchreaktionen (Rekombination zweier Radikale):', {left: true});
+    K.text(150, 1390, 'Cl· + Cl· → Cl2          ·CH3 + Cl· → CH3Cl          ·CH3 + ·CH3 → C2H6', {left: true});
+    K.text(150, 1470, 'Einfache Pfeilspitze (Halbpfeil): Verschiebung eines einzelnen Elektrons.', {left: true});
+  }},
+
+  {key: 'veresterung', name: 'Säurekatalysierte Veresterung', build(K){
+    K.text(150, 150, 'Säurekatalysierte Veresterung (Fischer-Veresterung): Ethansäure + Ethanol ⇌ Ethansäureethylester + Wasser', {left: true});
+    let y = 420;
+    const a = K.at('C', 330, y); const aO = K.sub(a, 'O', -90, {order: 2}); K.sub(a, 'C', 150); K.sub(a, 'O', 30);
+    K.text(440, y, '+'); const hp = K.at('H', 520, y, {q: 1});
+    K.e({lp: aO}, hp);
+    K.arrow('equilibrium', 640, y, 860); K.text(750, y - 40, '(1) Protonierung');
+    const b = K.at('C', 1030, y); const bO = K.sub(b, 'O', -90, {q: 1, order: 2}); K.sub(b, 'C', 150); K.sub(b, 'O', 30);
+    K.e({bond: [b, bO]}, bO);
+    K.arrow('resonance', 1170, y, 1330); K.text(1250, y - 40, '(2) Mesomerie');
+    const c = K.at('C', 1480, y, {q: 1}); K.sub(c, 'O', -90); K.sub(c, 'C', 150); K.sub(c, 'O', 30);
+    K.text(1480, y + 110, 'mesomeriestabilisiertes Carbenium-Ion');
+    y = 880;
+    const eO = K.at('O', 300, y); K.sub(eO, 'H', 90); const e1 = K.sub(eO, 'C', 210); K.sub(e1, 'C', 150);
+    K.text(425, y + 50, '+');
+    const c2 = K.at('C', 560, y, {q: 1}); K.sub(c2, 'O', -90); K.sub(c2, 'C', 150); K.sub(c2, 'O', 30);
+    K.e({lp: eO}, c2);
+    K.arrow('equilibrium', 700, y, 920); K.text(810, y - 40, '(3) nucleophiler Angriff');
+    const t = K.at('C', 1120, y); const tUp = K.sub(t, 'O', -90); K.sub(t, 'O', 90); K.sub(t, 'C', 0);
+    const tO = K.sub(t, 'O', 180, {q: 1}); const tH = K.sub(tO, 'H', 240); const tE = K.sub(tO, 'C', 150); K.sub(tE, 'C', 210);
+    K.e({lp: tUp}, tH);
+    K.e({bond: [tO, tH]}, tO);
+    K.arrow('equilibrium', 1260, y, 1480); K.text(1370, y - 40, '(4) Protonenwanderung');
+    const u = K.at('C', 1700, y); K.sub(u, 'O', -90, {q: 1}); K.sub(u, 'O', 90); K.sub(u, 'C', 0);
+    const uO = K.sub(u, 'O', 180); const uE = K.sub(uO, 'C', 150); K.sub(uE, 'C', 210);
+    y = 1340;
+    const v = K.at('C', 520, y); const vUp = K.sub(v, 'O', -90, {q: 1}); const vDn = K.sub(v, 'O', 90); K.sub(v, 'C', 0);
+    const vO = K.sub(v, 'O', 180); const vE = K.sub(vO, 'C', 150); K.sub(vE, 'C', 210);
+    K.e({bond: [v, vUp]}, vUp);
+    K.e({lp: vDn}, {bond: [v, vDn]});
+    K.arrow('equilibrium', 670, y, 890); K.text(780, y - 40, '(5) Abspaltung von Wasser');
+    const w = K.at('C', 1080, y); const wO = K.sub(w, 'O', 90, {q: 1, order: 2}); const wH = K.sub(wO, 'H', 60);
+    K.sub(w, 'C', 0); const wO2 = K.sub(w, 'O', 180); const wE = K.sub(wO2, 'C', 150); K.sub(wE, 'C', 210);
+    K.text(1225, y, '+  H2O');
+    K.e({bond: [wO, wH]}, wO);
+    K.arrow('equilibrium', 1330, y, 1550); K.text(1440, y - 40, '(6) Deprotonierung');
+    const g = K.at('C', 1800, y); K.sub(g, 'O', 90, {order: 2}); K.sub(g, 'C', 0);
+    const gO = K.sub(g, 'O', 180); const gE = K.sub(gO, 'C', 150); K.sub(gE, 'C', 210);
+    K.text(1950, y, '+  H^+');
+    K.text(1800, y + 110, 'Ethansäureethylester (Ethylacetat)');
+    K.text(150, 1495, 'H^+ wirkt als Katalysator: Es wird in Schritt (1) gebunden und in Schritt (6) zurückgebildet. Alle Teilschritte sind Gleichgewichtsreaktionen.', {left: true});
+  }},
+
+  {key: 'verseifung', name: 'Alkalische Esterhydrolyse (Verseifung)', build(K){
+    K.text(150, 150, 'Alkalische Esterhydrolyse (Verseifung): Ethansäureethylester + Hydroxid-Ion → Acetat-Ion + Ethanol', {left: true});
+    K.text(150, 240, 'Schritt 1: Nucleophiler Angriff des Hydroxid-Ions am Carbonyl-C-Atom', {left: true});
+    let y = 440;
+    const oh = K.at('O', 330, y, {q: -1});
+    K.text(440, y + 60, '+');
+    const c = K.at('C', 600, y); const cO = K.sub(c, 'O', -90, {order: 2}); K.sub(c, 'C', 150);
+    const cOe = K.sub(c, 'O', 30); const ce = K.sub(cOe, 'C', -30); K.sub(ce, 'C', 30);
+    K.e({lp: oh}, c, {pick: 0});
+    K.e({bond: [c, cO]}, cO);
+    K.arrow('reaction', 860, y, 1100);
+    const t = K.at('C', 1340, y); K.sub(t, 'O', -90, {q: -1}); K.sub(t, 'O', 180); K.sub(t, 'C', 90);
+    const tOe = K.sub(t, 'O', 0); const te = K.sub(tOe, 'C', -30); K.sub(te, 'C', 30);
+    K.text(1340, y + 150, 'tetraedrische Zwischenstufe');
+    K.text(150, 700, 'Schritt 2: Rückbildung der C=O-Doppelbindung und Abspaltung des Ethanolat-Ions', {left: true});
+    y = 900;
+    const u = K.at('C', 500, y); const uO = K.sub(u, 'O', -90, {q: -1}); K.sub(u, 'O', 180); K.sub(u, 'C', 90);
+    const uOe = K.sub(u, 'O', 0); const ue = K.sub(uOe, 'C', -30); K.sub(ue, 'C', 30);
+    K.e({lp: uO}, {bond: [u, uO]});
+    K.e({bond: [u, uOe]}, uOe);
+    K.arrow('reaction', 800, y, 1040);
+    const s = K.at('C', 1220, y); K.sub(s, 'O', -90, {order: 2}); K.sub(s, 'C', 150); K.sub(s, 'O', 30);
+    K.text(1400, y, '+');
+    const eo = K.at('O', 1520, y, {q: -1}); const eoc = K.sub(eo, 'C', -30); K.sub(eoc, 'C', 30);
+    K.text(1220, y + 110, 'Ethansäure'); K.text(1560, y + 110, 'Ethanolat-Ion');
+    K.text(150, 1140, 'Schritt 3: Protonenübergang (Säure-Base-Reaktion) – dieser Schritt macht die Verseifung irreversibel', {left: true});
+    y = 1340;
+    const p = K.at('C', 420, y); K.sub(p, 'O', -90, {order: 2}); K.sub(p, 'C', 150);
+    const pO = K.sub(p, 'O', 30); const pH = K.sub(pO, 'H', -30);
+    const q = K.at('O', 700, y, {q: -1}); const qc = K.sub(q, 'C', -30); K.sub(qc, 'C', 30);
+    K.e({lp: q}, pH, {pick: 180});
+    K.e({bond: [pO, pH]}, pO);
+    K.arrow('reaction', 900, y, 1140);
+    const r = K.at('C', 1320, y); K.sub(r, 'O', -90, {order: 2}); K.sub(r, 'C', 150); K.sub(r, 'O', 30, {q: -1});
+    K.text(1490, y, '+');
+    const et = K.at('O', 1600, y); const etc = K.sub(et, 'C', -30); K.sub(etc, 'C', 30);
+    K.text(1320, y + 100, 'Acetat-Ion'); K.text(1640, y + 100, 'Ethanol');
+    K.text(150, 1495, 'Das Acetat-Ion ist mesomeriestabilisiert und wird vom Alkohol nicht mehr angegriffen; die Hydroxid-Ionen werden verbraucht (kein Katalysator).', {left: true});
+  }},
+
+  {key: 'se_ar', name: 'Elektrophile aromatische Substitution', build(K){
+    K.text(150, 150, 'Elektrophile aromatische Substitution: Bromierung von Benzol (Katalysator: Eisen(III)-bromid)', {left: true});
+    K.text(150, 240, 'Schritt 1: Die Lewis-Säure FeBr3 polarisiert das Brommolekül; die π-Elektronen greifen das positivierte Br-Atom an.', {left: true});
+    K.text(150, 300, 'Es entsteht der σ-Komplex (Arenium-Ion), der durch Mesomerie stabilisiert ist.', {left: true});
+    let y = 620;
+    const ben = K.ring(330, y, [2, 1, 2, 1, 2, 1]);
+    const bra = K.at('Br', 470, y - 140, {d: '+'}); const brb = K.sub(bra, 'Br', 0, {d: '-', len: 70});
+    K.text(brb.x + 95, brb.y, '···FeBr3');
+    K.e({bond: [ben[0], ben[1]]}, bra);
+    K.e({bond: [bra, brb]}, brb);
+    K.arrow('reaction', 560, y + 40, 740); K.text(650, y + 80, '− FeBr4^−');
+    const s1 = K.ring(920, y, [1, 1, 2, 1, 2, 1]); s1[1].q = 1;
+    K.sub(s1[0], 'H', -125); K.sub(s1[0], 'Br', -55);
+    K.arrow('resonance', 1040, y, 1140);
+    const s2 = K.ring(1300, y, [1, 2, 1, 1, 2, 1]); s2[3].q = 1;
+    K.sub(s2[0], 'H', -125); K.sub(s2[0], 'Br', -55);
+    K.arrow('resonance', 1420, y, 1520);
+    const s3 = K.ring(1680, y, [1, 2, 1, 2, 1, 1]); s3[5].q = 1;
+    K.sub(s3[0], 'H', -125); K.sub(s3[0], 'Br', -55);
+    K.e({bond: [s1[2], s1[3]]}, {bond: [s1[1], s1[2]]});
+    K.e({bond: [s2[4], s2[5]]}, {bond: [s2[3], s2[4]]});
+    K.text(1300, y + 140, 'σ-Komplex: drei mesomere Grenzstrukturen');
+    K.text(150, 960, 'Schritt 2: Abspaltung des Protons – das aromatische System wird zurückgebildet (Rearomatisierung)', {left: true});
+    y = 1250;
+    const t = K.ring(620, y, [1, 2, 1, 2, 1, 1]); t[5].q = 1;
+    const th = K.sub(t[0], 'H', -125); K.sub(t[0], 'Br', -55);
+    const base = K.at('Br', 430, y - 190, {q: -1});
+    K.text(base.x - 140, base.y, 'aus FeBr4^−');
+    K.e({lp: base}, th);
+    K.e({bond: [t[0], th]}, {bond: [t[0], t[5]]});
+    K.arrow('reaction', 800, y, 1040);
+    const pr = K.ring(1220, y, [2, 1, 2, 1, 2, 1]); K.sub(pr[0], 'Br', -90);
+    K.text(1450, y, '+  HBr  +  FeBr3');
+    K.text(1220, y + 120, 'Brombenzol');
+    K.text(150, 1500, 'Substitution statt Addition: Nur so bleibt das energetisch günstige aromatische System erhalten.', {left: true});
+  }}
+];
+
+function loadMechanism(key){
+  const m = MECHANISMS.find(x => x.key === key);
+  if (!m) return;
+  if (!isMech()){ setWorkspace('mech', {then: () => loadMechanism(key)}); return; }
+  if (editLabel) commitEdit();
+  pushUndo();
+  atoms = []; bonds = []; arrows = []; labels = []; clearSel(); selArrow = null;
+  // Darstellung für Mechanismen: C und CH₃-Gruppen ausgeschrieben, freie Elektronenpaare als Valenzstrich
+  setManualH(false);
+  state.showC = true; $('#showC').checked = true;
+  setH('allText');
+  state.lp = 'line';
+  orient = 'land'; syncOrient();
+  const K = mechKit();
+  m.build(K);
+  K.finish();
+  syncControls();
+  fitView();
+  refresh();
+  $('#hint').textContent = m.name.replace(NB, '') + ' geladen. Darstellung: C ausgeschrieben, CH₃ als Text, freie Elektronenpaare als Striche. Rückgängig mit Strg+Z.';
+}
+for (const m of MECHANISMS){
+  const o = document.createElement('option');
+  o.value = m.key; o.textContent = m.name;
+  $('#mechTemplates').appendChild(o);
+}
+$('#mechTemplates').addEventListener('change', e => {
+  const key = e.target.value;
+  e.target.value = '';
+  e.target.blur();
+  if (key) loadMechanism(key);
 });
 
 /* =======================================================================
